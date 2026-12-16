@@ -43,6 +43,34 @@ const dialogTranslations: Record<
   },
 };
 
+export function GeneralNoticeBanner() {
+  const { lang } = useLanguage();
+  const t = dialogTranslations[lang];
+
+  return (
+    <section
+      aria-label={t.badge}
+      className="mb-5 rounded-2xl border border-amber-200 border-l-4 border-l-emerald-600 bg-white p-4 shadow-xs"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+          {t.badge}
+        </span>
+      </div>
+      <h2 className="mt-2 text-sm font-bold text-slate-900 sm:text-base">
+        {t.title}
+      </h2>
+      <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
+        {t.message}
+      </p>
+      <p className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
+        {t.highlight}
+      </p>
+    </section>
+  );
+}
+
 export default function WelcomeNoticeDialog() {
   const { lang } = useLanguage();
   const [open, setOpen] = useState(true);
