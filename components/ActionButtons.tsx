@@ -20,6 +20,27 @@ const actionTranslations: Record<
     noticeModalTitle: string;
     close: string;
     notices: NoticeItem[];
+    vadiModal: {
+      title: string;
+      nameLabel: string;
+      homeNoLabel: string;
+      dateLabel: string;
+      purposeLabel: string;
+      mobileLabel: string;
+      submit: string;
+      success: string;
+    };
+    parkingModal: {
+      title: string;
+      nameLabel: string;
+      homeNoLabel: string;
+      vehicleNoLabel: string;
+      vehicleTypeLabel: string;
+      vehicleTypes: string[];
+      mobileLabel: string;
+      submit: string;
+      success: string;
+    };
   }
 > = {
   en: {
@@ -28,6 +49,27 @@ const actionTranslations: Record<
     notice: "Notice",
     noticeModalTitle: "Notice Board",
     close: "Close",
+    vadiModal: {
+      title: "Book Society Vadi",
+      nameLabel: "Resident Name",
+      homeNoLabel: "Home No",
+      dateLabel: "Booking Date",
+      purposeLabel: "Event / Purpose",
+      mobileLabel: "Mobile Number",
+      submit: "Submit Booking Request",
+      success: "Vadi booking request submitted successfully!",
+    },
+    parkingModal: {
+      title: "Book / Register Parking",
+      nameLabel: "Resident Name",
+      homeNoLabel: "Home No",
+      vehicleNoLabel: "Vehicle Number",
+      vehicleTypeLabel: "Vehicle Type",
+      vehicleTypes: ["Two-Wheeler", "Four-Wheeler"],
+      mobileLabel: "Mobile Number",
+      submit: "Submit Parking Request",
+      success: "Parking request submitted successfully!",
+    },
     notices: [
       {
         id: 1,
@@ -58,6 +100,27 @@ const actionTranslations: Record<
     notice: "सूचना",
     noticeModalTitle: "नोटिस बोर्ड",
     close: "बंद करें",
+    vadiModal: {
+      title: "सोसायटी वाडी बुक करें",
+      nameLabel: "निवासी का नाम",
+      homeNoLabel: "होम नंबर",
+      dateLabel: "बुकिंग की तारीख",
+      purposeLabel: "कार्यक्रम / उद्देश्य",
+      mobileLabel: "मोबाइल नंबर",
+      submit: "बुकिंग अनुरोध भेजें",
+      success: "वाडी बुकिंग अनुरोध सफलतापूर्वक सबमिट हो गया!",
+    },
+    parkingModal: {
+      title: "पार्किंग बुक / रजिस्टर करें",
+      nameLabel: "निवासी का नाम",
+      homeNoLabel: "होम नंबर",
+      vehicleNoLabel: "वाहन नंबर",
+      vehicleTypeLabel: "वाहन का प्रकार",
+      vehicleTypes: ["दोपहिया (Two-Wheeler)", "चारपहिया (Four-Wheeler)"],
+      mobileLabel: "मोबाइल नंबर",
+      submit: "पार्किंग अनुरोध भेजें",
+      success: "पार्किंग अनुरोध सफलतापूर्वक सबमिट हो गया!",
+    },
     notices: [
       {
         id: 1,
@@ -88,6 +151,27 @@ const actionTranslations: Record<
     notice: "નોટિસ",
     noticeModalTitle: "નોટિસ બોર્ડ",
     close: "બંધ કરો",
+    vadiModal: {
+      title: "સોસાયટી વાડી બુક કરો",
+      nameLabel: "રહેવાસીનું નામ",
+      homeNoLabel: "હોમ નંબર",
+      dateLabel: "બુકિંગ તારીખ",
+      purposeLabel: "પ્રસંગ / હેતુ",
+      mobileLabel: "મોબાઇલ નંબર",
+      submit: "બુકિંગ વિનંતી મોકલો",
+      success: "વાડી બુકિંગ વિનંતી સફળતાપૂર્વક મોકલવામાં આવી છે!",
+    },
+    parkingModal: {
+      title: "પાર્કિંગ બુક / રજીસ્ટર કરો",
+      nameLabel: "રહેવાસીનું નામ",
+      homeNoLabel: "હોમ નંબર",
+      vehicleNoLabel: "વાહન નંબર",
+      vehicleTypeLabel: "વાહનનો પ્રકાર",
+      vehicleTypes: ["ટુ-વ્હીલર (Two-Wheeler)", "ફોર-વ્હીલર (Four-Wheeler)"],
+      mobileLabel: "મોબાઇલ નંબર",
+      submit: "પાર્કિંગ વિનંતી મોકલો",
+      success: "પાર્કિંગ વિનંતી સફળતાપૂર્વક મોકલવામાં આવી છે!",
+    },
     notices: [
       {
         id: 1,
@@ -117,6 +201,10 @@ const actionTranslations: Record<
 export default function ActionButtons() {
   const { lang } = useLanguage();
   const [noticeOpen, setNoticeOpen] = useState(false);
+  const [vadiOpen, setVadiOpen] = useState(false);
+  const [vadiSubmitted, setVadiSubmitted] = useState(false);
+  const [parkingOpen, setParkingOpen] = useState(false);
+  const [parkingSubmitted, setParkingSubmitted] = useState(false);
   const t = actionTranslations[lang];
 
   const cardClass =
@@ -126,7 +214,14 @@ export default function ActionButtons() {
     <>
       <section aria-label="Quick actions" className="mt-6">
         <div className="grid grid-cols-3 gap-3">
-          <Link href="#vadi" className={cardClass}>
+          <button
+            type="button"
+            onClick={() => {
+              setVadiSubmitted(false);
+              setVadiOpen(true);
+            }}
+            className={cardClass}
+          >
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
               <svg
                 aria-hidden="true"
@@ -144,9 +239,16 @@ export default function ActionButtons() {
               </svg>
             </span>
             <span className="text-sm font-semibold">{t.vadi}</span>
-          </Link>
+          </button>
 
-          <Link href="#parking" className={cardClass}>
+          <button
+            type="button"
+            onClick={() => {
+              setParkingSubmitted(false);
+              setParkingOpen(true);
+            }}
+            className={cardClass}
+          >
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
               <svg
                 aria-hidden="true"
@@ -165,7 +267,7 @@ export default function ActionButtons() {
               </svg>
             </span>
             <span className="text-sm font-semibold">{t.parking}</span>
-          </Link>
+          </button>
 
           <button
             type="button"
@@ -252,6 +354,272 @@ export default function ActionButtons() {
             ))}
           </div>
         </section>
+      )}
+      {/* Vadi Booking Dialog */}
+      {vadiOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vadi-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          onClick={() => setVadiOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <h2
+                id="vadi-dialog-title"
+                className="text-lg font-bold text-slate-900"
+              >
+                {t.vadiModal.title}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setVadiOpen(false)}
+                aria-label={t.close}
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            {vadiSubmitted ? (
+              <div className="p-6 text-center">
+                <p className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
+                  {t.vadiModal.success}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setVadiOpen(false)}
+                  className="mt-4 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+                >
+                  {t.close}
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setVadiSubmitted(true);
+                }}
+                className="space-y-3.5 p-5"
+              >
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">
+                    {t.vadiModal.nameLabel}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600">
+                      {t.vadiModal.homeNoLabel}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600">
+                      {t.vadiModal.mobileLabel}
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">
+                    {t.vadiModal.dateLabel}
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">
+                    {t.vadiModal.purposeLabel}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="mt-2 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+                >
+                  {t.vadiModal.submit}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+      {/* Parking Booking Dialog */}
+      {parkingOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="parking-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          onClick={() => setParkingOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <h2
+                id="parking-dialog-title"
+                className="text-lg font-bold text-slate-900"
+              >
+                {t.parkingModal.title}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setParkingOpen(false)}
+                aria-label={t.close}
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            {parkingSubmitted ? (
+              <div className="p-6 text-center">
+                <p className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
+                  {t.parkingModal.success}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setParkingOpen(false)}
+                  className="mt-4 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+                >
+                  {t.close}
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setParkingSubmitted(true);
+                }}
+                className="space-y-3.5 p-5"
+              >
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">
+                    {t.parkingModal.nameLabel}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600">
+                      {t.parkingModal.homeNoLabel}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600">
+                      {t.parkingModal.mobileLabel}
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600">
+                      {t.parkingModal.vehicleNoLabel}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="GJ-05-AB-1234"
+                      className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-600">
+                      {t.parkingModal.vehicleTypeLabel}
+                    </label>
+                    <select className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none">
+                      {t.parkingModal.vehicleTypes.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="mt-2 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+                >
+                  {t.parkingModal.submit}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
       )}
     </>
   );
