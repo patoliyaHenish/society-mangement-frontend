@@ -78,6 +78,7 @@ const directoryTranslations: Record<
     streetPrefix: string;
     flatsLabel: string;
     societyName: string;
+    payTooltip: string;
     status: Record<PaymentStatus, string>;
     modal: {
       residentName: string;
@@ -93,6 +94,7 @@ const directoryTranslations: Record<
     streetPrefix: "Street",
     flatsLabel: "Flats",
     societyName: "Kumkum Residency",
+    payTooltip: "Click on home no to pay",
     status: {
       paid: "Paid",
       hold: "Hold",
@@ -111,6 +113,7 @@ const directoryTranslations: Record<
     streetPrefix: "गली",
     flatsLabel: "फ्लैट्स",
     societyName: "कुमकुम रेजीडेंसी",
+    payTooltip: "भुगतान करने के लिए होम नंबर पर क्लिक करें",
     status: {
       paid: "भुगतान",
       hold: "होल्ड",
@@ -129,6 +132,7 @@ const directoryTranslations: Record<
     streetPrefix: "શેરી નં",
     flatsLabel: "ફ્લેટ્સ",
     societyName: "કુમકુમ રેસીડેન્સી",
+    payTooltip: "ચુકવણી કરવા માટે હોમ નંબર પર ક્લિક કરો",
     status: {
       paid: "ચૂકવેલ",
       hold: "હોલ્ડ",
@@ -186,6 +190,7 @@ export default function SocietyDirectory() {
     maintenanceAmount: number;
   } | null>(null);
   const [paymentMode, setPaymentMode] = useState<string>("UPI");
+  const [showPayTooltip, setShowPayTooltip] = useState<boolean>(true);
 
   const t = directoryTranslations[lang];
   const activeStreet =
@@ -274,6 +279,12 @@ export default function SocietyDirectory() {
         {/* Flats Grid */}
         <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 md:grid-cols-4">
           {activeStreet.flats.map((flat) => {
+            const firstUnpaidHomeNo = activeStreet.flats.find(
+              (f) => f.status === "pending"
+            )?.homeNo;
+            const showFloatingTip =
+              showPayTooltip && flat.homeNo === firstUnpaidHomeNo;
+
             if (flat.floors && flat.floors.length > 0) {
               return (
                 <div
@@ -328,33 +339,64 @@ export default function SocietyDirectory() {
             const style = statusStyles[flat.status];
             const isPaid = flat.status === "paid";
             return (
-              <button
-                key={flat.homeNo}
-                type="button"
-                disabled={isPaid}
-                onClick={() => {
-                  if (!isPaid) setSelectedFlat(flat);
-                }}
-                className={`flex flex-col items-center justify-center rounded-xl border p-3 text-center ${style.card} ${
-                  isPaid
-                    ? "cursor-default"
-                    : "cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]"
-                }`}
-              >
-                <span className="text-base font-bold text-slate-900">
-                  {flat.homeNo}
-                </span>
-                <div className="mt-2 flex items-center gap-1.5">
-                  <span className="text-[11px] font-medium text-slate-500">
-                    Dec
+              <div key={flat.homeNo} className="relative flex flex-col">
+                {showFloatingTip && (
+                  <div className="absolute -top-7 left-1/2 z-10 flex w-max max-w-[180px] -translate-x-1/2 items-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1 text-center text-[10px] font-semibold leading-tight text-white shadow-md">
+                    <span>{t.payTooltip}</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowPayTooltip(false);
+                      }}
+                      aria-label={t.modal.close}
+                      className="shrink-0 rounded p-0.5 text-slate-300 hover:bg-slate-700 hover:text-white"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        className="h-3 w-3"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M6 18L18 6M6 6l12 12"
+                        />
+                      </svg>
+                    </button>
+                    <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-slate-900" />
+                  </div>
+                )}
+                <button
+                  type="button"
+                  disabled={isPaid}
+                  onClick={() => {
+                    if (!isPaid) setSelectedFlat(flat);
+                  }}
+                  className={`flex h-full flex-col items-center justify-center rounded-xl border p-3 text-center ${style.card} ${
+                    isPaid
+                      ? "cursor-default"
+                      : "cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                  }`}
+                >
+                  <span className="text-base font-bold text-slate-900">
+                    {flat.homeNo}
                   </span>
-                  <span
-                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}
-                  >
-                    {t.status[flat.status]}
-                  </span>
-                </div>
-              </button>
+                  <div className="mt-2 flex items-center gap-1.5">
+                    <span className="text-[11px] font-medium text-slate-500">
+                      Dec
+                    </span>
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}
+                    >
+                      {t.status[flat.status]}
+                    </span>
+                  </div>
+                </button>
+              </div>
             );
           })}
         </div>
