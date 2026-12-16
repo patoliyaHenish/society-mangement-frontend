@@ -17,6 +17,7 @@ interface FlatItem {
   residentName: string;
   status: PaymentStatus;
   maintenanceAmount: number;
+  type?: "1_bhk" | "2_bhk" | "row_house";
   floors?: FloorItem[];
 }
 
@@ -29,8 +30,19 @@ const directoryData: StreetGroup[] = [
   {
     id: 1,
     flats: [
-      { homeNo: "101", residentName: "Ketan Patel", status: "paid", maintenanceAmount: 1500 },
-      { homeNo: "102", residentName: "Rameshbhai Desai", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "101", residentName: "Ketan Patel", status: "paid", maintenanceAmount: 1500, type: "1_bhk" },
+      {
+        homeNo: "102",
+        residentName: "Rameshbhai Desai",
+        status: "paid",
+        maintenanceAmount: 1500,
+        type: "row_house",
+        floors: [
+          { floorNo: "F1", residentName: "Rameshbhai Desai", status: "paid", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Sureshbhai Desai", status: "hold", maintenanceAmount: 1500 },
+          { floorNo: "F3", residentName: "Maheshbhai Desai", status: "pending", maintenanceAmount: 1500 },
+        ],
+      },
       {
         homeNo: "103",
         residentName: "Hitesh Parmar",
@@ -42,14 +54,14 @@ const directoryData: StreetGroup[] = [
           { floorNo: "F3", residentName: "Rahul Parmar", status: "pending", maintenanceAmount: 1500 },
         ],
       },
-      { homeNo: "104", residentName: "Dinesh Solanki", status: "pending", maintenanceAmount: 1500 },
+      { homeNo: "104", residentName: "Dinesh Solanki", status: "pending", maintenanceAmount: 1500, type: "2_bhk" },
     ],
   },
   {
     id: 2,
     flats: [
       { homeNo: "201", residentName: "Nilesh Shah", status: "paid", maintenanceAmount: 1500 },
-      { homeNo: "202", residentName: "Prakash Modi", status: "pending", maintenanceAmount: 1500 },
+      { homeNo: "202", residentName: "Prakash Modi", status: "pending", maintenanceAmount: 1500, type: "row_house" },
       { homeNo: "203", residentName: "Kishorbhai Rana", status: "paid", maintenanceAmount: 1500 },
       { homeNo: "204", residentName: "Bhaveshbhai Joshi", status: "hold", maintenanceAmount: 1500 },
     ],
@@ -79,6 +91,11 @@ const directoryTranslations: Record<
     flatsLabel: string;
     societyName: string;
     payTooltip: string;
+    homeTypes: {
+      "1_bhk": string;
+      "2_bhk": string;
+      row_house: string;
+    };
     status: Record<PaymentStatus, string>;
     modal: {
       residentName: string;
@@ -95,6 +112,11 @@ const directoryTranslations: Record<
     flatsLabel: "Flats",
     societyName: "Kumkum Residency",
     payTooltip: "Click on home no to pay",
+    homeTypes: {
+      "1_bhk": "1 BHK",
+      "2_bhk": "2 BHK",
+      row_house: "Row House",
+    },
     status: {
       paid: "Paid",
       hold: "Hold",
@@ -114,6 +136,11 @@ const directoryTranslations: Record<
     flatsLabel: "फ्लैट्स",
     societyName: "कुमकुम रेजीडेंसी",
     payTooltip: "भुगतान करने के लिए होम नंबर पर क्लिक करें",
+    homeTypes: {
+      "1_bhk": "1 BHK",
+      "2_bhk": "2 BHK",
+      row_house: "रो हाउस",
+    },
     status: {
       paid: "भुगतान",
       hold: "होल्ड",
@@ -133,6 +160,11 @@ const directoryTranslations: Record<
     flatsLabel: "ફ્લેટ્સ",
     societyName: "કુમકુમ રેસીડેન્સી",
     payTooltip: "ચુકવણી કરવા માટે હોમ નંબર પર ક્લિક કરો",
+    homeTypes: {
+      "1_bhk": "1 BHK",
+      "2_bhk": "2 BHK",
+      row_house: "રો હાઉસ",
+    },
     status: {
       paid: "ચૂકવેલ",
       hold: "હોલ્ડ",
@@ -286,11 +318,21 @@ export default function SocietyDirectory() {
               showPayTooltip && flat.homeNo === firstUnpaidHomeNo;
 
             if (flat.floors && flat.floors.length > 0) {
+              const isRowHouse = flat.type === "row_house";
               return (
                 <div
                   key={flat.homeNo}
-                  className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-center"
+                  className={`flex flex-col rounded-xl bg-slate-50/70 p-2.5 text-center ${
+                    isRowHouse
+                      ? "border-2 border-dashed border-slate-300"
+                      : "border border-slate-200"
+                  }`}
                 >
+                  {flat.type && (
+                    <span className="mx-auto mb-1 inline-flex items-center rounded-md bg-slate-800/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                      {t.homeTypes[flat.type]}
+                    </span>
+                  )}
                   <span className="mb-2 text-base font-bold text-slate-900">
                     {flat.homeNo}
                   </span>
@@ -356,6 +398,7 @@ export default function SocietyDirectory() {
 
             const style = statusStyles[flat.status];
             const isPaid = flat.status === "paid";
+            const isRowHouse = flat.type === "row_house";
             return (
               <div key={flat.homeNo} className="relative flex flex-col">
                 {showFloatingTip && (
@@ -394,12 +437,19 @@ export default function SocietyDirectory() {
                   onClick={() => {
                     if (!isPaid) setSelectedFlat(flat);
                   }}
-                  className={`flex h-full flex-col items-center justify-center rounded-xl border p-3 text-center ${style.card} ${
+                  className={`flex h-full flex-col items-center justify-center rounded-xl p-3 text-center ${
+                    isRowHouse ? "border-2 border-dashed" : "border"
+                  } ${style.card} ${
                     isPaid
                       ? "cursor-default opacity-80"
                       : "cursor-pointer shadow-sm transition-all hover:shadow-md active:scale-[0.98]"
                   }`}
                 >
+                  {flat.type && (
+                    <span className="mb-1 inline-flex items-center gap-1 rounded-md bg-slate-800/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                      {t.homeTypes[flat.type]}
+                    </span>
+                  )}
                   <span className="text-base font-bold text-slate-900">
                     {flat.homeNo}
                   </span>
