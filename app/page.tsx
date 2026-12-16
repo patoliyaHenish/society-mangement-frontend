@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import CommitteeMembers from "@/components/CommitteeMembers";
 import ActionButtons from "@/components/ActionButtons";
 import SocietyDirectory from "@/components/SocietyDirectory";
+import WelcomeNoticeDialog from "@/components/WelcomeNoticeDialog";
 import { LanguageProvider } from "@/components/LanguageContext";
 
 export default function Home() {
@@ -15,6 +16,7 @@ export default function Home() {
           <ActionButtons />
           <SocietyDirectory />
         </main>
+        <WelcomeNoticeDialog />
       </div>
     </LanguageProvider>
   );

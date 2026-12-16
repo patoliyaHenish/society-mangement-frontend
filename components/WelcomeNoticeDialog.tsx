@@ -1,0 +1,118 @@
+"use client";
+
+import { useState } from "react";
+import { useLanguage, type Language } from "@/components/LanguageContext";
+
+const dialogTranslations: Record<
+  Language,
+  {
+    badge: string;
+    title: string;
+    message: string;
+    highlight: string;
+    close: string;
+    button: string;
+  }
+> = {
+  en: {
+    badge: "General Notice",
+    title: "Kumkum Residency — Society Update",
+    message:
+      "Annual General Meeting & Festival Celebration planning will be held this Sunday at 6:00 PM in the Society Vadi.",
+    highlight: "All residents are kindly requested to attend on time.",
+    close: "Close",
+    button: "Got it",
+  },
+  hi: {
+    badge: "सामान्य सूचना",
+    title: "कुमकुम रेजीडेंसी — सोसायटी सूचना",
+    message:
+      "वार्षिक आम बैठक और उत्सव आयोजन की चर्चा इस रविवार शाम 6:00 बजे सोसायटी वाडी में होगी।",
+    highlight: "सभी निवासियों से समय पर उपस्थित रहने का अनुरोध है।",
+    close: "बंद करें",
+    button: "ठीक है",
+  },
+  gu: {
+    badge: "સામાન્ય નોટિસ",
+    title: "કુમકુમ રેસીડેન્સી — સોસાયટી સૂચના",
+    message:
+      "વાર્ષિક સામાન્ય સભા અને ઉત્સવ આયોજનની બેઠક આ રવિવારે સાંજે 6:00 વાગ્યે સોસાયટી વાડીમાં રાખવામાં આવી છે.",
+    highlight: "તમામ રહેવાસીઓને સમયસર હાજર રહેવા વિનંતી છે.",
+    close: "બંધ કરો",
+    button: "સમજાયું",
+  },
+};
+
+export default function WelcomeNoticeDialog() {
+  const { lang } = useLanguage();
+  const [open, setOpen] = useState(true);
+
+  if (!open) return null;
+
+  const t = dialogTranslations[lang];
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="welcome-notice-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs"
+      onClick={() => setOpen(false)}
+    >
+      <div
+        className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-slate-100 bg-emerald-600 px-5 py-3.5 text-white">
+          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">
+            {t.badge}
+          </span>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label={t.close}
+            className="rounded-lg p-1 text-white/80 hover:bg-white/15 hover:text-white"
+          >
+            <svg
+              aria-hidden="true"
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div className="p-5">
+          <h2
+            id="welcome-notice-title"
+            className="text-lg font-bold text-slate-900"
+          >
+            {t.title}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+            {t.message}
+          </p>
+          <p className="mt-3 rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-800">
+            {t.highlight}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="mt-5 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+          >
+            {t.button}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
