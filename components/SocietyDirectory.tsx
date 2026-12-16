@@ -193,9 +193,6 @@ export default function SocietyDirectory() {
             <span className="text-sm font-bold sm:text-base">
               {t.streetPrefix} {activeStreet.id}
             </span>
-            <span className="rounded-md bg-white/15 px-2 py-0.5 text-xs font-medium text-slate-100">
-              {activeStreet.flats.length} {t.flatsLabel}
-            </span>
           </div>
 
           {/* Status Legend */}
@@ -226,11 +223,16 @@ export default function SocietyDirectory() {
                 <span className="mt-0.5 line-clamp-1 text-xs font-medium text-slate-600">
                   {flat.residentName}
                 </span>
-                <span
-                  className={`mt-2 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}
-                >
-                  {t.status[flat.status]}
-                </span>
+                <div className="mt-2 flex items-center gap-1.5">
+                  <span className="text-[11px] font-medium text-slate-500">
+                    Dec
+                  </span>
+                  <span
+                    className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}
+                  >
+                    {t.status[flat.status]}
+                  </span>
+                </div>
               </div>
             );
           })}
