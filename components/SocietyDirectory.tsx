@@ -9,6 +9,7 @@ interface FlatItem {
   homeNo: string;
   residentName: string;
   status: PaymentStatus;
+  maintenanceAmount: number;
 }
 
 interface StreetGroup {
@@ -20,34 +21,34 @@ const directoryData: StreetGroup[] = [
   {
     id: 1,
     flats: [
-      { homeNo: "101", residentName: "Ketan Patel", status: "paid" },
-      { homeNo: "102", residentName: "Rameshbhai Desai", status: "paid" },
-      { homeNo: "103", residentName: "Hitesh Parmar", status: "hold" },
-      { homeNo: "104", residentName: "Dinesh Solanki", status: "pending" },
+      { homeNo: "101", residentName: "Ketan Patel", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "102", residentName: "Rameshbhai Desai", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "103", residentName: "Hitesh Parmar", status: "hold", maintenanceAmount: 1500 },
+      { homeNo: "104", residentName: "Dinesh Solanki", status: "pending", maintenanceAmount: 1500 },
     ],
   },
   {
     id: 2,
     flats: [
-      { homeNo: "201", residentName: "Nilesh Shah", status: "paid" },
-      { homeNo: "202", residentName: "Prakash Modi", status: "pending" },
-      { homeNo: "203", residentName: "Kishorbhai Rana", status: "paid" },
-      { homeNo: "204", residentName: "Bhaveshbhai Joshi", status: "hold" },
+      { homeNo: "201", residentName: "Nilesh Shah", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "202", residentName: "Prakash Modi", status: "pending", maintenanceAmount: 1500 },
+      { homeNo: "203", residentName: "Kishorbhai Rana", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "204", residentName: "Bhaveshbhai Joshi", status: "hold", maintenanceAmount: 1500 },
     ],
   },
   {
     id: 3,
     flats: [
-      { homeNo: "301", residentName: "Vijaybhai Chauhan", status: "paid" },
-      { homeNo: "302", residentName: "Sureshbhai Mehta", status: "paid" },
-      { homeNo: "303", residentName: "Ashokbhai Gohil", status: "pending" },
+      { homeNo: "301", residentName: "Vijaybhai Chauhan", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "302", residentName: "Sureshbhai Mehta", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "303", residentName: "Ashokbhai Gohil", status: "pending", maintenanceAmount: 1500 },
     ],
   },
   {
     id: 4,
     flats: [
-      { homeNo: "401", residentName: "Jignesh Patel", status: "hold" },
-      { homeNo: "402", residentName: "Manishbhai Vyas", status: "paid" },
+      { homeNo: "401", residentName: "Jignesh Patel", status: "hold", maintenanceAmount: 1500 },
+      { homeNo: "402", residentName: "Manishbhai Vyas", status: "paid", maintenanceAmount: 1500 },
     ],
   },
 ];
@@ -60,6 +61,13 @@ const directoryTranslations: Record<
     flatsLabel: string;
     societyName: string;
     status: Record<PaymentStatus, string>;
+    modal: {
+      residentName: string;
+      maintenanceAmount: string;
+      paymentMode: string;
+      close: string;
+      modes: string[];
+    };
   }
 > = {
   en: {
@@ -72,6 +80,13 @@ const directoryTranslations: Record<
       hold: "Hold",
       pending: "Pending",
     },
+    modal: {
+      residentName: "Resident Name",
+      maintenanceAmount: "Maintenance Amount",
+      paymentMode: "Payment Mode",
+      close: "Close",
+      modes: ["UPI", "Cash", "Bank Transfer", "Cheque"],
+    },
   },
   hi: {
     title: "विंग्स और फ्लैट्स डायरेक्टरी",
@@ -83,6 +98,13 @@ const directoryTranslations: Record<
       hold: "होल्ड",
       pending: "बाकी",
     },
+    modal: {
+      residentName: "निवासी का नाम",
+      maintenanceAmount: "मेंटेनेंस राशि",
+      paymentMode: "भुगतान का माध्यम",
+      close: "बंद करें",
+      modes: ["UPI", "नकद (Cash)", "बैंक ट्रांसफर", "चेक"],
+    },
   },
   gu: {
     title: "વિંગ્સ અને ફ્લેટ્સ ડિરેક્ટરી",
@@ -93,6 +115,13 @@ const directoryTranslations: Record<
       paid: "ચૂકવેલ",
       hold: "હોલ્ડ",
       pending: "બાકી",
+    },
+    modal: {
+      residentName: "રહેવાસીનું નામ",
+      maintenanceAmount: "મેઇન્ટેનન્સ રકમ",
+      paymentMode: "ચુકવણીની રીત",
+      close: "બંધ કરો",
+      modes: ["UPI", "રોકડ (Cash)", "બેંક ટ્રાન્સફર", "ચેક"],
     },
   },
 };
@@ -118,11 +147,21 @@ const statusStyles: Record<
   },
 };
 
+function maskName(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .map((part) => part[0] + "*".repeat(Math.max(part.length - 1, 0)))
+    .join(" ");
+}
+
 export default function SocietyDirectory() {
   const { lang } = useLanguage();
   const [selectedStreetId, setSelectedStreetId] = useState<number>(
     directoryData[0].id
   );
+  const [selectedFlat, setSelectedFlat] = useState<FlatItem | null>(null);
+  const [paymentMode, setPaymentMode] = useState<string>("UPI");
 
   const t = directoryTranslations[lang];
   const activeStreet =
@@ -213,15 +252,14 @@ export default function SocietyDirectory() {
           {activeStreet.flats.map((flat) => {
             const style = statusStyles[flat.status];
             return (
-              <div
+              <button
                 key={flat.homeNo}
-                className={`flex flex-col items-center justify-center rounded-xl border p-3 text-center ${style.card}`}
+                type="button"
+                onClick={() => setSelectedFlat(flat)}
+                className={`flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-transform hover:scale-[1.02] active:scale-[0.98] ${style.card}`}
               >
                 <span className="text-base font-bold text-slate-900">
                   {flat.homeNo}
-                </span>
-                <span className="mt-0.5 line-clamp-1 text-xs font-medium text-slate-600">
-                  {flat.residentName}
                 </span>
                 <div className="mt-2 flex items-center gap-1.5">
                   <span className="text-[11px] font-medium text-slate-500">
@@ -233,7 +271,7 @@ export default function SocietyDirectory() {
                     {t.status[flat.status]}
                   </span>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -243,6 +281,93 @@ export default function SocietyDirectory() {
           {t.societyName} • {t.streetPrefix} {activeStreet.id}
         </div>
       </div>
+
+      {/* Home Details Dialog */}
+      {selectedFlat && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="flat-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          onClick={() => setSelectedFlat(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <h3
+                id="flat-dialog-title"
+                className="text-lg font-bold text-slate-900"
+              >
+                {t.streetPrefix} {activeStreet.id} • {selectedFlat.homeNo}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSelectedFlat(null)}
+                aria-label={t.modal.close}
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div className="space-y-4 p-5">
+              <div>
+                <p className="text-xs font-medium text-slate-500">
+                  {t.modal.residentName}
+                </p>
+                <p className="mt-0.5 text-base font-semibold text-slate-900">
+                  {maskName(selectedFlat.residentName)}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs font-medium text-slate-500">
+                  {t.modal.maintenanceAmount}
+                </p>
+                <p className="mt-0.5 text-xl font-bold text-emerald-700">
+                  ₹{selectedFlat.maintenanceAmount.toLocaleString("en-IN")}
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="payment-mode-select"
+                  className="block text-xs font-medium text-slate-500"
+                >
+                  {t.modal.paymentMode}
+                </label>
+                <select
+                  id="payment-mode-select"
+                  value={paymentMode}
+                  onChange={(e) => setPaymentMode(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                >
+                  {t.modal.modes.map((mode) => (
+                    <option key={mode} value={mode}>
+                      {mode}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
