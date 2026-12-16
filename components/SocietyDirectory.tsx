@@ -251,12 +251,20 @@ export default function SocietyDirectory() {
         <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 md:grid-cols-4">
           {activeStreet.flats.map((flat) => {
             const style = statusStyles[flat.status];
+            const isPaid = flat.status === "paid";
             return (
               <button
                 key={flat.homeNo}
                 type="button"
-                onClick={() => setSelectedFlat(flat)}
-                className={`flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-transform hover:scale-[1.02] active:scale-[0.98] ${style.card}`}
+                disabled={isPaid}
+                onClick={() => {
+                  if (!isPaid) setSelectedFlat(flat);
+                }}
+                className={`flex flex-col items-center justify-center rounded-xl border p-3 text-center ${style.card} ${
+                  isPaid
+                    ? "cursor-default"
+                    : "cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                }`}
               >
                 <span className="text-base font-bold text-slate-900">
                   {flat.homeNo}
