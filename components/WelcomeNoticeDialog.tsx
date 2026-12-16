@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage, type Language } from "@/components/LanguageContext";
 
 const dialogTranslations: Record<
@@ -74,6 +74,25 @@ export function GeneralNoticeBanner() {
 export default function WelcomeNoticeDialog() {
   const { lang } = useLanguage();
   const [open, setOpen] = useState(true);
+  const wasOpen = useRef(true);
+
+  useEffect(() => {
+    if (wasOpen.current && !open) {
+      wasOpen.current = false;
+      const downTimer = window.setTimeout(() => {
+        window.scrollTo({ top: 120, behavior: "smooth" });
+      }, 200);
+
+      const upTimer = window.setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 800);
+
+      return () => {
+        window.clearTimeout(downTimer);
+        window.clearTimeout(upTimer);
+      };
+    }
+  }, [open]);
 
   if (!open) return null;
 
