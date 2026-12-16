@@ -41,6 +41,11 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur">
+      {/* Top Tagline Bar */}
+      <div className="bg-slate-900 px-4 py-1 text-center text-xs font-semibold tracking-wider text-white">
+        Society360
+      </div>
+
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
         {/* Brand: Title & Address */}
         <Link href="/" className="flex min-w-0 flex-col">
