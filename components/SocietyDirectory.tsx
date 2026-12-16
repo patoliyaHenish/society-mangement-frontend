@@ -316,17 +316,35 @@ export default function SocietyDirectory() {
                           }}
                           className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs ${floorStyle.card} ${
                             isFloorPaid
-                              ? "cursor-default"
-                              : "cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                              ? "cursor-default opacity-80"
+                              : "cursor-pointer shadow-xs transition-all hover:shadow-sm active:scale-[0.98]"
                           }`}
                         >
                           <span className="font-bold text-slate-800">
                             {floor.floorNo}
                           </span>
-                          <span
-                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${floorStyle.badge}`}
-                          >
-                            {t.status[floor.status]}
+                          <span className="flex items-center gap-1">
+                            <span
+                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${floorStyle.badge}`}
+                            >
+                              {t.status[floor.status]}
+                            </span>
+                            {!isFloorPaid && (
+                              <svg
+                                aria-hidden="true"
+                                className="h-3.5 w-3.5 text-slate-500"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                strokeWidth={2.5}
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M9 5l7 7-7 7"
+                                />
+                              </svg>
+                            )}
                           </span>
                         </button>
                       );
@@ -378,8 +396,8 @@ export default function SocietyDirectory() {
                   }}
                   className={`flex h-full flex-col items-center justify-center rounded-xl border p-3 text-center ${style.card} ${
                     isPaid
-                      ? "cursor-default"
-                      : "cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                      ? "cursor-default opacity-80"
+                      : "cursor-pointer shadow-sm transition-all hover:shadow-md active:scale-[0.98]"
                   }`}
                 >
                   <span className="text-base font-bold text-slate-900">
@@ -394,6 +412,22 @@ export default function SocietyDirectory() {
                     >
                       {t.status[flat.status]}
                     </span>
+                    {!isPaid && (
+                      <svg
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 text-slate-500"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M9 5l7 7-7 7"
+                        />
+                      </svg>
+                    )}
                   </div>
                 </button>
               </div>
