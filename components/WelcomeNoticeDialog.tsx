@@ -43,6 +43,36 @@ const dialogTranslations: Record<
   },
 };
 
+const languageOptions: { code: Language; label: string; fullName: string }[] = [
+  { code: "en", label: "EN", fullName: "English" },
+  { code: "hi", label: "हि", fullName: "हिन्दी" },
+  { code: "gu", label: "ગુ", fullName: "ગુજરાતી" },
+];
+
+function speakText(text: string, lang: Language, onFinish: () => void) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+  const targetLang =
+    lang === "hi" ? "hi-IN" : lang === "gu" ? "gu-IN" : "en-IN";
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = targetLang;
+
+  const voices = window.speechSynthesis.getVoices();
+  const matchedVoice =
+    voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ??
+    voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ??
+    voices.find((v) => v.lang.toLowerCase().startsWith("en"));
+
+  if (matchedVoice) {
+    utterance.voice = matchedVoice;
+  }
+
+  utterance.onend = onFinish;
+  utterance.onerror = onFinish;
+  window.speechSynthesis.speak(utterance);
+}
+
 export function GeneralNoticeBanner() {
   const { lang } = useLanguage();
   const [speaking, setSpeaking] = useState(false);
@@ -65,28 +95,10 @@ export function GeneralNoticeBanner() {
       return;
     }
 
-    window.speechSynthesis.cancel();
-    const targetLang =
-      lang === "hi" ? "hi-IN" : lang === "gu" ? "gu-IN" : "en-IN";
-    const utterance = new SpeechSynthesisUtterance(
-      `${t.title}. ${t.message} ${t.highlight}`
-    );
-    utterance.lang = targetLang;
-
-    const voices = window.speechSynthesis.getVoices();
-    const matchedVoice =
-      voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ??
-      voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ??
-      voices.find((v) => v.lang.toLowerCase().startsWith("en"));
-
-    if (matchedVoice) {
-      utterance.voice = matchedVoice;
-    }
-
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
     setSpeaking(true);
-    window.speechSynthesis.speak(utterance);
+    speakText(`${t.title}. ${t.message} ${t.highlight}`, lang, () =>
+      setSpeaking(false)
+    );
   };
 
   return (
@@ -146,13 +158,18 @@ export function GeneralNoticeBanner() {
 }
 
 export default function WelcomeNoticeDialog() {
-  const { lang } = useLanguage();
+  const { lang, setLang } = useLanguage();
   const [open, setOpen] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
   const wasOpen = useRef(true);
 
   useEffect(() => {
     if (wasOpen.current && !open) {
       wasOpen.current = false;
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        setSpeaking(false);
+      }
       const downTimer = window.setTimeout(() => {
         window.scrollTo({ top: 120, behavior: "smooth" });
       }, 200);
@@ -172,6 +189,21 @@ export default function WelcomeNoticeDialog() {
 
   const t = dialogTranslations[lang];
 
+  const handleSpeak = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+
+    setSpeaking(true);
+    speakText(`${t.title}. ${t.message} ${t.highlight}`, lang, () =>
+      setSpeaking(false)
+    );
+  };
+
   return (
     <div
       role="dialog"
@@ -184,31 +216,92 @@ export default function WelcomeNoticeDialog() {
         className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-100 bg-emerald-600 px-5 py-3.5 text-white">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-emerald-600 px-5 py-3.5 text-white">
           <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">
             {t.badge}
           </span>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label={t.close}
-            className="rounded-lg p-1 text-white/80 hover:bg-white/15 hover:text-white"
-          >
-            <svg
-              aria-hidden="true"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
+
+          <div className="flex items-center gap-2">
+            {/* Language Switcher */}
+            <div
+              role="group"
+              aria-label="Language"
+              className="flex items-center rounded-lg bg-white/15 p-0.5"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
+              {languageOptions.map((option) => (
+                <button
+                  key={option.code}
+                  type="button"
+                  onClick={() => setLang(option.code)}
+                  title={option.fullName}
+                  aria-label={option.fullName}
+                  className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                    lang === option.code
+                      ? "bg-white text-emerald-700 shadow-2xs"
+                      : "text-white/85 hover:text-white"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Speak Button */}
+            <button
+              type="button"
+              onClick={handleSpeak}
+              aria-label={speaking ? "Stop reading notice" : "Read notice aloud"}
+              title={speaking ? "Stop" : "Listen"}
+              className={`rounded-lg p-1.5 transition-colors ${
+                speaking
+                  ? "bg-white text-emerald-700"
+                  : "text-white/85 hover:bg-white/15 hover:text-white"
+              }`}
+            >
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M11 5L6 9H2v6h4l5 4V5z"
+                />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"
+                />
+              </svg>
+            </button>
+
+            {/* Close Button */}
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={t.close}
+              className="rounded-lg p-1 text-white/80 hover:bg-white/15 hover:text-white"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div className="p-5">
