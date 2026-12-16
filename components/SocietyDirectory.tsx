@@ -5,11 +5,19 @@ import { useLanguage, type Language } from "@/components/LanguageContext";
 
 type PaymentStatus = "paid" | "hold" | "pending";
 
+interface FloorItem {
+  floorNo: string;
+  residentName: string;
+  status: PaymentStatus;
+  maintenanceAmount: number;
+}
+
 interface FlatItem {
   homeNo: string;
   residentName: string;
   status: PaymentStatus;
   maintenanceAmount: number;
+  floors?: FloorItem[];
 }
 
 interface StreetGroup {
@@ -23,7 +31,17 @@ const directoryData: StreetGroup[] = [
     flats: [
       { homeNo: "101", residentName: "Ketan Patel", status: "paid", maintenanceAmount: 1500 },
       { homeNo: "102", residentName: "Rameshbhai Desai", status: "paid", maintenanceAmount: 1500 },
-      { homeNo: "103", residentName: "Hitesh Parmar", status: "hold", maintenanceAmount: 1500 },
+      {
+        homeNo: "103",
+        residentName: "Hitesh Parmar",
+        status: "hold",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Hitesh Parmar", status: "paid", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Kiran Parmar", status: "hold", maintenanceAmount: 1500 },
+          { floorNo: "F3", residentName: "Rahul Parmar", status: "pending", maintenanceAmount: 1500 },
+        ],
+      },
       { homeNo: "104", residentName: "Dinesh Solanki", status: "pending", maintenanceAmount: 1500 },
     ],
   },
@@ -160,7 +178,13 @@ export default function SocietyDirectory() {
   const [selectedStreetId, setSelectedStreetId] = useState<number>(
     directoryData[0].id
   );
-  const [selectedFlat, setSelectedFlat] = useState<FlatItem | null>(null);
+  const [selectedFlat, setSelectedFlat] = useState<{
+    homeNo: string;
+    floorNo?: string;
+    residentName: string;
+    status: PaymentStatus;
+    maintenanceAmount: number;
+  } | null>(null);
   const [paymentMode, setPaymentMode] = useState<string>("UPI");
 
   const t = directoryTranslations[lang];
@@ -250,6 +274,57 @@ export default function SocietyDirectory() {
         {/* Flats Grid */}
         <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 md:grid-cols-4">
           {activeStreet.flats.map((flat) => {
+            if (flat.floors && flat.floors.length > 0) {
+              return (
+                <div
+                  key={flat.homeNo}
+                  className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-center"
+                >
+                  <span className="mb-2 text-base font-bold text-slate-900">
+                    {flat.homeNo}
+                  </span>
+                  <div className="flex flex-col gap-1.5">
+                    {flat.floors.map((floor) => {
+                      const floorStyle = statusStyles[floor.status];
+                      const isFloorPaid = floor.status === "paid";
+                      return (
+                        <button
+                          key={floor.floorNo}
+                          type="button"
+                          disabled={isFloorPaid}
+                          onClick={() => {
+                            if (!isFloorPaid) {
+                              setSelectedFlat({
+                                homeNo: flat.homeNo,
+                                floorNo: floor.floorNo,
+                                residentName: floor.residentName,
+                                status: floor.status,
+                                maintenanceAmount: floor.maintenanceAmount,
+                              });
+                            }
+                          }}
+                          className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs ${floorStyle.card} ${
+                            isFloorPaid
+                              ? "cursor-default"
+                              : "cursor-pointer transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                          }`}
+                        >
+                          <span className="font-bold text-slate-800">
+                            {floor.floorNo}
+                          </span>
+                          <span
+                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${floorStyle.badge}`}
+                          >
+                            {t.status[floor.status]}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            }
+
             const style = statusStyles[flat.status];
             const isPaid = flat.status === "paid";
             return (
@@ -309,6 +384,7 @@ export default function SocietyDirectory() {
                 className="text-lg font-bold text-slate-900"
               >
                 {t.streetPrefix} {activeStreet.id} • {selectedFlat.homeNo}
+                {selectedFlat.floorNo ? ` (${selectedFlat.floorNo})` : ""}
               </h3>
               <button
                 type="button"
