@@ -19,12 +19,15 @@ const actionTranslations: Record<
     notice: string;
     noticeModalTitle: string;
     close: string;
+    cancel: string;
     notices: NoticeItem[];
     vadiModal: {
       title: string;
       nameLabel: string;
       homeNoLabel: string;
       dateLabel: string;
+      slotLabel: string;
+      slots: string[];
       purposeLabel: string;
       mobileLabel: string;
       submit: string;
@@ -49,14 +52,17 @@ const actionTranslations: Record<
     notice: "Notice",
     noticeModalTitle: "Notice Board",
     close: "Close",
+    cancel: "Cancel",
     vadiModal: {
       title: "Book Society Vadi",
       nameLabel: "Resident Name",
       homeNoLabel: "Home No",
       dateLabel: "Booking Date",
+      slotLabel: "Time Slot",
+      slots: ["1st Half", "2nd Half", "Full Day"],
       purposeLabel: "Event / Purpose",
       mobileLabel: "Mobile Number",
-      submit: "Submit Booking Request",
+      submit: "Submit",
       success: "Vadi booking request submitted successfully!",
     },
     parkingModal: {
@@ -67,7 +73,7 @@ const actionTranslations: Record<
       vehicleTypeLabel: "Vehicle Type",
       vehicleTypes: ["Two-Wheeler", "Four-Wheeler"],
       mobileLabel: "Mobile Number",
-      submit: "Submit Parking Request",
+      submit: "Submit",
       success: "Parking request submitted successfully!",
     },
     notices: [
@@ -100,14 +106,17 @@ const actionTranslations: Record<
     notice: "सूचना",
     noticeModalTitle: "नोटिस बोर्ड",
     close: "बंद करें",
+    cancel: "रद्द करें",
     vadiModal: {
       title: "सोसायटी वाडी बुक करें",
       nameLabel: "निवासी का नाम",
       homeNoLabel: "होम नंबर",
       dateLabel: "बुकिंग की तारीख",
+      slotLabel: "समय स्लॉट",
+      slots: ["पहला हाफ (1st Half)", "दूसरा हाफ (2nd Half)", "पूरा दिन (Full Day)"],
       purposeLabel: "कार्यक्रम / उद्देश्य",
       mobileLabel: "मोबाइल नंबर",
-      submit: "बुकिंग अनुरोध भेजें",
+      submit: "सबमिट",
       success: "वाडी बुकिंग अनुरोध सफलतापूर्वक सबमिट हो गया!",
     },
     parkingModal: {
@@ -118,7 +127,7 @@ const actionTranslations: Record<
       vehicleTypeLabel: "वाहन का प्रकार",
       vehicleTypes: ["दोपहिया (Two-Wheeler)", "चारपहिया (Four-Wheeler)"],
       mobileLabel: "मोबाइल नंबर",
-      submit: "पार्किंग अनुरोध भेजें",
+      submit: "सबमिट",
       success: "पार्किंग अनुरोध सफलतापूर्वक सबमिट हो गया!",
     },
     notices: [
@@ -151,14 +160,17 @@ const actionTranslations: Record<
     notice: "નોટિસ",
     noticeModalTitle: "નોટિસ બોર્ડ",
     close: "બંધ કરો",
+    cancel: "રદ કરો",
     vadiModal: {
       title: "સોસાયટી વાડી બુક કરો",
       nameLabel: "રહેવાસીનું નામ",
       homeNoLabel: "હોમ નંબર",
       dateLabel: "બુકિંગ તારીખ",
+      slotLabel: "સમય સ્લોટ",
+      slots: ["પહેલો હાફ (1st Half)", "બીજો હાફ (2nd Half)", "આખો દિવસ (Full Day)"],
       purposeLabel: "પ્રસંગ / હેતુ",
       mobileLabel: "મોબાઇલ નંબર",
-      submit: "બુકિંગ વિનંતી મોકલો",
+      submit: "સબમિટ",
       success: "વાડી બુકિંગ વિનંતી સફળતાપૂર્વક મોકલવામાં આવી છે!",
     },
     parkingModal: {
@@ -169,7 +181,7 @@ const actionTranslations: Record<
       vehicleTypeLabel: "વાહનનો પ્રકાર",
       vehicleTypes: ["ટુ-વ્હીલર (Two-Wheeler)", "ફોર-વ્હીલર (Four-Wheeler)"],
       mobileLabel: "મોબાઇલ નંબર",
-      submit: "પાર્કિંગ વિનંતી મોકલો",
+      submit: "સબમિટ",
       success: "પાર્કિંગ વિનંતી સફળતાપૂર્વક મોકલવામાં આવી છે!",
     },
     notices: [
@@ -421,7 +433,7 @@ export default function ActionButtons() {
               >
                 <div>
                   <label className="block text-xs font-medium text-slate-600">
-                    {t.vadiModal.nameLabel}
+                    {t.vadiModal.homeNoLabel}
                   </label>
                   <input
                     type="text"
@@ -433,54 +445,54 @@ export default function ActionButtons() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-slate-600">
-                      {t.vadiModal.homeNoLabel}
+                      {t.vadiModal.dateLabel}
                     </label>
                     <input
-                      type="text"
+                      type="date"
                       required
                       className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-600">
-                      {t.vadiModal.mobileLabel}
+                      {t.vadiModal.slotLabel}
                     </label>
-                    <input
-                      type="tel"
-                      required
-                      className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-                    />
+                    <select className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none">
+                      {t.vadiModal.slots.map((slot) => (
+                        <option key={slot} value={slot}>
+                          {slot}
+                        </option>
+                      ))}
+                    </select>
                   </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-slate-600">
-                    {t.vadiModal.dateLabel}
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-                  />
                 </div>
 
                 <div>
                   <label className="block text-xs font-medium text-slate-600">
                     {t.vadiModal.purposeLabel}
                   </label>
-                  <input
-                    type="text"
+                  <textarea
+                    rows={3}
                     required
                     className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="mt-2 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
-                >
-                  {t.vadiModal.submit}
-                </button>
+                <div className="mt-2 flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setVadiOpen(false)}
+                    className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+                  >
+                    {t.cancel}
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+                  >
+                    {t.vadiModal.submit}
+                  </button>
+                </div>
               </form>
             )}
           </div>
@@ -550,17 +562,6 @@ export default function ActionButtons() {
                 }}
                 className="space-y-3.5 p-5"
               >
-                <div>
-                  <label className="block text-xs font-medium text-slate-600">
-                    {t.parkingModal.nameLabel}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-                  />
-                </div>
-
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-slate-600">
@@ -574,10 +575,10 @@ export default function ActionButtons() {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-600">
-                      {t.parkingModal.mobileLabel}
+                      {t.vadiModal.dateLabel}
                     </label>
                     <input
-                      type="tel"
+                      type="date"
                       required
                       className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     />
@@ -610,12 +611,21 @@ export default function ActionButtons() {
                   </div>
                 </div>
 
-                <button
-                  type="submit"
-                  className="mt-2 w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
-                >
-                  {t.parkingModal.submit}
-                </button>
+                <div className="mt-2 flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setParkingOpen(false)}
+                    className="flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+                  >
+                    {t.cancel}
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+                  >
+                    {t.parkingModal.submit}
+                  </button>
+                </div>
               </form>
             )}
           </div>
