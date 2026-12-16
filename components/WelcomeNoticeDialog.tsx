@@ -45,7 +45,49 @@ const dialogTranslations: Record<
 
 export function GeneralNoticeBanner() {
   const { lang } = useLanguage();
+  const [speaking, setSpeaking] = useState(false);
   const t = dialogTranslations[lang];
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [lang]);
+
+  const handleSpeak = () => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const targetLang =
+      lang === "hi" ? "hi-IN" : lang === "gu" ? "gu-IN" : "en-IN";
+    const utterance = new SpeechSynthesisUtterance(
+      `${t.title}. ${t.message} ${t.highlight}`
+    );
+    utterance.lang = targetLang;
+
+    const voices = window.speechSynthesis.getVoices();
+    const matchedVoice =
+      voices.find((v) => v.lang.toLowerCase() === targetLang.toLowerCase()) ??
+      voices.find((v) => v.lang.toLowerCase().startsWith(lang)) ??
+      voices.find((v) => v.lang.toLowerCase().startsWith("en"));
+
+    if (matchedVoice) {
+      utterance.voice = matchedVoice;
+    }
+
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  };
 
   return (
     <section
@@ -57,6 +99,38 @@ export function GeneralNoticeBanner() {
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
           {t.badge}
         </span>
+
+        <button
+          type="button"
+          onClick={handleSpeak}
+          aria-label={speaking ? "Stop reading notice" : "Read notice aloud"}
+          title={speaking ? "Stop" : "Listen"}
+          className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
+            speaking
+              ? "border-emerald-600 bg-emerald-600 text-white"
+              : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
+          }`}
+        >
+          <svg
+            aria-hidden="true"
+            className="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M11 5L6 9H2v6h4l5 4V5z"
+            />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"
+            />
+          </svg>
+        </button>
       </div>
       <h2 className="mt-2 text-sm font-bold text-slate-900 sm:text-base">
         {t.title}
