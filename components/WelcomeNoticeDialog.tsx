@@ -222,30 +222,6 @@ export default function WelcomeNoticeDialog() {
           </span>
 
           <div className="flex items-center gap-2">
-            {/* Language Switcher */}
-            <div
-              role="group"
-              aria-label="Language"
-              className="flex items-center rounded-lg bg-white/15 p-0.5"
-            >
-              {languageOptions.map((option) => (
-                <button
-                  key={option.code}
-                  type="button"
-                  onClick={() => setLang(option.code)}
-                  title={option.fullName}
-                  aria-label={option.fullName}
-                  className={`rounded-md px-2 py-0.5 text-[11px] font-semibold transition-colors ${
-                    lang === option.code
-                      ? "bg-white text-emerald-700 shadow-2xs"
-                      : "text-white/85 hover:text-white"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-
             {/* Speak Button */}
             <button
               type="button"
@@ -305,6 +281,28 @@ export default function WelcomeNoticeDialog() {
         </div>
 
         <div className="p-5">
+          {/* Language Switcher */}
+          <div
+            role="group"
+            aria-label="Language"
+            className="mb-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1"
+          >
+            {languageOptions.map((option) => (
+              <button
+                key={option.code}
+                type="button"
+                onClick={() => setLang(option.code)}
+                className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
+                  lang === option.code
+                    ? "bg-emerald-600 text-white shadow-xs"
+                    : "text-slate-600 hover:bg-white hover:text-slate-900"
+                }`}
+              >
+                {option.fullName}
+              </button>
+            ))}
+          </div>
+
           <h2
             id="welcome-notice-title"
             className="text-lg font-bold text-slate-900"

@@ -155,9 +155,6 @@ export default function CommitteeMembers() {
           <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
             {t.title}
           </h2>
-          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-slate-800 px-2 text-xs font-semibold text-white">
-            {committeeMembers.length}
-          </span>
         </div>
 
         {/* Carousel Arrows */}
