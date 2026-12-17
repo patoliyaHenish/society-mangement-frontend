@@ -239,14 +239,15 @@ export default function SocietyDirectory() {
       ? directoryData.flatMap((street) =>
           street.flats.map((flat) => ({ ...flat, streetId: street.id }))
         )
-      : (
-          directoryData.find((s) => s.id === selectedStreetId) ??
-          directoryData[0]
-        ).flats.map((flat) => ({
-          ...flat,
-          streetId:
-            selectedStreetId === "all" ? directoryData[0].id : selectedStreetId,
-        }));
+      : (() => {
+          const street =
+            directoryData.find((s) => s.id === selectedStreetId) ??
+            directoryData[0];
+          return street.flats.map((flat) => ({
+            ...flat,
+            streetId: street.id,
+          }));
+        })();
 
   return (
     <section className="mt-8 pb-8">
