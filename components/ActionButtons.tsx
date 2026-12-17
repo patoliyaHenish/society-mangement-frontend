@@ -220,7 +220,7 @@ export default function ActionButtons() {
   const t = actionTranslations[lang];
 
   const cardBaseClass =
-    "group flex flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-4 shadow-xs transition-all active:scale-[0.98]";
+    "group flex animate-[pulse_1.2s_ease-in-out_infinite] flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-4 shadow-xs transition-all hover:animate-none active:scale-[0.98]";
 
   return (
     <>
@@ -228,6 +228,7 @@ export default function ActionButtons() {
         <div className="grid grid-cols-3 gap-3">
           <button
             type="button"
+            style={{ animationDelay: "0s" }}
             onClick={() => {
               setVadiSubmitted(false);
               setVadiOpen(true);
@@ -258,6 +259,7 @@ export default function ActionButtons() {
 
           <button
             type="button"
+            style={{ animationDelay: "0.4s" }}
             onClick={() => {
               setParkingSubmitted(false);
               setParkingOpen(true);
@@ -289,6 +291,7 @@ export default function ActionButtons() {
 
           <button
             type="button"
+            style={{ animationDelay: "0.8s" }}
             onClick={() => setNoticeOpen((prev) => !prev)}
             aria-expanded={noticeOpen}
             className={`${cardBaseClass} border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 text-amber-900 hover:border-amber-300 hover:shadow-sm ${
