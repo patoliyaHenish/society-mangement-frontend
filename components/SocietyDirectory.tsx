@@ -274,7 +274,7 @@ export default function SocietyDirectory() {
       </div>
 
       {/* Scrollable Street / Wing Tabs */}
-      <div className="mb-4 flex gap-2.5 overflow-x-auto pb-2">
+      <div className="mb-4 flex gap-2.5 overflow-x-scroll pb-2 [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-200">
         <button
           type="button"
           onClick={() => setSelectedStreetId("all")}
