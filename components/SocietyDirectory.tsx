@@ -262,10 +262,10 @@ export default function SocietyDirectory() {
               key={street.id}
               type="button"
               onClick={() => setSelectedStreetId(street.id)}
-              className={`flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors ${
+              className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all duration-200 active:scale-[0.97] ${
                 isActive
-                  ? "border-slate-800 bg-slate-800 text-white shadow-xs"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                  ? "scale-[1.02] border-slate-800 bg-slate-800 text-white shadow-md ring-2 ring-emerald-500/40"
+                  : "animate-[pulse_2s_ease-in-out_infinite] border-slate-200 bg-white text-slate-700 shadow-xs hover:-translate-y-0.5 hover:animate-none hover:border-emerald-400 hover:bg-emerald-50/40 hover:shadow-sm"
               }`}
             >
               <span>
