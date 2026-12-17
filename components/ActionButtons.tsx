@@ -220,7 +220,7 @@ export default function ActionButtons() {
   const t = actionTranslations[lang];
 
   const cardBaseClass =
-    "flex flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-4 shadow-xs transition-all active:scale-[0.98]";
+    "group flex flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-4 shadow-xs transition-all active:scale-[0.98]";
 
   return (
     <>
@@ -250,7 +250,10 @@ export default function ActionButtons() {
                 />
               </svg>
             </span>
-            <span className="text-sm font-semibold">{t.vadi}</span>
+            <span className="flex flex-col items-center text-sm font-semibold">
+              {t.vadi}
+              <span className="mt-1 h-0.5 w-10 animate-[pulse_0.8s_ease-in-out_infinite] rounded-full bg-emerald-500 transition-all duration-300 group-hover:w-full" />
+            </span>
           </button>
 
           <button
@@ -278,7 +281,10 @@ export default function ActionButtons() {
                 />
               </svg>
             </span>
-            <span className="text-sm font-semibold">{t.parking}</span>
+            <span className="flex flex-col items-center text-sm font-semibold">
+              {t.parking}
+              <span className="mt-1 h-0.5 w-10 animate-[pulse_0.8s_ease-in-out_infinite] rounded-full bg-sky-500 transition-all duration-300 group-hover:w-full" />
+            </span>
           </button>
 
           <button
@@ -305,7 +311,14 @@ export default function ActionButtons() {
                 />
               </svg>
             </span>
-            <span className="text-sm font-semibold">{t.notice}</span>
+            <span className="flex flex-col items-center text-sm font-semibold">
+              {t.notice}
+              <span
+                className={`mt-1 h-0.5 animate-[pulse_0.8s_ease-in-out_infinite] rounded-full bg-amber-500 transition-all duration-300 group-hover:w-full ${
+                  noticeOpen ? "w-full" : "w-10"
+                }`}
+              />
+            </span>
           </button>
         </div>
       </section>

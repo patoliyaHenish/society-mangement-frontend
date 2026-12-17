@@ -10,7 +10,7 @@ import { LanguageProvider } from "@/components/LanguageContext";
 export default function Home() {
   return (
     <LanguageProvider>
-      <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="min-h-screen bg-gradient-to-b from-emerald-50/50 via-slate-50 to-amber-50/40 text-slate-900">
         <Navbar />
 
         <main className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
