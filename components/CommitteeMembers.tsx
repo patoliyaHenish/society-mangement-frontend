@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage, type Language } from "@/components/LanguageContext";
 
 const sectionTranslations: Record<
@@ -98,6 +98,16 @@ export default function CommitteeMembers() {
   const t = sectionTranslations[lang];
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = window.setInterval(() => {
+      const nextIndex = (activeIndex + 1) % committeeMembers.length;
+      scrollToIndex(nextIndex);
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [activeIndex, isPaused]);
 
   const scrollByCard = (direction: "left" | "right") => {
     const container = scrollRef.current;
@@ -200,13 +210,22 @@ export default function CommitteeMembers() {
       <div
         ref={scrollRef}
         onScroll={handleScroll}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onTouchStart={() => setIsPaused(true)}
+        onTouchEnd={() => setIsPaused(false)}
         className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {committeeMembers.map((member) => (
-          <article
+          <div
             key={member.id}
-            className="flex min-h-40 w-72 shrink-0 snap-start items-stretch overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs sm:w-80"
+            className="relative w-72 shrink-0 snap-start overflow-hidden rounded-2xl p-[2px] shadow-xs sm:w-80"
           >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-full animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_0deg,#a855f7,#ec4899,#6366f1,#a855f7)]"
+            />
+            <article className="relative flex min-h-40 w-full items-stretch overflow-hidden rounded-[14px] bg-white">
             {/* Member Photo / Avatar */}
             {member.photo ? (
               <img
@@ -268,6 +287,7 @@ export default function CommitteeMembers() {
               </a>
             </div>
           </article>
+          </div>
         ))}
       </div>
 
