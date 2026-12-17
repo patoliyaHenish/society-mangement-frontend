@@ -221,11 +221,11 @@ export default function CommitteeMembers() {
             )}
 
             {/* Member Details */}
-            <div className="flex min-w-0 flex-1 flex-col justify-center p-4">
-              <p className="flex items-center gap-1 text-xs font-medium text-slate-500">
+            <div className="flex min-w-0 flex-1 flex-col justify-center bg-gradient-to-br from-slate-700 via-slate-800 to-slate-700 p-4 text-white">
+              <p className="flex items-center gap-1 text-xs font-medium text-slate-300">
                 <svg
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 shrink-0 text-emerald-600"
+                  className="h-3.5 w-3.5 shrink-0 text-emerald-400"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -242,13 +242,13 @@ export default function CommitteeMembers() {
                 </span>
               </p>
 
-              <h3 className="mt-0.5 break-words text-base font-semibold leading-snug text-slate-900">
+              <h3 className="mt-0.5 break-words text-base font-semibold leading-snug text-white">
                 {member.name}
               </h3>
 
               <a
                 href={`tel:${member.mobile}`}
-                className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-emerald-700"
+                className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-emerald-400"
               >
                 <svg
                   aria-hidden="true"

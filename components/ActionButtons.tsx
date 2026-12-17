@@ -219,8 +219,8 @@ export default function ActionButtons() {
   const [parkingSubmitted, setParkingSubmitted] = useState(false);
   const t = actionTranslations[lang];
 
-  const cardClass =
-    "flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-4 text-slate-800 shadow-xs transition-all hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700 active:scale-[0.98]";
+  const cardBaseClass =
+    "flex flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-4 shadow-xs transition-all active:scale-[0.98]";
 
   return (
     <>
@@ -232,9 +232,9 @@ export default function ActionButtons() {
               setVadiSubmitted(false);
               setVadiOpen(true);
             }}
-            className={cardClass}
+            className={`${cardBaseClass} border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-900 hover:border-emerald-300 hover:shadow-sm`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
               <svg
                 aria-hidden="true"
                 className="h-5 w-5"
@@ -259,9 +259,9 @@ export default function ActionButtons() {
               setParkingSubmitted(false);
               setParkingOpen(true);
             }}
-            className={cardClass}
+            className={`${cardBaseClass} border-sky-200 bg-gradient-to-br from-sky-50 to-indigo-50 text-sky-900 hover:border-sky-300 hover:shadow-sm`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-600 text-white shadow-xs">
               <svg
                 aria-hidden="true"
                 className="h-5 w-5"
@@ -285,13 +285,11 @@ export default function ActionButtons() {
             type="button"
             onClick={() => setNoticeOpen((prev) => !prev)}
             aria-expanded={noticeOpen}
-            className={`${cardClass} ${
-              noticeOpen
-                ? "border-emerald-400 bg-emerald-50/70 text-emerald-700"
-                : ""
+            className={`${cardBaseClass} border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 text-amber-900 hover:border-amber-300 hover:shadow-sm ${
+              noticeOpen ? "ring-2 ring-amber-400" : ""
             }`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
               <svg
                 aria-hidden="true"
                 className="h-5 w-5"

@@ -107,6 +107,7 @@ export function GeneralNoticeBanner() {
   const { lang } = useLanguage();
   const [speaking, setSpeaking] = useState(false);
   const t = dialogTranslations[lang];
+  const noticeContent = dialogTranslations.gu;
 
   useEffect(() => {
     return () => {
@@ -126,16 +127,23 @@ export function GeneralNoticeBanner() {
     }
 
     setSpeaking(true);
-    speakText(`${t.title}. ${t.message} ${t.highlight}`, lang, () =>
-      setSpeaking(false)
+    speakText(
+      `${noticeContent.title}. ${noticeContent.message} ${noticeContent.highlight}`,
+      "gu",
+      () => setSpeaking(false)
     );
   };
 
   return (
     <section
       aria-label={t.badge}
-      className="mb-5 rounded-2xl border border-amber-200 border-l-4 border-l-emerald-600 bg-white p-4 shadow-xs"
+      className="relative mb-5 overflow-hidden rounded-2xl p-[2px] shadow-xs"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -inset-full animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_0deg,#34d399,#fbbf24,#2dd4bf,#34d399)]"
+      />
+      <div className="relative rounded-[14px] bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/90 p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
@@ -178,11 +186,12 @@ export function GeneralNoticeBanner() {
         {t.title}
       </h2>
       <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
-        {t.message}
+        {noticeContent.message}
       </p>
       <p className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
-        {t.highlight}
+        {noticeContent.highlight}
       </p>
+      </div>
     </section>
   );
 }
@@ -224,6 +233,7 @@ export default function WelcomeNoticeDialog() {
   if (!open) return null;
 
   const t = dialogTranslations[lang];
+  const noticeContent = dialogTranslations.gu;
 
   const handleSpeak = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -235,8 +245,10 @@ export default function WelcomeNoticeDialog() {
     }
 
     setSpeaking(true);
-    speakText(`${t.title}. ${t.message} ${t.highlight}`, lang, () =>
-      setSpeaking(false)
+    speakText(
+      `${noticeContent.title}. ${noticeContent.message} ${noticeContent.highlight}`,
+      "gu",
+      () => setSpeaking(false)
     );
   };
 
@@ -373,10 +385,10 @@ export default function WelcomeNoticeDialog() {
             {t.title}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            {t.message}
+            {noticeContent.message}
           </p>
           <p className="mt-3 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
-            {t.highlight}
+            {noticeContent.highlight}
           </p>
 
           <button
