@@ -87,6 +87,7 @@ const directoryTranslations: Record<
   Language,
   {
     title: string;
+    allLabel: string;
     streetPrefix: string;
     flatsLabel: string;
     societyName: string;
@@ -108,6 +109,7 @@ const directoryTranslations: Record<
 > = {
   en: {
     title: "Wings & Flats Directory",
+    allLabel: "All",
     streetPrefix: "Street",
     flatsLabel: "Flats",
     societyName: "Kumkum Residency",
@@ -132,6 +134,7 @@ const directoryTranslations: Record<
   },
   hi: {
     title: "विंग्स और फ्लैट्स डायरेक्टरी",
+    allLabel: "सभी",
     streetPrefix: "गली",
     flatsLabel: "फ्लैट्स",
     societyName: "कुमकुम रेजीडेंसी",
@@ -156,6 +159,7 @@ const directoryTranslations: Record<
   },
   gu: {
     title: "વિંગ્સ અને ફ્લેટ્સ ડિરેક્ટરી",
+    allLabel: "બધા",
     streetPrefix: "શેરી નં",
     flatsLabel: "ફ્લેટ્સ",
     societyName: "કુમકુમ રેસીડેન્સી",
@@ -211,10 +215,11 @@ function maskName(name: string) {
 
 export default function SocietyDirectory() {
   const { lang } = useLanguage();
-  const [selectedStreetId, setSelectedStreetId] = useState<number>(
+  const [selectedStreetId, setSelectedStreetId] = useState<number | "all">(
     directoryData[0].id
   );
   const [selectedFlat, setSelectedFlat] = useState<{
+    streetId: number;
     homeNo: string;
     floorNo?: string;
     residentName: string;
@@ -225,8 +230,23 @@ export default function SocietyDirectory() {
   const [showPayTooltip, setShowPayTooltip] = useState<boolean>(true);
 
   const t = directoryTranslations[lang];
-  const activeStreet =
-    directoryData.find((s) => s.id === selectedStreetId) ?? directoryData[0];
+  const allFlatsCount = directoryData.reduce(
+    (sum, street) => sum + street.flats.length,
+    0
+  );
+  const displayedFlats =
+    selectedStreetId === "all"
+      ? directoryData.flatMap((street) =>
+          street.flats.map((flat) => ({ ...flat, streetId: street.id }))
+        )
+      : (
+          directoryData.find((s) => s.id === selectedStreetId) ??
+          directoryData[0]
+        ).flats.map((flat) => ({
+          ...flat,
+          streetId:
+            selectedStreetId === "all" ? directoryData[0].id : selectedStreetId,
+        }));
 
   return (
     <section className="mt-8 pb-8">
@@ -254,9 +274,30 @@ export default function SocietyDirectory() {
       </div>
 
       {/* Scrollable Street / Wing Tabs */}
-      <div className="mb-4 flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mb-4 flex gap-2.5 overflow-x-auto pb-2">
+        <button
+          type="button"
+          onClick={() => setSelectedStreetId("all")}
+          className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all duration-200 active:scale-[0.97] ${
+            selectedStreetId === "all"
+              ? "scale-[1.02] border-slate-800 bg-slate-800 text-white shadow-md ring-2 ring-emerald-500/40"
+              : "animate-[pulse_2s_ease-in-out_infinite] border-slate-200 bg-white text-slate-700 shadow-xs hover:-translate-y-0.5 hover:animate-none hover:border-emerald-400 hover:bg-emerald-50/40 hover:shadow-sm"
+          }`}
+        >
+          <span>{t.allLabel}</span>
+          <span
+            className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold ${
+              selectedStreetId === "all"
+                ? "bg-white/20 text-white"
+                : "bg-slate-100 text-slate-600"
+            }`}
+          >
+            {allFlatsCount}
+          </span>
+        </button>
+
         {directoryData.map((street) => {
-          const isActive = street.id === activeStreet.id;
+          const isActive = street.id === selectedStreetId;
           return (
             <button
               key={street.id}
@@ -291,7 +332,9 @@ export default function SocietyDirectory() {
         <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-800 px-4 py-3 text-white">
           <div className="flex items-center gap-2">
             <span className="text-sm font-bold sm:text-base">
-              {t.streetPrefix} {activeStreet.id}
+              {selectedStreetId === "all"
+                ? t.allLabel
+                : `${t.streetPrefix} ${selectedStreetId}`}
             </span>
           </div>
 
@@ -310,8 +353,8 @@ export default function SocietyDirectory() {
 
         {/* Flats Grid */}
         <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 md:grid-cols-4">
-          {activeStreet.flats.map((flat) => {
-            const firstUnpaidHomeNo = activeStreet.flats.find(
+          {displayedFlats.map((flat) => {
+            const firstUnpaidHomeNo = displayedFlats.find(
               (f) => f.status === "pending"
             )?.homeNo;
             const showFloatingTip =
@@ -348,6 +391,7 @@ export default function SocietyDirectory() {
                           onClick={() => {
                             if (!isFloorPaid) {
                               setSelectedFlat({
+                                streetId: flat.streetId,
                                 homeNo: flat.homeNo,
                                 floorNo: floor.floorNo,
                                 residentName: floor.residentName,
@@ -487,7 +531,10 @@ export default function SocietyDirectory() {
 
         {/* Footer */}
         <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">
-          {t.societyName} • {t.streetPrefix} {activeStreet.id}
+          {t.societyName} •{" "}
+          {selectedStreetId === "all"
+            ? t.allLabel
+            : `${t.streetPrefix} ${selectedStreetId}`}
         </div>
       </div>
 
@@ -509,7 +556,7 @@ export default function SocietyDirectory() {
                 id="flat-dialog-title"
                 className="text-lg font-bold text-slate-900"
               >
-                {t.streetPrefix} {activeStreet.id} • {selectedFlat.homeNo}
+                {t.streetPrefix} {selectedFlat.streetId} • {selectedFlat.homeNo}
                 {selectedFlat.floorNo ? ` (${selectedFlat.floorNo})` : ""}
               </h3>
               <button
