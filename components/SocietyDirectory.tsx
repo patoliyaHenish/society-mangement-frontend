@@ -195,17 +195,17 @@ const statusStyles: Record<
   { card: string; badge: string; dot: string }
 > = {
   paid: {
-    card: "border-emerald-200 bg-emerald-50/70",
+    card: "border-emerald-300 bg-emerald-100",
     badge: "bg-emerald-600 text-white",
     dot: "bg-emerald-500",
   },
   hold: {
-    card: "border-amber-200 bg-amber-50/70",
+    card: "border-amber-300 bg-amber-100",
     badge: "bg-amber-500 text-white",
     dot: "bg-amber-400",
   },
   pending: {
-    card: "border-rose-200 bg-rose-50/70",
+    card: "border-rose-300 bg-rose-100",
     badge: "bg-rose-600 text-white",
     dot: "bg-rose-500",
   },
