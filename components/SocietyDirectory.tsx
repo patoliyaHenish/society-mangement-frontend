@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { useLanguage, type Language } from "@/components/LanguageContext";
+import HomeDetailsDialog, {
+  type SelectedFlatInfo,
+} from "@/components/HomeDetailsDialog";
 
 type PaymentStatus = "paid" | "hold" | "pending";
 
@@ -105,6 +108,7 @@ const directoryTranslations: Record<
       residentName: string;
       maintenanceAmount: string;
       paymentMode: string;
+      paidMessage: string;
       close: string;
       modes: string[];
     };
@@ -132,6 +136,7 @@ const directoryTranslations: Record<
       residentName: "Resident Name",
       maintenanceAmount: "Maintenance Amount",
       paymentMode: "Payment Mode",
+      paidMessage: "The maintenance of January is paid.",
       close: "Close",
       modes: ["UPI", "Cash", "Bank Transfer", "Cheque"],
     },
@@ -158,6 +163,7 @@ const directoryTranslations: Record<
       residentName: "निवासी का नाम",
       maintenanceAmount: "मेंटेनेंस राशि",
       paymentMode: "भुगतान का माध्यम",
+      paidMessage: "जनवरी का मेंटेनेंस भुगतान हो चुका है।",
       close: "बंद करें",
       modes: ["UPI", "नकद (Cash)", "बैंक ट्रांसफर", "चेक"],
     },
@@ -184,6 +190,7 @@ const directoryTranslations: Record<
       residentName: "રહેવાસીનું નામ",
       maintenanceAmount: "મેઇન્ટેનન્સ રકમ",
       paymentMode: "ચુકવણીની રીત",
+      paidMessage: "જાન્યુઆરીનું મેઇન્ટેનન્સ ચૂકવાઈ ગયું છે.",
       close: "બંધ કરો",
       modes: ["UPI", "રોકડ (Cash)", "બેંક ટ્રાન્સફર", "ચેક"],
     },
@@ -254,6 +261,63 @@ export default function SocietyDirectory() {
           streetId: street.id,
         }));
       })();
+
+  const streetsToRender =
+    selectedStreetId === "all"
+      ? directoryData
+      : [
+          directoryData.find((s) => s.id === selectedStreetId) ??
+            directoryData[0],
+        ];
+
+  const renderStreetHeadCard = (member: FlatItem & { streetId: number }) => {
+    const mobile = member.mobile ?? `98253${member.streetId}0${member.homeNo}`;
+    const initials = member.residentName
+      .split(" ")
+      .map((p) => p[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+    return (
+      <div
+        key={`${member.streetId}-${member.homeNo}`}
+        className="flex w-full items-center justify-center gap-3 rounded-xl border border-teal-700 bg-gradient-to-br from-teal-900 via-emerald-900 to-cyan-900 p-3 text-left text-white shadow-xs"
+      >
+        {member.photo ? (
+          <img
+            src={member.photo}
+            alt={member.residentName}
+            className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-emerald-100"
+          />
+        ) : (
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-white ring-2 ring-emerald-100">
+            {initials}
+          </div>
+        )}
+        <div className="min-w-0">
+          <div className="flex items-center justify-start gap-1.5">
+            <p className="truncate text-sm font-semibold text-white">
+              {member.residentName}
+            </p>
+            {member.homeNo.endsWith("01") && (
+              <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/30">
+                {t.streetHeadLabel}
+              </span>
+            )}
+          </div>
+          <p className="truncate text-[11px] font-medium text-slate-300">
+            {t.streetPrefix} {member.streetId} • {member.homeNo}
+          </p>
+          <a
+            href={`tel:${mobile}`}
+            className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-white hover:underline"
+          >
+            {mobile}
+          </a>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <section className="mt-8 pb-8">
@@ -329,102 +393,56 @@ export default function SocietyDirectory() {
         })}
       </div>
 
-      {/* Scrollable Members Strip (Street Heads Only) */}
-      <div className="mb-4 flex gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100">
-        {displayedFlats
-          .filter((member) => member.homeNo.endsWith("01"))
-          .map((member) => {
-            const mobile = member.mobile ?? `98253${member.streetId}0${member.homeNo}`;
-            const initials = member.residentName
-              .split(" ")
-              .map((p) => p[0])
-              .join("")
-              .slice(0, 2)
-              .toUpperCase();
-            return (
-              <div
-                key={`${member.streetId}-${member.homeNo}`}
-                className={`flex items-center gap-3 rounded-xl border border-teal-700 bg-gradient-to-br from-teal-900 via-emerald-900 to-cyan-900 p-3 text-white shadow-xs ${selectedStreetId === "all"
-                  ? "w-60 shrink-0"
-                  : "w-full justify-center text-left"
-                  }`}
-              >
-                {member.photo ? (
-                  <img
-                    src={member.photo}
-                    alt={member.residentName}
-                    className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-emerald-100"
-                  />
-                ) : (
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-white ring-2 ring-emerald-100">
-                    {initials}
-                  </div>
-                )}
-                <div
-                  className={`min-w-0 ${selectedStreetId === "all" ? "flex-1" : ""
-                    }`}
-                >
-                  <div
-                    className={`flex items-center gap-1.5 ${selectedStreetId === "all" ? "" : "justify-start"
-                      }`}
-                  >
-                    <p className="truncate text-sm font-semibold text-white">
-                      {member.residentName}
-                    </p>
-                    {member.homeNo.endsWith("01") && (
-                      <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/30">
-                        {t.streetHeadLabel}
-                      </span>
-                    )}
-                  </div>
-                  <p className="truncate text-[11px] font-medium text-slate-300">
-                    {t.streetPrefix} {member.streetId} • {member.homeNo}
-                  </p>
-                  <a
-                    href={`tel:${mobile}`}
-                    className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-white hover:underline"
-                  >
-                    {mobile}
-                  </a>
+      {/* Street Sections (Street Head + Flats Card per Street) */}
+      {streetsToRender.map((street) => {
+        const streetFlats = street.flats.map((flat) => ({
+          ...flat,
+          streetId: street.id,
+        }));
+        const streetHeads = streetFlats.filter((member) =>
+          member.homeNo.endsWith("01")
+        );
+        const firstUnpaidHomeNo = streetFlats.find(
+          (f) => f.status === "pending"
+        )?.homeNo;
+
+        return (
+          <div key={street.id} className="mb-6 last:mb-0">
+            {/* Selected Street Flats Card */}
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+              {/* Dark Header Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-800 px-4 py-3 text-white">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold sm:text-base">
+                    {t.streetPrefix} {street.id}
+                  </span>
+                </div>
+
+                {/* Status Legend */}
+                <div className="flex items-center gap-3 text-xs text-slate-200">
+                  {(["paid", "hold", "pending"] as PaymentStatus[]).map((key) => (
+                    <span key={key} className="flex items-center gap-1.5">
+                      <span
+                        className={`h-2 w-2 rounded-full ${statusStyles[key].dot}`}
+                      />
+                      {t.status[key]}
+                    </span>
+                  ))}
                 </div>
               </div>
-            );
-          })}
-      </div>
 
-      {/* Selected Street Flats Card */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-        {/* Dark Header Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-800 px-4 py-3 text-white">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold sm:text-base">
-              {selectedStreetId === "all"
-                ? t.allLabel
-                : `${t.streetPrefix} ${selectedStreetId}`}
-            </span>
-          </div>
+              {/* Street Head Card */}
+              {streetHeads.length > 0 && (
+                <div className="flex flex-col gap-3 px-4 pt-4">
+                  {streetHeads.map((member) => renderStreetHeadCard(member))}
+                </div>
+              )}
 
-          {/* Status Legend */}
-          <div className="flex items-center gap-3 text-xs text-slate-200">
-            {(["paid", "hold", "pending"] as PaymentStatus[]).map((key) => (
-              <span key={key} className="flex items-center gap-1.5">
-                <span
-                  className={`h-2 w-2 rounded-full ${statusStyles[key].dot}`}
-                />
-                {t.status[key]}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Flats Grid */}
-        <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 md:grid-cols-4">
-          {displayedFlats.map((flat) => {
-            const firstUnpaidHomeNo = displayedFlats.find(
-              (f) => f.status === "pending"
-            )?.homeNo;
-            const showFloatingTip =
-              showPayTooltip && flat.homeNo === firstUnpaidHomeNo;
+              {/* Flats Grid */}
+              <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 md:grid-cols-4">
+                {streetFlats.map((flat) => {
+                  const showFloatingTip =
+                    showPayTooltip && flat.homeNo === firstUnpaidHomeNo;
 
             if (flat.floors && flat.floors.length > 0) {
               const isRowHouse = flat.type === "row_house";
@@ -441,8 +459,8 @@ export default function SocietyDirectory() {
                       {t.homeTypes[flat.type]}
                     </span>
                   )}
-                  <span className="mb-2 text-base font-bold text-slate-900">
-                    {flat.homeNo}
+                  <span className="mb-2 text-sm font-bold text-slate-900">
+                    {flat.homeNo} / {t.streetPrefix} {flat.streetId}
                   </span>
                   <div className="flex flex-col gap-1.5">
                     {flat.floors.map((floor) => {
@@ -452,18 +470,15 @@ export default function SocietyDirectory() {
                         <button
                           key={floor.floorNo}
                           type="button"
-                          disabled={isFloorPaid}
                           onClick={() => {
-                            if (!isFloorPaid) {
-                              setSelectedFlat({
-                                streetId: flat.streetId,
-                                homeNo: flat.homeNo,
-                                floorNo: floor.floorNo,
-                                residentName: floor.residentName,
-                                status: floor.status,
-                                maintenanceAmount: floor.maintenanceAmount,
-                              });
-                            }
+                            setSelectedFlat({
+                              streetId: flat.streetId,
+                              homeNo: flat.homeNo,
+                              floorNo: floor.floorNo,
+                              residentName: floor.residentName,
+                              status: floor.status,
+                              maintenanceAmount: floor.maintenanceAmount,
+                            });
                           }}
                           className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs ${floorStyle.card} ${isFloorPaid
                             ? "cursor-default opacity-80"
@@ -541,10 +556,7 @@ export default function SocietyDirectory() {
                 )}
                 <button
                   type="button"
-                  disabled={isPaid}
-                  onClick={() => {
-                    if (!isPaid) setSelectedFlat(flat);
-                  }}
+                  onClick={() => setSelectedFlat(flat)}
                   className={`flex h-full flex-col items-center justify-center rounded-xl p-3 text-center ${isRowHouse ? "border-2 border-dashed" : "border"
                     } ${style.card} ${isPaid
                       ? "cursor-default opacity-80"
@@ -556,8 +568,8 @@ export default function SocietyDirectory() {
                       {t.homeTypes[flat.type]}
                     </span>
                   )}
-                  <span className="text-base font-bold text-slate-900">
-                    {flat.homeNo}
+                  <span className="text-sm font-bold text-slate-900">
+                    {flat.homeNo} / {t.streetPrefix} {flat.streetId}
                   </span>
                   <div className="mt-2 flex items-center gap-1.5">
                     <span
@@ -590,100 +602,20 @@ export default function SocietyDirectory() {
 
         {/* Footer */}
         <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">
-          {t.societyName} •{" "}
-          {selectedStreetId === "all"
-            ? t.allLabel
-            : `${t.streetPrefix} ${selectedStreetId}`}
+          {t.societyName} • {t.streetPrefix} {street.id}
         </div>
       </div>
+          </div>
+        );
+      })}
 
       {/* Home Details Dialog */}
-      {selectedFlat && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="flat-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
-          onClick={() => setSelectedFlat(null)}
-        >
-          <div
-            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-              <h3
-                id="flat-dialog-title"
-                className="text-lg font-bold text-slate-900"
-              >
-                {t.streetPrefix} {selectedFlat.streetId} • {selectedFlat.homeNo}
-                {selectedFlat.floorNo ? ` (${selectedFlat.floorNo})` : ""}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setSelectedFlat(null)}
-                aria-label={t.modal.close}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-              >
-                <svg
-                  aria-hidden="true"
-                  className="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </div>
-
-            <div className="space-y-4 p-5">
-              <div>
-                <p className="text-xs font-medium text-slate-500">
-                  {t.modal.residentName}
-                </p>
-                <p className="mt-0.5 text-base font-semibold text-slate-900">
-                  {maskName(selectedFlat.residentName)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-xs font-medium text-slate-500">
-                  {t.modal.maintenanceAmount}
-                </p>
-                <p className="mt-0.5 text-xl font-bold text-emerald-700">
-                  ₹{selectedFlat.maintenanceAmount.toLocaleString("en-IN")}
-                </p>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="payment-mode-select"
-                  className="block text-xs font-medium text-slate-500"
-                >
-                  {t.modal.paymentMode}
-                </label>
-                <select
-                  id="payment-mode-select"
-                  value={paymentMode}
-                  onChange={(e) => setPaymentMode(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-                >
-                  {t.modal.modes.map((mode) => (
-                    <option key={mode} value={mode}>
-                      {mode}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <HomeDetailsDialog
+        flat={selectedFlat as SelectedFlatInfo | null}
+        streetPrefix={t.streetPrefix}
+        labels={t.modal}
+        onClose={() => setSelectedFlat(null)}
+      />
     </section>
   );
 }
