@@ -15,6 +15,8 @@ interface FloorItem {
 interface FlatItem {
   homeNo: string;
   residentName: string;
+  mobile?: string;
+  photo?: string;
   status: PaymentStatus;
   maintenanceAmount: number;
   type?: "1_bhk" | "2_bhk" | "row_house";
@@ -30,7 +32,7 @@ const directoryData: StreetGroup[] = [
   {
     id: 1,
     flats: [
-      { homeNo: "101", residentName: "Ketan Patel", status: "paid", maintenanceAmount: 1500, type: "1_bhk" },
+      { homeNo: "101", residentName: "Ketan Patel", photo: "https://randomuser.me/api/portraits/men/32.jpg", status: "paid", maintenanceAmount: 1500, type: "1_bhk" },
       {
         homeNo: "102",
         residentName: "Rameshbhai Desai",
@@ -60,7 +62,7 @@ const directoryData: StreetGroup[] = [
   {
     id: 2,
     flats: [
-      { homeNo: "201", residentName: "Nilesh Shah", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "201", residentName: "Nilesh Shah", photo: "https://randomuser.me/api/portraits/men/52.jpg", status: "paid", maintenanceAmount: 1500 },
       { homeNo: "202", residentName: "Prakash Modi", status: "pending", maintenanceAmount: 1500, type: "row_house" },
       { homeNo: "203", residentName: "Kishorbhai Rana", status: "paid", maintenanceAmount: 1500 },
       { homeNo: "204", residentName: "Bhaveshbhai Joshi", status: "hold", maintenanceAmount: 1500 },
@@ -69,7 +71,7 @@ const directoryData: StreetGroup[] = [
   {
     id: 3,
     flats: [
-      { homeNo: "301", residentName: "Vijaybhai Chauhan", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "301", residentName: "Vijaybhai Chauhan", photo: "https://randomuser.me/api/portraits/men/64.jpg", status: "paid", maintenanceAmount: 1500 },
       { homeNo: "302", residentName: "Sureshbhai Mehta", status: "paid", maintenanceAmount: 1500 },
       { homeNo: "303", residentName: "Ashokbhai Gohil", status: "pending", maintenanceAmount: 1500 },
     ],
@@ -77,7 +79,7 @@ const directoryData: StreetGroup[] = [
   {
     id: 4,
     flats: [
-      { homeNo: "401", residentName: "Jignesh Patel", status: "hold", maintenanceAmount: 1500 },
+      { homeNo: "401", residentName: "Jignesh Patel", photo: "https://randomuser.me/api/portraits/men/75.jpg", status: "hold", maintenanceAmount: 1500 },
       { homeNo: "402", residentName: "Manishbhai Vyas", status: "paid", maintenanceAmount: 1500 },
     ],
   },
@@ -88,6 +90,7 @@ const directoryTranslations: Record<
   {
     title: string;
     allLabel: string;
+    streetHeadLabel: string;
     streetPrefix: string;
     flatsLabel: string;
     societyName: string;
@@ -108,8 +111,9 @@ const directoryTranslations: Record<
   }
 > = {
   en: {
-    title: "Wings & Flats Directory",
+    title: "Wings/Streets and Flats/Bungalows Directory",
     allLabel: "All",
+    streetHeadLabel: "Street Head",
     streetPrefix: "Street",
     flatsLabel: "Flats",
     societyName: "Kumkum Residency",
@@ -133,8 +137,9 @@ const directoryTranslations: Record<
     },
   },
   hi: {
-    title: "विंग्स और फ्लैट्स डायरेक्टरी",
+    title: "विंग्स/गलियां और फ्लैट्स/बंगले डायरेक्टरी",
     allLabel: "सभी",
+    streetHeadLabel: "गली प्रमुख",
     streetPrefix: "गली",
     flatsLabel: "फ्लैट्स",
     societyName: "कुमकुम रेजीडेंसी",
@@ -158,8 +163,9 @@ const directoryTranslations: Record<
     },
   },
   gu: {
-    title: "વિંગ્સ અને ફ્લેટ્સ ડિરેક્ટરી",
+    title: "વિંગ્સ/શેરીઓ અને ફ્લેટ્સ/બંગલા ડિરેક્ટરી",
     allLabel: "બધા",
+    streetHeadLabel: "શેરી પ્રમુખ",
     streetPrefix: "શેરી નં",
     flatsLabel: "ફ્લેટ્સ",
     societyName: "કુમકુમ રેસીડેન્સી",
@@ -323,6 +329,72 @@ export default function SocietyDirectory() {
                 {street.flats.length}
               </span>
             </button>
+          );
+        })}
+      </div>
+
+      {/* Scrollable Members Strip (Street Heads Only) */}
+      <div className="mb-4 flex gap-3 overflow-x-auto pb-2 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-100">
+        {displayedFlats
+          .filter((member) => member.homeNo.endsWith("01"))
+          .map((member) => {
+          const mobile = member.mobile ?? `98253${member.streetId}0${member.homeNo}`;
+          const initials = member.residentName
+            .split(" ")
+            .map((p) => p[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase();
+          return (
+            <div
+              key={`${member.streetId}-${member.homeNo}`}
+              className={`flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-xs ${
+                selectedStreetId === "all"
+                  ? "w-60 shrink-0"
+                  : "w-full justify-center text-left"
+              }`}
+            >
+              {member.photo ? (
+                <img
+                  src={member.photo}
+                  alt={member.residentName}
+                  className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-emerald-100"
+                />
+              ) : (
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-white ring-2 ring-emerald-100">
+                  {initials}
+                </div>
+              )}
+              <div
+                className={`min-w-0 ${
+                  selectedStreetId === "all" ? "flex-1" : ""
+                }`}
+              >
+                <div
+                  className={`flex items-center gap-1.5 ${
+                    selectedStreetId === "all" ? "" : "justify-start"
+                  }`}
+                >
+                  <p className="truncate text-sm font-semibold text-slate-900">
+                    {member.residentName}
+                  </p>
+                  {member.homeNo.endsWith("01") && (
+                    <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                      {t.streetHeadLabel}
+                    </span>
+                  )}
+                </div>
+                <p className="truncate text-[11px] font-medium text-slate-500">
+                  {t.streetPrefix} {member.streetId} • {member.homeNo}
+                </p>
+                <a
+                  href={`tel:${mobile}`}
+                  className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline"
+                >
+                  {mobile}
+                </a>
+              </div>
+            </div>
           );
         })}
       </div>

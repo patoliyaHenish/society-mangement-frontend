@@ -21,7 +21,7 @@ const dialogTranslations: Record<
   }
 > = {
   en: {
-    badge: "General Notice",
+    badge: "Notice Board",
     title: "Kumkum Residency — Society Update",
     message:
       "Annual General Meeting & Festival Celebration planning will be held this Sunday at 6:00 PM in the Society Vadi.",
@@ -38,7 +38,7 @@ const dialogTranslations: Record<
       "Watch this helpful video for all Kumkum Residency residents.",
   },
   hi: {
-    badge: "सामान्य सूचना",
+    badge: "नोटिस बोर्ड",
     title: "कुमकुम रेजीडेंसी — सोसायटी सूचना",
     message:
       "वार्षिक आम बैठक और उत्सव आयोजन की चर्चा इस रविवार शाम 6:00 बजे सोसायटी वाडी में होगी।",
@@ -55,7 +55,7 @@ const dialogTranslations: Record<
       "कुमकुम रेजीडेंसी के सभी निवासियों के लिए यह उपयोगी वीडियो देखें।",
   },
   gu: {
-    badge: "સામાન્ય નોટિસ",
+    badge: "નોટિસ બોર્ડ",
     title: "કુમકુમ રેસીડેન્સી — સોસાયટી સૂચના",
     message:
       "વાર્ષિક સામાન્ય સભા અને ઉત્સવ આયોજનની બેઠક આ રવિવારે સાંજે 6:00 વાગ્યે સોસાયટી વાડીમાં રાખવામાં આવી છે.",
@@ -136,6 +136,7 @@ function speakText(text: string, lang: Language, onFinish: () => void) {
 export function GeneralNoticeBanner() {
   const { lang } = useLanguage();
   const [speaking, setSpeaking] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const t = dialogTranslations[lang];
   const noticeContent = dialogTranslations.gu;
 
@@ -166,6 +167,7 @@ export function GeneralNoticeBanner() {
 
   return (
     <section
+      id="notice-board"
       aria-label={t.badge}
       className="relative mb-5 overflow-hidden rounded-2xl p-[2px] shadow-xs"
     >
@@ -175,10 +177,31 @@ export function GeneralNoticeBanner() {
       />
       <div className="relative rounded-[14px] bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/90 p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            aria-expanded={expanded}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition-all hover:from-emerald-700 hover:to-teal-700 active:scale-[0.98] sm:text-sm"
+          >
+            <span className="h-2 w-2 animate-pulse rounded-full bg-white" />
             {t.badge}
-          </span>
+            <svg
+              aria-hidden="true"
+              className={`h-4 w-4 transition-transform duration-200 ${
+                expanded ? "rotate-180" : ""
+              }`}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2.5}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
 
           <button
             type="button"
@@ -211,15 +234,19 @@ export function GeneralNoticeBanner() {
             </svg>
           </button>
         </div>
-        <h2 className="mt-2 text-sm font-bold text-slate-900 sm:text-base">
-          {t.title}
-        </h2>
-        <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
-          {noticeContent.message}
-        </p>
-        <p className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
-          {noticeContent.highlight}
-        </p>
+        {expanded && (
+          <>
+            <h2 className="mt-2 text-sm font-bold text-slate-900 sm:text-base">
+              {t.title}
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
+              {noticeContent.message}
+            </p>
+            <p className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
+              {noticeContent.highlight}
+            </p>
+          </>
+        )}
       </div>
     </section>
   );
@@ -259,6 +286,44 @@ export default function WelcomeNoticeDialog() {
         window.clearTimeout(upTimer);
       };
     }
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const slideTimer = window.setInterval(() => {
+      setActiveSlide((prev) => ((prev + 1) % 7) as 0 | 1 | 2 | 3 | 4 | 5 | 6);
+    }, 7000);
+
+    return () => window.clearInterval(slideTimer);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) return;
+
+    const tryReopen = () => {
+      if (!document.querySelector('[role="dialog"]')) {
+        setOpen(true);
+      }
+    };
+
+    let clickCount = 0;
+    const reopenTimer = window.setTimeout(tryReopen, 30000);
+
+    const handleDocumentClick = () => {
+      if (document.querySelector('[role="dialog"]')) return;
+      clickCount += 1;
+      if (clickCount >= 5) {
+        tryReopen();
+      }
+    };
+
+    document.addEventListener("click", handleDocumentClick);
+
+    return () => {
+      window.clearTimeout(reopenTimer);
+      document.removeEventListener("click", handleDocumentClick);
+    };
   }, [open]);
 
   if (!open) return null;

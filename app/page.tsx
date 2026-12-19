@@ -14,8 +14,10 @@ export default function Home() {
         <Navbar />
 
         <main className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-          <GeneralNoticeBanner />
           <CommitteeMembers />
+          <div className="mt-5">
+            <GeneralNoticeBanner />
+          </div>
           <ActionButtons />
           <SocietyDirectory />
         </main>

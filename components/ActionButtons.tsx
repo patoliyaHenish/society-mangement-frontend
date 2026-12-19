@@ -47,9 +47,9 @@ const actionTranslations: Record<
   }
 > = {
   en: {
-    vadi: "Vadi",
-    parking: "Parking",
-    notice: "Notice",
+    vadi: "Vadi Booking",
+    parking: "Parking Booking",
+    notice: "Transfer Fee",
     noticeModalTitle: "Notice Board",
     close: "Close",
     cancel: "Cancel",
@@ -101,9 +101,9 @@ const actionTranslations: Record<
     ],
   },
   hi: {
-    vadi: "वाडी",
-    parking: "पार्किंग",
-    notice: "सूचना",
+    vadi: "वाडी बुकिंग",
+    parking: "पार्किंग बुकिंग",
+    notice: "ट्रांसफर फीस",
     noticeModalTitle: "नोटिस बोर्ड",
     close: "बंद करें",
     cancel: "रद्द करें",
@@ -155,9 +155,9 @@ const actionTranslations: Record<
     ],
   },
   gu: {
-    vadi: "વાડી",
-    parking: "પાર્કિંગ",
-    notice: "નોટિસ",
+    vadi: "વાડી બુકિંગ",
+    parking: "પાર્કિંગ બુકિંગ",
+    notice: "ટ્રાન્સફર ફી",
     noticeModalTitle: "નોટિસ બોર્ડ",
     close: "બંધ કરો",
     cancel: "રદ કરો",
@@ -235,10 +235,10 @@ export default function ActionButtons() {
             }}
             className={`${cardBaseClass} border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-900 hover:border-emerald-300 hover:shadow-sm`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
               <svg
                 aria-hidden="true"
-                className="h-5 w-5"
+                className="h-4 w-4"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -266,10 +266,10 @@ export default function ActionButtons() {
             }}
             className={`${cardBaseClass} border-sky-200 bg-gradient-to-br from-sky-50 to-indigo-50 text-sky-900 hover:border-sky-300 hover:shadow-sm`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-600 text-white shadow-xs">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-600 text-white shadow-xs">
               <svg
                 aria-hidden="true"
-                className="h-5 w-5"
+                className="h-4 w-4"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -292,16 +292,17 @@ export default function ActionButtons() {
           <button
             type="button"
             style={{ animationDelay: "0.8s" }}
-            onClick={() => setNoticeOpen((prev) => !prev)}
-            aria-expanded={noticeOpen}
-            className={`${cardBaseClass} border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 text-amber-900 hover:border-amber-300 hover:shadow-sm ${
-              noticeOpen ? "ring-2 ring-amber-400" : ""
-            }`}
+            onClick={() => {
+              document
+                .getElementById("notice-board")
+                ?.scrollIntoView({ behavior: "smooth" });
+            }}
+            className={`${cardBaseClass} border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 text-amber-900 hover:border-amber-300 hover:shadow-sm`}
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
               <svg
                 aria-hidden="true"
-                className="h-5 w-5"
+                className="h-4 w-4"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -310,7 +311,7 @@ export default function ActionButtons() {
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                  d="M6 4h11M6 8h11M14.5 4a4.5 4.5 0 010 9H6l8 7"
                 />
               </svg>
             </span>

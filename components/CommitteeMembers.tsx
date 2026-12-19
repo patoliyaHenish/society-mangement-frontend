@@ -11,15 +11,15 @@ const sectionTranslations: Record<
   }
 > = {
   en: {
-    title: "Committee Members",
+    title: "Designation Holders",
     streetLabel: "Street",
   },
   hi: {
-    title: "कमेटी सदस्य",
+    title: "पदधारी",
     streetLabel: "गली",
   },
   gu: {
-    title: "કમિટી સભ્યો",
+    title: "હોદ્દેદારો",
     streetLabel: "શેરી નં",
   },
 };
