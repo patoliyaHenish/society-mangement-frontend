@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import {
@@ -139,14 +139,17 @@ function VadiBookingContent() {
   const [slotIdx, setSlotIdx] = useState(0);
   const [slotDropdownOpen, setSlotDropdownOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [calendarMonth, setCalendarMonth] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
-  });
-  const [selectedDay, setSelectedDay] = useState<number>(() =>
-    new Date().getDate()
+  const [calendarMonth, setCalendarMonth] = useState(
+    () => new Date(2026, 0, 1)
   );
+  const [selectedDay, setSelectedDay] = useState<number>(1);
   const [showCalendar, setShowCalendar] = useState(false);
+
+  useEffect(() => {
+    const now = new Date();
+    setCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+    setSelectedDay(now.getDate());
+  }, []);
 
   const selectedSlot = t.slots[slotIdx] ?? t.slots[0];
   const year = calendarMonth.getFullYear();
