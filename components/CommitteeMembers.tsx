@@ -27,6 +27,7 @@ const sectionTranslations: Record<
 interface CommitteeMember {
   id: number;
   name: string;
+  role: Record<Language, string>;
   mobile: string;
   streetNo: string;
   homeNo: string;
@@ -37,6 +38,7 @@ const committeeMembers: CommitteeMember[] = [
   {
     id: 1,
     name: "Ketan Patel",
+    role: { en: "President", hi: "अध्यक्ष", gu: "પ્રમુખ" },
     mobile: "9825300001",
     streetNo: "Street 1",
     homeNo: "101",
@@ -45,6 +47,7 @@ const committeeMembers: CommitteeMember[] = [
   {
     id: 2,
     name: "Rameshbhai Desai",
+    role: { en: "Vice President", hi: "उपाध्यक्ष", gu: "ઉપપ્રમુખ" },
     mobile: "9825300002",
     streetNo: "Street 1",
     homeNo: "102",
@@ -53,6 +56,7 @@ const committeeMembers: CommitteeMember[] = [
   {
     id: 3,
     name: "Nilesh Shah",
+    role: { en: "Secretary", hi: "सचिव", gu: "મંત્રી" },
     mobile: "9825300003",
     streetNo: "Street 2",
     homeNo: "201",
@@ -61,6 +65,7 @@ const committeeMembers: CommitteeMember[] = [
   {
     id: 4,
     name: "Bhaveshbhai Joshi",
+    role: { en: "Treasurer", hi: "कोषाध्यक्ष", gu: "ખજાનચી" },
     mobile: "9825300004",
     streetNo: "Street 2",
     homeNo: "204",
@@ -69,6 +74,7 @@ const committeeMembers: CommitteeMember[] = [
   {
     id: 5,
     name: "Sureshbhai Mehta",
+    role: { en: "Committee Member", hi: "सदस्य", gu: "સભ્ય" },
     mobile: "9825300005",
     streetNo: "Street 3",
     homeNo: "302",
@@ -77,6 +83,7 @@ const committeeMembers: CommitteeMember[] = [
   {
     id: 6,
     name: "Maheshbhai Gajjar",
+    role: { en: "Committee Member", hi: "सदस्य", gu: "સભ્ય" },
     mobile: "9825300006",
     streetNo: "Street 3",
     homeNo: "305",
@@ -241,6 +248,9 @@ export default function CommitteeMembers() {
 
             {/* Member Details */}
             <div className="flex min-w-0 flex-1 flex-col justify-center bg-gradient-to-br from-teal-900 via-emerald-900 to-cyan-900 p-4 text-white">
+              <span className="mb-1.5 inline-flex w-fit items-center rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/30">
+                {member.role[lang]}
+              </span>
               <p className="flex items-center gap-1 text-xs font-medium text-slate-300">
                 <svg
                   aria-hidden="true"

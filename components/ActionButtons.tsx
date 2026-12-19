@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLanguage, type Language } from "@/components/LanguageContext";
+import { directoryData } from "@/components/SocietyDirectory";
+import { maskName } from "@/components/HomeDetailsDialog";
 
 interface NoticeItem {
   id: number;
@@ -24,7 +26,15 @@ const actionTranslations: Record<
     vadiModal: {
       title: string;
       nameLabel: string;
+      residentOption: string;
+      otherOption: string;
+      otherNameLabel: string;
+      otherAddressLabel: string;
+      otherPhoneLabel: string;
       homeNoLabel: string;
+      fromDateLabel: string;
+      toDateLabel: string;
+      residentNameLabel: string;
       dateLabel: string;
       slotLabel: string;
       slots: string[];
@@ -36,7 +46,14 @@ const actionTranslations: Record<
     parkingModal: {
       title: string;
       nameLabel: string;
+      residentOption: string;
+      otherOption: string;
+      otherNameLabel: string;
+      otherAddressLabel: string;
+      otherPhoneLabel: string;
       homeNoLabel: string;
+      fromDateLabel: string;
+      toDateLabel: string;
       vehicleNoLabel: string;
       vehicleTypeLabel: string;
       vehicleTypes: string[];
@@ -54,21 +71,40 @@ const actionTranslations: Record<
     close: "Close",
     cancel: "Cancel",
     vadiModal: {
-      title: "Book Society Vadi",
+      title: "Vadi Booking Request",
       nameLabel: "Resident Name",
+      residentOption: "Resident",
+      otherOption: "Other",
+      otherNameLabel: "Full Name",
+      otherAddressLabel: "Address",
+      otherPhoneLabel: "Phone Number",
       homeNoLabel: "Home No",
+      fromDateLabel: "From Date",
+      toDateLabel: "To Date",
+      residentNameLabel: "Resident Name",
       dateLabel: "Booking Date",
       slotLabel: "Time Slot",
-      slots: ["1st Half", "2nd Half", "Full Day"],
+      slots: [
+        "Morning to Afternoon (7 AM to 2 PM)",
+        "Afternoon to Evening (2 PM to 10 PM)",
+        "Whole Day (7 AM to 10 PM)",
+      ],
       purposeLabel: "Event / Purpose",
       mobileLabel: "Mobile Number",
       submit: "Submit",
-      success: "Vadi booking request submitted successfully!",
+      success: "The society will check your request and let you know the further process.",
     },
     parkingModal: {
       title: "Book / Register Parking",
       nameLabel: "Resident Name",
+      residentOption: "Resident",
+      otherOption: "Other",
+      otherNameLabel: "Full Name",
+      otherAddressLabel: "Address",
+      otherPhoneLabel: "Phone Number",
       homeNoLabel: "Home No",
+      fromDateLabel: "From Date",
+      toDateLabel: "To Date",
       vehicleNoLabel: "Vehicle Number",
       vehicleTypeLabel: "Vehicle Type",
       vehicleTypes: ["Two-Wheeler", "Four-Wheeler"],
@@ -108,21 +144,40 @@ const actionTranslations: Record<
     close: "बंद करें",
     cancel: "रद्द करें",
     vadiModal: {
-      title: "सोसायटी वाडी बुक करें",
+      title: "वाडी बुकिंग अनुरोध",
       nameLabel: "निवासी का नाम",
+      residentOption: "निवासी",
+      otherOption: "अन्य",
+      otherNameLabel: "पूरा नाम",
+      otherAddressLabel: "पता",
+      otherPhoneLabel: "फ़ोन नंबर",
       homeNoLabel: "होम नंबर",
+      fromDateLabel: "शुरुआती तारीख",
+      toDateLabel: "अंतिम तारीख",
+      residentNameLabel: "निवासी का नाम",
       dateLabel: "बुकिंग की तारीख",
       slotLabel: "समय स्लॉट",
-      slots: ["पहला हाफ (1st Half)", "दूसरा हाफ (2nd Half)", "पूरा दिन (Full Day)"],
+      slots: [
+        "सुबह से दोपहर (7 AM से 2 PM)",
+        "दोपहर से शाम (2 PM से 10 PM)",
+        "पूरा दिन (7 AM से 10 PM)",
+      ],
       purposeLabel: "कार्यक्रम / उद्देश्य",
       mobileLabel: "मोबाइल नंबर",
       submit: "सबमिट",
-      success: "वाडी बुकिंग अनुरोध सफलतापूर्वक सबमिट हो गया!",
+      success: "सोसायटी आपके अनुरोध की जांच करेगी और आपको आगे की प्रक्रिया के बारे में सूचित करेगी।",
     },
     parkingModal: {
       title: "पार्किंग बुक / रजिस्टर करें",
       nameLabel: "निवासी का नाम",
+      residentOption: "निवासी",
+      otherOption: "अन्य",
+      otherNameLabel: "पूरा नाम",
+      otherAddressLabel: "पता",
+      otherPhoneLabel: "फ़ोन नंबर",
       homeNoLabel: "होम नंबर",
+      fromDateLabel: "शुरुआती तारीख",
+      toDateLabel: "अंतिम तारीख",
       vehicleNoLabel: "वाहन नंबर",
       vehicleTypeLabel: "वाहन का प्रकार",
       vehicleTypes: ["दोपहिया (Two-Wheeler)", "चारपहिया (Four-Wheeler)"],
@@ -162,21 +217,40 @@ const actionTranslations: Record<
     close: "બંધ કરો",
     cancel: "રદ કરો",
     vadiModal: {
-      title: "સોસાયટી વાડી બુક કરો",
+      title: "વાડી બુકિંગ વિનંતી",
       nameLabel: "રહેવાસીનું નામ",
+      residentOption: "રહેવાસી",
+      otherOption: "અન્ય",
+      otherNameLabel: "પૂરું નામ",
+      otherAddressLabel: "સરનામું",
+      otherPhoneLabel: "ફોન નંબર",
       homeNoLabel: "હોમ નંબર",
+      fromDateLabel: "શરૂઆતની તારીખ",
+      toDateLabel: "અંતિમ તારીખ",
+      residentNameLabel: "રહેવાસીનું નામ",
       dateLabel: "બુકિંગ તારીખ",
       slotLabel: "સમય સ્લોટ",
-      slots: ["પહેલો હાફ (1st Half)", "બીજો હાફ (2nd Half)", "આખો દિવસ (Full Day)"],
+      slots: [
+        "સવારથી બપોર (7 AM થી 2 PM)",
+        "બપોરથી સાંજ (2 PM થી 10 PM)",
+        "આખો દિવસ (7 AM થી 10 PM)",
+      ],
       purposeLabel: "પ્રસંગ / હેતુ",
       mobileLabel: "મોબાઇલ નંબર",
       submit: "સબમિટ",
-      success: "વાડી બુકિંગ વિનંતી સફળતાપૂર્વક મોકલવામાં આવી છે!",
+      success: "સોસાયટી તમારી વિનંતીની તપાસ કરશે અને તમને આગળની પ્રક્રિયા વિશે જાણ કરશે.",
     },
     parkingModal: {
       title: "પાર્કિંગ બુક / રજીસ્ટર કરો",
       nameLabel: "રહેવાસીનું નામ",
+      residentOption: "રહેવાસી",
+      otherOption: "અન્ય",
+      otherNameLabel: "પૂરું નામ",
+      otherAddressLabel: "સરનામું",
+      otherPhoneLabel: "ફોન નંબર",
       homeNoLabel: "હોમ નંબર",
+      fromDateLabel: "શરૂઆતની તારીખ",
+      toDateLabel: "અંતિમ તારીખ",
       vehicleNoLabel: "વાહન નંબર",
       vehicleTypeLabel: "વાહનનો પ્રકાર",
       vehicleTypes: ["ટુ-વ્હીલર (Two-Wheeler)", "ફોર-વ્હીલર (Four-Wheeler)"],
@@ -215,8 +289,23 @@ export default function ActionButtons() {
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [vadiOpen, setVadiOpen] = useState(false);
   const [vadiSubmitted, setVadiSubmitted] = useState(false);
+  const [vadiBookerType, setVadiBookerType] = useState<"resident" | "other">(
+    "resident"
+  );
+  const [vadiHomeNo, setVadiHomeNo] = useState("");
+  const [homeDropdownOpen, setHomeDropdownOpen] = useState(false);
+  const [homeSearch, setHomeSearch] = useState("");
+  const [vadiSlot, setVadiSlot] = useState("");
+  const [slotDropdownOpen, setSlotDropdownOpen] = useState(false);
   const [parkingOpen, setParkingOpen] = useState(false);
   const [parkingSubmitted, setParkingSubmitted] = useState(false);
+  const [parkingFromDate, setParkingFromDate] = useState("");
+  const [parkingToDate, setParkingToDate] = useState("");
+  const [parkingVehicleType, setParkingVehicleType] = useState("");
+  const [vehicleTypeDropdownOpen, setVehicleTypeDropdownOpen] = useState(false);
+  const [parkingHomeNo, setParkingHomeNo] = useState("");
+  const [parkingHomeDropdownOpen, setParkingHomeDropdownOpen] = useState(false);
+  const [parkingHomeSearch, setParkingHomeSearch] = useState("");
   const t = actionTranslations[lang];
 
   const cardBaseClass =
@@ -226,13 +315,9 @@ export default function ActionButtons() {
     <>
       <section aria-label="Quick actions" className="mt-6">
         <div className="grid grid-cols-3 gap-3">
-          <button
-            type="button"
+          <Link
+            href="/vadi"
             style={{ animationDelay: "0s" }}
-            onClick={() => {
-              setVadiSubmitted(false);
-              setVadiOpen(true);
-            }}
             className={`${cardBaseClass} border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-900 hover:border-emerald-300 hover:shadow-sm`}
           >
             <span className="flex h-8 w-8 animate-bounce items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs transition-transform group-hover:scale-110">
@@ -255,15 +340,11 @@ export default function ActionButtons() {
               {t.vadi}
               <span className="mt-1 h-0.5 w-10 animate-[pulse_0.8s_ease-in-out_infinite] rounded-full bg-emerald-500 transition-all duration-300 group-hover:w-full" />
             </span>
-          </button>
+          </Link>
 
-          <button
-            type="button"
+          <Link
+            href="/parking"
             style={{ animationDelay: "0.4s" }}
-            onClick={() => {
-              setParkingSubmitted(false);
-              setParkingOpen(true);
-            }}
             className={`${cardBaseClass} border-sky-200 bg-gradient-to-br from-sky-50 to-indigo-50 text-sky-900 hover:border-sky-300 hover:shadow-sm`}
           >
             <span
@@ -290,16 +371,11 @@ export default function ActionButtons() {
               {t.parking}
               <span className="mt-1 h-0.5 w-10 animate-[pulse_0.8s_ease-in-out_infinite] rounded-full bg-sky-500 transition-all duration-300 group-hover:w-full" />
             </span>
-          </button>
+          </Link>
 
-          <button
-            type="button"
+          <Link
+            href="/transfer-fee"
             style={{ animationDelay: "0.8s" }}
-            onClick={() => {
-              document
-                .getElementById("notice-board")
-                ?.scrollIntoView({ behavior: "smooth" });
-            }}
             className={`${cardBaseClass} border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 text-amber-900 hover:border-amber-300 hover:shadow-sm`}
           >
             <span
@@ -329,7 +405,7 @@ export default function ActionButtons() {
                 }`}
               />
             </span>
-          </button>
+          </Link>
         </div>
       </section>
 
@@ -398,10 +474,10 @@ export default function ActionButtons() {
           onClick={() => setVadiOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-xl"
+            className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4">
               <h2
                 id="vadi-dialog-title"
                 className="text-lg font-bold text-slate-900"
@@ -431,39 +507,168 @@ export default function ActionButtons() {
               </button>
             </div>
 
-            {vadiSubmitted ? (
-              <div className="p-6 text-center">
-                <p className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
-                  {t.vadiModal.success}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setVadiOpen(false)}
-                  className="mt-4 w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
-                >
-                  {t.close}
-                </button>
-              </div>
-            ) : (
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
+                  setVadiOpen(false);
                   setVadiSubmitted(true);
                 }}
-                className="space-y-3.5 p-5"
+                className="space-y-3.5 overflow-y-auto p-5"
               >
-                <div>
+                <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setVadiBookerType("resident")}
+                    className={`rounded-lg py-1.5 text-xs font-semibold transition-all ${
+                      vadiBookerType === "resident"
+                        ? "bg-white text-emerald-700 shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {t.vadiModal.residentOption}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVadiBookerType("other")}
+                    className={`rounded-lg py-1.5 text-xs font-semibold transition-all ${
+                      vadiBookerType === "other"
+                        ? "bg-white text-emerald-700 shadow-xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    {t.vadiModal.otherOption}
+                  </button>
+                </div>
+
+                {vadiBookerType === "resident" ? (
+                  <div className="relative">
                   <label className="block text-xs font-medium text-slate-600">
                     {t.vadiModal.homeNoLabel}
                   </label>
                   <input
                     type="text"
                     required
-                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    value={vadiHomeNo}
+                    onChange={() => {}}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-0 opacity-0"
                   />
-                </div>
+                  <button
+                    type="button"
+                    onClick={() => setHomeDropdownOpen((prev) => !prev)}
+                    className="mt-1 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  >
+                    <span className={vadiHomeNo ? "text-slate-900" : "text-slate-400"}>
+                      {vadiHomeNo || t.vadiModal.homeNoLabel}
+                    </span>
+                    <svg
+                      aria-hidden="true"
+                      className={`h-4 w-4 text-slate-400 transition-transform ${homeDropdownOpen ? "rotate-180" : ""}`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
 
-                <div className="grid grid-cols-2 gap-3">
+                  {!homeDropdownOpen && vadiHomeNo && (() => {
+                    const selectedFlat = directoryData
+                      .flatMap((street) => street.flats)
+                      .find((flat) => flat.homeNo === vadiHomeNo);
+                    return selectedFlat ? (
+                      <div className="mt-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2">
+                        <p className="text-xs font-medium text-emerald-700">
+                          {t.vadiModal.residentNameLabel}
+                        </p>
+                        <p className="mt-0.5 text-sm font-semibold text-slate-900">
+                          {maskName(selectedFlat.residentName)}
+                        </p>
+                      </div>
+                    ) : null;
+                  })()}
+
+                  {homeDropdownOpen && (
+                    <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                      <div className="border-b border-slate-100 p-2">
+                        <input
+                          type="text"
+                          value={homeSearch}
+                          onChange={(e) => setHomeSearch(e.target.value)}
+                          placeholder="Search..."
+                          autoFocus
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                        />
+                      </div>
+                      <ul className="max-h-40 overflow-y-auto py-1">
+                        {directoryData
+                          .flatMap((street) => street.flats)
+                          .filter((flat) =>
+                            flat.homeNo
+                              .toLowerCase()
+                              .includes(homeSearch.trim().toLowerCase())
+                          )
+                          .map((flat) => (
+                            <li key={flat.homeNo}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setVadiHomeNo(flat.homeNo);
+                                  setHomeDropdownOpen(false);
+                                  setHomeSearch("");
+                                }}
+                                className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-sm hover:bg-emerald-50 ${
+                                  vadiHomeNo === flat.homeNo
+                                    ? "bg-emerald-50 font-semibold text-emerald-700"
+                                    : "text-slate-700"
+                                }`}
+                              >
+                                <span>{flat.homeNo}</span>
+                              </button>
+                            </li>
+                          ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600">
+                        {t.vadiModal.otherNameLabel}
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600">
+                        {t.vadiModal.otherAddressLabel}
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-slate-600">
+                        {t.vadiModal.otherPhoneLabel}
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <div className="space-y-3.5">
                   <div>
                     <label className="block text-xs font-medium text-slate-600">
                       {t.vadiModal.dateLabel}
@@ -474,17 +679,66 @@ export default function ActionButtons() {
                       className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     />
                   </div>
-                  <div>
+                  <div className="relative">
                     <label className="block text-xs font-medium text-slate-600">
                       {t.vadiModal.slotLabel}
                     </label>
-                    <select className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none">
-                      {t.vadiModal.slots.map((slot) => (
-                        <option key={slot} value={slot}>
-                          {slot}
-                        </option>
-                      ))}
-                    </select>
+                    <input
+                      type="text"
+                      required
+                      value={vadiSlot || t.vadiModal.slots[0]}
+                      onChange={() => {}}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-0 opacity-0"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSlotDropdownOpen((prev) => !prev)}
+                      className="mt-1 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    >
+                      <span className="truncate text-slate-900">
+                        {vadiSlot || t.vadiModal.slots[0]}
+                      </span>
+                      <svg
+                        aria-hidden="true"
+                        className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${slotDropdownOpen ? "rotate-180" : ""}`}
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+
+                    {slotDropdownOpen && (
+                      <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                        <ul className="max-h-48 overflow-y-auto py-1">
+                          {t.vadiModal.slots.map((slot) => {
+                            const isSelected = (vadiSlot || t.vadiModal.slots[0]) === slot;
+                            return (
+                              <li key={slot}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setVadiSlot(slot);
+                                    setSlotDropdownOpen(false);
+                                  }}
+                                  className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-emerald-50 ${
+                                    isSelected
+                                      ? "bg-emerald-50 font-semibold text-emerald-700"
+                                      : "text-slate-700"
+                                  }`}
+                                >
+                                  <span>{slot}</span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -515,7 +769,44 @@ export default function ActionButtons() {
                   </button>
                 </div>
               </form>
-            )}
+          </div>
+        </div>
+      )}
+
+      {/* Vadi Booking Confirmation Dialog */}
+      {vadiSubmitted && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="vadi-success-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          onClick={() => setVadiSubmitted(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+              <svg aria-hidden="true" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3
+              id="vadi-success-dialog-title"
+              className="text-base font-bold text-slate-900"
+            >
+              {t.vadiModal.title}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              {t.vadiModal.success}
+            </p>
+            <button
+              type="button"
+              onClick={() => setVadiSubmitted(false)}
+              className="mt-5 w-full cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+            >
+              {t.close}
+            </button>
           </div>
         </div>
       )}
@@ -529,10 +820,10 @@ export default function ActionButtons() {
           onClick={() => setParkingOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-xl"
+            className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-5 py-4">
               <h2
                 id="parking-dialog-title"
                 className="text-lg font-bold text-slate-900"
@@ -581,32 +872,135 @@ export default function ActionButtons() {
                   e.preventDefault();
                   setParkingSubmitted(true);
                 }}
-                className="space-y-3.5 p-5"
+                className="space-y-3.5 overflow-y-auto p-5"
               >
+                <div className="relative">
+                  <label className="block text-xs font-medium text-slate-600">
+                    {t.parkingModal.homeNoLabel}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={parkingHomeNo}
+                    onChange={() => {}}
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-0 opacity-0"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setParkingHomeDropdownOpen((prev) => !prev)}
+                    className="mt-1 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  >
+                    <span className={parkingHomeNo ? "text-slate-900" : "text-slate-400"}>
+                      {parkingHomeNo || t.parkingModal.homeNoLabel}
+                    </span>
+                    <svg
+                      aria-hidden="true"
+                      className={`h-4 w-4 text-slate-400 transition-transform ${parkingHomeDropdownOpen ? "rotate-180" : ""}`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+
+                  {parkingHomeNo && (() => {
+                    const selectedFlat = directoryData
+                      .flatMap((street) => street.flats)
+                      .find((flat) => flat.homeNo === parkingHomeNo);
+                    return selectedFlat ? (
+                      <div className="mt-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2">
+                        <p className="text-xs font-medium text-emerald-700">
+                          {t.vadiModal.residentNameLabel}
+                        </p>
+                        <p className="mt-0.5 text-sm font-semibold text-slate-900">
+                          {maskName(selectedFlat.residentName)}
+                        </p>
+                      </div>
+                    ) : null;
+                  })()}
+
+                  {parkingHomeDropdownOpen && (
+                    <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                      <div className="border-b border-slate-100 p-2">
+                        <input
+                          type="text"
+                          value={parkingHomeSearch}
+                          onChange={(e) => setParkingHomeSearch(e.target.value)}
+                          placeholder="Search..."
+                          autoFocus
+                          className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                        />
+                      </div>
+                      <ul className="max-h-40 overflow-y-auto py-1">
+                        {directoryData
+                          .flatMap((street) => street.flats)
+                          .filter((flat) =>
+                            flat.homeNo
+                              .toLowerCase()
+                              .includes(parkingHomeSearch.trim().toLowerCase())
+                          )
+                          .map((flat) => (
+                            <li key={flat.homeNo}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setParkingHomeNo(flat.homeNo);
+                                  setParkingHomeDropdownOpen(false);
+                                  setParkingHomeSearch("");
+                                }}
+                                className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-sm hover:bg-emerald-50 ${
+                                  parkingHomeNo === flat.homeNo
+                                    ? "bg-emerald-50 font-semibold text-emerald-700"
+                                    : "text-slate-700"
+                                }`}
+                              >
+                                <span>{flat.homeNo}</span>
+                              </button>
+                            </li>
+                          ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-slate-600">
-                      {t.parkingModal.homeNoLabel}
+                      {t.parkingModal.fromDateLabel}
                     </label>
                     <input
-                      type="text"
+                      type="date"
                       required
+                      value={parkingFromDate}
+                      onChange={(e) => {
+                        setParkingFromDate(e.target.value);
+                        if (parkingToDate && e.target.value > parkingToDate) {
+                          setParkingToDate(e.target.value);
+                        }
+                      }}
                       className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-600">
-                      {t.vadiModal.dateLabel}
+                      {t.parkingModal.toDateLabel}
                     </label>
                     <input
                       type="date"
                       required
+                      min={parkingFromDate || undefined}
+                      value={parkingToDate}
+                      onChange={(e) => setParkingToDate(e.target.value)}
                       className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-3.5">
                   <div>
                     <label className="block text-xs font-medium text-slate-600">
                       {t.parkingModal.vehicleNoLabel}
@@ -618,17 +1012,67 @@ export default function ActionButtons() {
                       className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     />
                   </div>
-                  <div>
+                  <div className="relative">
                     <label className="block text-xs font-medium text-slate-600">
                       {t.parkingModal.vehicleTypeLabel}
                     </label>
-                    <select className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none">
-                      {t.parkingModal.vehicleTypes.map((type) => (
-                        <option key={type} value={type}>
-                          {type}
-                        </option>
-                      ))}
-                    </select>
+                    <input
+                      type="text"
+                      required
+                      value={parkingVehicleType || t.parkingModal.vehicleTypes[0]}
+                      onChange={() => {}}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-0 opacity-0"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setVehicleTypeDropdownOpen((prev) => !prev)}
+                      className="mt-1 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                    >
+                      <span className="truncate text-slate-900">
+                        {parkingVehicleType || t.parkingModal.vehicleTypes[0]}
+                      </span>
+                      <svg
+                        aria-hidden="true"
+                        className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${vehicleTypeDropdownOpen ? "rotate-180" : ""}`}
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </button>
+
+                    {vehicleTypeDropdownOpen && (
+                      <div className="absolute bottom-full z-20 mb-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                        <ul className="max-h-48 overflow-y-auto py-1">
+                          {t.parkingModal.vehicleTypes.map((type) => {
+                            const isSelected =
+                              (parkingVehicleType || t.parkingModal.vehicleTypes[0]) === type;
+                            return (
+                              <li key={type}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setParkingVehicleType(type);
+                                    setVehicleTypeDropdownOpen(false);
+                                  }}
+                                  className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-emerald-50 ${
+                                    isSelected
+                                      ? "bg-emerald-50 font-semibold text-emerald-700"
+                                      : "text-slate-700"
+                                  }`}
+                                >
+                                  <span>{type}</span>
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 </div>
 

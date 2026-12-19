@@ -1,0 +1,465 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import Navbar from "@/components/Navbar";
+import { LanguageProvider, useLanguage, type Language } from "@/components/LanguageContext";
+import { directoryData } from "@/components/SocietyDirectory";
+import { maskName } from "@/components/HomeDetailsDialog";
+
+interface ParkingSlot {
+  id: string;
+  label: string;
+  type: "two" | "four";
+  status: "empty" | "filled";
+  bookedBy?: string;
+}
+
+const parkingSlots: ParkingSlot[] = [
+  { id: "P-01", label: "P-01", type: "two", status: "filled", bookedBy: "101" },
+  { id: "P-02", label: "P-02", type: "two", status: "empty" },
+  { id: "P-03", label: "P-03", type: "two", status: "empty" },
+  { id: "P-04", label: "P-04", type: "two", status: "filled", bookedBy: "202" },
+  { id: "P-05", label: "P-05", type: "two", status: "empty" },
+  { id: "P-06", label: "P-06", type: "two", status: "filled", bookedBy: "301" },
+  { id: "P-07", label: "P-07", type: "four", status: "filled", bookedBy: "104" },
+  { id: "P-08", label: "P-08", type: "four", status: "empty" },
+  { id: "P-09", label: "P-09", type: "four", status: "empty" },
+  { id: "P-10", label: "P-10", type: "four", status: "filled", bookedBy: "204" },
+  { id: "P-11", label: "P-11", type: "four", status: "empty" },
+  { id: "P-12", label: "P-12", type: "four", status: "filled", bookedBy: "401" },
+];
+
+const pageTranslations: Record<
+  Language,
+  {
+    back: string;
+    title: string;
+    homeNoLabel: string;
+    residentNameLabel: string;
+    fromDateLabel: string;
+    toDateLabel: string;
+    vehicleNoLabel: string;
+    vehicleTypeLabel: string;
+    vehicleTypes: string[];
+    submit: string;
+    success: string;
+    spacesTitle: string;
+    emptyLabel: string;
+    filledLabel: string;
+    selectedLabel: string;
+    selectSlotHint: string;
+  }
+> = {
+  en: {
+    back: "Back to Home",
+    title: "Book / Register Parking",
+    homeNoLabel: "Home No",
+    residentNameLabel: "Resident Name",
+    fromDateLabel: "From Date",
+    toDateLabel: "To Date",
+    vehicleNoLabel: "Vehicle Number",
+    vehicleTypeLabel: "Vehicle Type",
+    vehicleTypes: ["Two-Wheeler", "Four-Wheeler"],
+    submit: "Submit",
+    success: "Parking request submitted successfully!",
+    spacesTitle: "Parking Space Availability",
+    emptyLabel: "Empty",
+    filledLabel: "Filled",
+    selectedLabel: "Selected",
+    selectSlotHint: "Tap an empty slot to select it",
+  },
+  hi: {
+    back: "होम पर वापस जाएं",
+    title: "पार्किंग बुक / रजिस्टर करें",
+    homeNoLabel: "होम नंबर",
+    residentNameLabel: "निवासी का नाम",
+    fromDateLabel: "शुरुआती तारीख",
+    toDateLabel: "अंतिम तारीख",
+    vehicleNoLabel: "वाहन नंबर",
+    vehicleTypeLabel: "वाहन का प्रकार",
+    vehicleTypes: ["टू-व्हीलर (Two-Wheeler)", "फोर-व्हीलर (Four-Wheeler)"],
+    submit: "सबमिट करें",
+    success: "पार्किंग अनुरोध सफलतापूर्वक सबमिट हो गया!",
+    spacesTitle: "पार्किंग स्थान उपलब्धता",
+    emptyLabel: "खाली",
+    filledLabel: "भरा हुआ",
+    selectedLabel: "चयनित",
+    selectSlotHint: "चुनने के लिए खाली स्लॉट पर टैप करें",
+  },
+  gu: {
+    back: "હોમ પર પાછા જાઓ",
+    title: "પાર્કિંગ બુક / રજીસ્ટર કરો",
+    homeNoLabel: "હોમ નંબર",
+    residentNameLabel: "રહેવાસીનું નામ",
+    fromDateLabel: "શરૂઆતની તારીખ",
+    toDateLabel: "અંતિમ તારીખ",
+    vehicleNoLabel: "વાહન નંબર",
+    vehicleTypeLabel: "વાહનનો પ્રકાર",
+    vehicleTypes: ["ટુ-વ્હીલર (Two-Wheeler)", "ફોર-વ્હીલર (Four-Wheeler)"],
+    submit: "સબમિટ",
+    success: "પાર્કિંગ વિનંતી સફળતાપૂર્વક મોકલવામાં આવી છે!",
+    spacesTitle: "પાર્કિંગ જગ્યા ઉપલબ્ધતા",
+    emptyLabel: "ખાલી",
+    filledLabel: "ભરેલું",
+    selectedLabel: "પસંદ કરેલ",
+    selectSlotHint: "પસંદ કરવા માટે ખાલી સ્લોટ પર ટૅપ કરો",
+  },
+};
+
+function ParkingBookingContent() {
+  const { lang } = useLanguage();
+  const t = pageTranslations[lang];
+
+  const [homeNo, setHomeNo] = useState("");
+  const [homeDropdownOpen, setHomeDropdownOpen] = useState(false);
+  const [homeSearch, setHomeSearch] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [vehicleNo, setVehicleNo] = useState("");
+  const [vehicleTypeIdx, setVehicleTypeIdx] = useState<0 | 1>(0);
+  const [vehicleTypeDropdownOpen, setVehicleTypeDropdownOpen] = useState(false);
+  const [selectedSlotId, setSelectedSlotId] = useState<string>("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const selectedVehicleType = t.vehicleTypes[vehicleTypeIdx];
+  const hasSelectedInputs = Boolean(homeNo || fromDate || toDate || vehicleNo);
+
+  const filteredSlots = parkingSlots.filter((slot) =>
+    vehicleTypeIdx === 0 ? slot.type === "two" : slot.type === "four"
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <Navbar />
+
+      <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
+        <Link
+          href="/"
+          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+        >
+          <svg
+            aria-hidden="true"
+            className="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          {t.back}
+        </Link>
+
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div className="border-b border-slate-200 bg-slate-800 px-5 py-4 text-white">
+            <h1 className="text-lg font-bold">{t.title}</h1>
+          </div>
+
+          {submitted ? (
+            <div className="space-y-4 p-6 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                <svg aria-hidden="true" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <p className="text-sm font-semibold text-slate-800">{t.success}</p>
+              {selectedSlotId && (
+                <p className="text-xs font-medium text-emerald-700">
+                  {t.selectedLabel}: {selectedSlotId}
+                </p>
+              )}
+              <Link
+                href="/"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+              >
+                {t.back}
+              </Link>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSubmitted(true);
+              }}
+              className="space-y-4 p-5"
+            >
+              {/* Home No Searchable Dropdown */}
+              <div className="relative">
+                <label className="block text-xs font-medium text-slate-600">
+                  {t.homeNoLabel}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={homeNo}
+                  onChange={() => {}}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-0 opacity-0"
+                />
+                <button
+                  type="button"
+                  onClick={() => setHomeDropdownOpen((prev) => !prev)}
+                  className="mt-1 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                >
+                  <span className={homeNo ? "text-slate-900" : "text-slate-400"}>
+                    {homeNo || t.homeNoLabel}
+                  </span>
+                  <svg
+                    aria-hidden="true"
+                    className={`h-4 w-4 text-slate-400 transition-transform ${homeDropdownOpen ? "rotate-180" : ""}`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                {!homeDropdownOpen && homeNo && (() => {
+                  const selectedFlat = directoryData
+                    .flatMap((street) => street.flats)
+                    .find((flat) => flat.homeNo === homeNo);
+                  return selectedFlat ? (
+                    <div className="mt-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2">
+                      <p className="text-xs font-medium text-emerald-700">
+                        {t.residentNameLabel}
+                      </p>
+                      <p className="mt-0.5 text-sm font-semibold text-slate-900">
+                        {maskName(selectedFlat.residentName)}
+                      </p>
+                    </div>
+                  ) : null;
+                })()}
+
+                {homeDropdownOpen && (
+                  <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                    <div className="border-b border-slate-100 p-2">
+                      <input
+                        type="text"
+                        value={homeSearch}
+                        onChange={(e) => setHomeSearch(e.target.value)}
+                        placeholder="Search..."
+                        autoFocus
+                        className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                    <ul className="max-h-40 overflow-y-auto py-1">
+                      {directoryData
+                        .flatMap((street) => street.flats)
+                        .filter((flat) =>
+                          flat.homeNo
+                            .toLowerCase()
+                            .includes(homeSearch.trim().toLowerCase())
+                        )
+                        .map((flat) => (
+                          <li key={flat.homeNo}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setHomeNo(flat.homeNo);
+                                setHomeDropdownOpen(false);
+                                setHomeSearch("");
+                              }}
+                              className={`flex w-full items-center justify-between px-3 py-1.5 text-left text-sm hover:bg-emerald-50 ${
+                                homeNo === flat.homeNo
+                                  ? "bg-emerald-50 font-semibold text-emerald-700"
+                                  : "text-slate-700"
+                              }`}
+                            >
+                              <span>{flat.homeNo}</span>
+                            </button>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Date Range */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">
+                    {t.fromDateLabel}
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    value={fromDate}
+                    onChange={(e) => {
+                      setFromDate(e.target.value);
+                      if (toDate && e.target.value > toDate) {
+                        setToDate(e.target.value);
+                      }
+                    }}
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-600">
+                    {t.toDateLabel}
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    min={fromDate || undefined}
+                    value={toDate}
+                    onChange={(e) => setToDate(e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Vehicle No */}
+              <div>
+                <label className="block text-xs font-medium text-slate-600">
+                  {t.vehicleNoLabel}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={vehicleNo}
+                  onChange={(e) => setVehicleNo(e.target.value)}
+                  placeholder="GJ-05-AB-1234"
+                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              {/* Vehicle Type */}
+              <div className="relative">
+                <label className="block text-xs font-medium text-slate-600">
+                  {t.vehicleTypeLabel}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setVehicleTypeDropdownOpen((prev) => !prev)}
+                  className="mt-1 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                >
+                  <span className="truncate text-slate-900">
+                    {selectedVehicleType}
+                  </span>
+                  <svg
+                    aria-hidden="true"
+                    className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${vehicleTypeDropdownOpen ? "rotate-180" : ""}`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                {vehicleTypeDropdownOpen && (
+                  <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                    <ul className="max-h-48 overflow-y-auto py-1">
+                      {t.vehicleTypes.map((type, idx) => (
+                        <li key={type}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setVehicleTypeIdx(idx as 0 | 1);
+                              setSelectedSlotId("");
+                              setVehicleTypeDropdownOpen(false);
+                            }}
+                            className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-emerald-50 ${
+                              vehicleTypeIdx === idx
+                                ? "bg-emerald-50 font-semibold text-emerald-700"
+                                : "text-slate-700"
+                            }`}
+                          >
+                            <span>{type}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="w-full cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+              >
+                {t.submit}
+              </button>
+            </form>
+          )}
+        </div>
+
+        {/* Empty & Filled Parking Spaces (shown when user selects input) */}
+        {hasSelectedInputs && !submitted && (
+          <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-800 px-5 py-3.5 text-white">
+              <div>
+                <h2 className="text-sm font-bold sm:text-base">
+                  {t.spacesTitle}
+                </h2>
+                <p className="text-[11px] text-slate-300">{t.selectSlotHint}</p>
+              </div>
+              <div className="flex items-center gap-3 text-xs text-slate-200">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                  {t.emptyLabel}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+                  {t.filledLabel}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 p-4 sm:grid-cols-4">
+              {filteredSlots.map((slot) => {
+                const isFilled = slot.status === "filled";
+                const isSelected = selectedSlotId === slot.id;
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    disabled={isFilled}
+                    onClick={() => setSelectedSlotId(slot.id)}
+                    className={`flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-all ${
+                      isFilled
+                        ? "cursor-not-allowed border-rose-300 bg-rose-100/80 text-rose-800 opacity-80"
+                        : isSelected
+                          ? "cursor-pointer border-emerald-600 bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-500/40"
+                          : "cursor-pointer border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
+                    }`}
+                  >
+                    <span className="text-sm font-bold">{slot.label}</span>
+                    <span
+                      className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        isFilled
+                          ? "bg-rose-600 text-white"
+                          : isSelected
+                            ? "bg-white/20 text-white"
+                            : "bg-emerald-600 text-white"
+                      }`}
+                    >
+                      {isFilled
+                        ? t.filledLabel
+                        : isSelected
+                          ? t.selectedLabel
+                          : t.emptyLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
+
+export default function ParkingPage() {
+  return (
+    <LanguageProvider>
+      <ParkingBookingContent />
+    </LanguageProvider>
+  );
+}

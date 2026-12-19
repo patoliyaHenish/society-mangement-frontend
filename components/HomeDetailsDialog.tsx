@@ -17,6 +17,7 @@ interface HomeDetailsDialogProps {
   labels: {
     residentName: string;
     maintenanceAmount: string;
+    amountLabels: Record<"paid" | "hold" | "pending", string>;
     paymentMode: string;
     paidMessage: string;
     close: string;
@@ -25,7 +26,7 @@ interface HomeDetailsDialogProps {
   onClose: () => void;
 }
 
-function maskName(name: string) {
+export function maskName(name: string) {
   return name
     .split(" ")
     .filter(Boolean)
@@ -43,8 +44,32 @@ export default function HomeDetailsDialog({
   onClose,
 }: HomeDetailsDialogProps) {
   const [paymentMode, setPaymentMode] = useState<string>(labels.modes[0] ?? "UPI");
+  const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
+  const [paidSuccess, setPaidSuccess] = useState(false);
 
   if (!flat) return null;
+
+  const next12Months = Array.from({ length: 12 }, (_, idx) => {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + idx);
+    return (
+      d.toLocaleString("en-US", { month: "short" }) +
+      " " +
+      String(d.getFullYear()).slice(-2)
+    );
+  });
+
+  const activeMonths =
+    selectedMonths.length > 0 ? selectedMonths : [next12Months[0]];
+  const totalAmount = flat.maintenanceAmount * activeMonths.length;
+
+  const toggleMonth = (month: string) => {
+    setPaidSuccess(false);
+    setSelectedMonths((prev) =>
+      prev.includes(month) ? prev.filter((m) => m !== month) : [...prev, month]
+    );
+  };
 
   return (
     <div
@@ -99,21 +124,62 @@ export default function HomeDetailsDialog({
             </p>
           </div>
 
-          {flat.status === "paid" ? (
+          <div>
+            <p className="text-xs font-medium text-slate-500">
+              {labels.amountLabels[flat.status]}
+            </p>
+            <p
+              className={`mt-0.5 text-xl font-bold ${
+                flat.status === "pending"
+                  ? "text-rose-600"
+                  : flat.status === "hold"
+                    ? "text-amber-600"
+                    : "text-emerald-700"
+              }`}
+            >
+              ₹{totalAmount.toLocaleString("en-IN")}
+            </p>
+          </div>
+
+          {(flat.status === "paid" || flat.status === "pending") && (
+            <div>
+              <p className="mb-1.5 text-xs font-medium text-slate-500">
+                Select Month(s)
+              </p>
+              <div className="grid grid-cols-4 gap-1.5">
+                {next12Months.map((month) => {
+                  const isSelected = activeMonths.includes(month);
+                  return (
+                    <button
+                      key={month}
+                      type="button"
+                      onClick={() => toggleMonth(month)}
+                      className={`cursor-pointer rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-colors ${
+                        isSelected
+                          ? "border-emerald-600 bg-emerald-600 text-white"
+                          : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400"
+                      }`}
+                    >
+                      {month}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {paidSuccess ? (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">
-              {labels.paidMessage}
+              Payment of ₹{totalAmount.toLocaleString("en-IN")} (
+              {activeMonths.join(", ")}) via {paymentMode} submitted!
             </div>
           ) : (
-            <>
-              <div>
-                <p className="text-xs font-medium text-slate-500">
-                  {labels.maintenanceAmount}
-                </p>
-                <p className="mt-0.5 text-xl font-bold text-emerald-700">
-                  ₹{flat.maintenanceAmount.toLocaleString("en-IN")}
-                </p>
-              </div>
-
+            <div className="space-y-3">
+              {flat.status === "paid" && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-semibold text-emerald-800">
+                  {labels.paidMessage}
+                </div>
+              )}
               <div>
                 <label
                   htmlFor="payment-mode-select"
@@ -134,7 +200,14 @@ export default function HomeDetailsDialog({
                   ))}
                 </select>
               </div>
-            </>
+              <button
+                type="button"
+                onClick={() => setPaidSuccess(true)}
+                className="w-full cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+              >
+                Pay ₹{totalAmount.toLocaleString("en-IN")}
+              </button>
+            </div>
           )}
         </div>
       </div>

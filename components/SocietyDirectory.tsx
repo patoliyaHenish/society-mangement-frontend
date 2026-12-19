@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLanguage, type Language } from "@/components/LanguageContext";
 import HomeDetailsDialog, {
   type SelectedFlatInfo,
@@ -31,7 +31,7 @@ interface StreetGroup {
   flats: FlatItem[];
 }
 
-const directoryData: StreetGroup[] = [
+export const directoryData: StreetGroup[] = [
   {
     id: 1,
     flats: [
@@ -107,6 +107,7 @@ const directoryTranslations: Record<
     modal: {
       residentName: string;
       maintenanceAmount: string;
+      amountLabels: Record<PaymentStatus, string>;
       paymentMode: string;
       paidMessage: string;
       close: string;
@@ -135,10 +136,15 @@ const directoryTranslations: Record<
     modal: {
       residentName: "Resident Name",
       maintenanceAmount: "Maintenance Amount",
+      amountLabels: {
+        paid: "Paid Amount",
+        hold: "Hold Amount",
+        pending: "Pending Amount",
+      },
       paymentMode: "Payment Mode",
       paidMessage: "The maintenance of January is paid.",
       close: "Close",
-      modes: ["UPI", "Cash", "Bank Transfer", "Cheque"],
+      modes: ["Online", "Cash"],
     },
   },
   hi: {
@@ -162,10 +168,15 @@ const directoryTranslations: Record<
     modal: {
       residentName: "निवासी का नाम",
       maintenanceAmount: "मेंटेनेंस राशि",
+      amountLabels: {
+        paid: "भुगतान की गई राशि",
+        hold: "होल्ड राशि",
+        pending: "बकाया राशि",
+      },
       paymentMode: "भुगतान का माध्यम",
       paidMessage: "जनवरी का मेंटेनेंस भुगतान हो चुका है।",
       close: "बंद करें",
-      modes: ["UPI", "नकद (Cash)", "बैंक ट्रांसफर", "चेक"],
+      modes: ["ऑनलाइन (Online)", "नकद (Cash)"],
     },
   },
   gu: {
@@ -189,10 +200,15 @@ const directoryTranslations: Record<
     modal: {
       residentName: "રહેવાસીનું નામ",
       maintenanceAmount: "મેઇન્ટેનન્સ રકમ",
+      amountLabels: {
+        paid: "ચૂકવેલ રકમ",
+        hold: "હોલ્ડ રકમ",
+        pending: "બાકી રકમ",
+      },
       paymentMode: "ચુકવણીની રીત",
       paidMessage: "જાન્યુઆરીનું મેઇન્ટેનન્સ ચૂકવાઈ ગયું છે.",
       close: "બંધ કરો",
-      modes: ["UPI", "રોકડ (Cash)", "બેંક ટ્રાન્સફર", "ચેક"],
+      modes: ["ઓનલાઈન (Online)", "રોકડ (Cash)"],
     },
   },
 };
@@ -241,6 +257,17 @@ export default function SocietyDirectory() {
   } | null>(null);
   const [paymentMode, setPaymentMode] = useState<string>("UPI");
   const [showPayTooltip, setShowPayTooltip] = useState<boolean>(true);
+  const [collapsedStreets, setCollapsedStreets] = useState<
+    Record<number, boolean>
+  >({});
+  const tabsScrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollTabs = (direction: "left" | "right") => {
+    tabsScrollRef.current?.scrollBy({
+      left: direction === "left" ? -180 : 180,
+      behavior: "smooth",
+    });
+  };
 
   const t = directoryTranslations[lang];
   const allFlatsCount = directoryData.reduce(
@@ -266,9 +293,9 @@ export default function SocietyDirectory() {
     selectedStreetId === "all"
       ? directoryData
       : [
-          directoryData.find((s) => s.id === selectedStreetId) ??
-            directoryData[0],
-        ];
+        directoryData.find((s) => s.id === selectedStreetId) ??
+        directoryData[0],
+      ];
 
   const renderStreetHeadCard = (member: FlatItem & { streetId: number }) => {
     const mobile = member.mobile ?? `98253${member.streetId}0${member.homeNo}`;
@@ -322,30 +349,72 @@ export default function SocietyDirectory() {
   return (
     <section className="mt-8 pb-8">
       {/* Section Header */}
-      <div className="mb-4 flex items-center gap-2.5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
-          <svg
-            aria-hidden="true"
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
+      <div className="mb-3 flex flex-col gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+              />
+            </svg>
+          </span>
+          <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
+            {t.title}
+          </h2>
+        </div>
+
+        <div className="flex items-center justify-end gap-1.5">
+          <button
+            type="button"
+            onClick={() => scrollTabs("left")}
+            aria-label="Scroll streets left"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-            />
-          </svg>
-        </span>
-        <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-          {t.title}
-        </h2>
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollTabs("right")}
+            aria-label="Scroll streets right"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900"
+          >
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* Scrollable Street / Wing Tabs */}
-      <div className="mb-4 flex gap-2.5 overflow-x-scroll pb-2 [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-200">
+      <div
+        ref={tabsScrollRef}
+        className="mb-4 flex gap-2.5 overflow-x-scroll pb-2 [&::-webkit-scrollbar]:h-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-400 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-200"
+      >
         <button
           type="button"
           onClick={() => setSelectedStreetId("all")}
@@ -405,6 +474,7 @@ export default function SocietyDirectory() {
         const firstUnpaidHomeNo = streetFlats.find(
           (f) => f.status === "pending"
         )?.homeNo;
+        const isCollapsed = Boolean(collapsedStreets[street.id]);
 
         return (
           <div key={street.id} className="mb-6 last:mb-0">
@@ -416,6 +486,33 @@ export default function SocietyDirectory() {
                   <span className="text-sm font-bold sm:text-base">
                     {t.streetPrefix} {street.id}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCollapsedStreets((prev) => ({
+                        ...prev,
+                        [street.id]: !prev[street.id],
+                      }))
+                    }
+                    aria-expanded={!isCollapsed}
+                    aria-label={`${t.streetPrefix} ${street.id}`}
+                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md bg-white/10 text-white transition-colors hover:bg-white/20"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      className={`h-4 w-4 transition-transform duration-200 ${isCollapsed ? "-rotate-90" : "rotate-0"}`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </button>
                 </div>
 
                 {/* Status Legend */}
@@ -431,180 +528,189 @@ export default function SocietyDirectory() {
                 </div>
               </div>
 
-              {/* Street Head Card */}
-              {streetHeads.length > 0 && (
-                <div className="flex flex-col gap-3 px-4 pt-4">
-                  {streetHeads.map((member) => renderStreetHeadCard(member))}
-                </div>
-              )}
-
-              {/* Flats Grid */}
-              <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 md:grid-cols-4">
-                {streetFlats.map((flat) => {
-                  const showFloatingTip =
-                    showPayTooltip && flat.homeNo === firstUnpaidHomeNo;
-
-            if (flat.floors && flat.floors.length > 0) {
-              const isRowHouse = flat.type === "row_house";
-              return (
-                <div
-                  key={flat.homeNo}
-                  className={`flex flex-col rounded-xl bg-slate-50/70 p-2.5 text-center ${isRowHouse
-                    ? "border-2 border-dashed border-slate-300"
-                    : "border border-slate-200"
-                    }`}
-                >
-                  {flat.type && (
-                    <span className="mx-auto mb-1 inline-flex items-center rounded-md bg-slate-800/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                      {t.homeTypes[flat.type]}
-                    </span>
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${isCollapsed
+                  ? "grid-rows-[0fr] opacity-0"
+                  : "grid-rows-[1fr] opacity-100"
+                  }`}
+              >
+                <div className="overflow-hidden">
+                  {/* Street Head Card */}
+                  {streetHeads.length > 0 && (
+                    <div className="flex flex-col gap-3 px-4 pt-4">
+                      {streetHeads.map((member) => renderStreetHeadCard(member))}
+                    </div>
                   )}
-                  <span className="mb-2 text-sm font-bold text-slate-900">
-                    {flat.homeNo} / {t.streetPrefix} {flat.streetId}
-                  </span>
-                  <div className="flex flex-col gap-1.5">
-                    {flat.floors.map((floor) => {
-                      const floorStyle = statusStyles[floor.status];
-                      const isFloorPaid = floor.status === "paid";
-                      return (
-                        <button
-                          key={floor.floorNo}
-                          type="button"
-                          onClick={() => {
-                            setSelectedFlat({
-                              streetId: flat.streetId,
-                              homeNo: flat.homeNo,
-                              floorNo: floor.floorNo,
-                              residentName: floor.residentName,
-                              status: floor.status,
-                              maintenanceAmount: floor.maintenanceAmount,
-                            });
-                          }}
-                          className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs ${floorStyle.card} ${isFloorPaid
-                            ? "cursor-default opacity-80"
-                            : "cursor-pointer shadow-xs transition-all hover:shadow-sm active:scale-[0.98]"
-                            }`}
-                        >
-                          <span className="font-bold text-slate-800">
-                            {floor.floorNo}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <span
-                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${floorStyle.badge}`}
-                            >
-                              {t.status[floor.status]}
-                            </span>
-                            {!isFloorPaid && (
-                              <svg
-                                aria-hidden="true"
-                                className="h-3.5 w-3.5 text-slate-500"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                                strokeWidth={2.5}
-                              >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  d="M9 5l7 7-7 7"
-                                />
-                              </svg>
+
+                  {/* Flats Grid */}
+                  <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 md:grid-cols-4">
+                    {streetFlats.map((flat) => {
+                      const showFloatingTip =
+                        showPayTooltip && flat.homeNo === firstUnpaidHomeNo;
+
+                      if (flat.floors && flat.floors.length > 0) {
+                        const isRowHouse = flat.type === "row_house";
+                        return (
+                          <div
+                            key={flat.homeNo}
+                            className={`flex flex-col rounded-xl bg-slate-50/70 p-2.5 text-center ${isRowHouse
+                              ? "border-2 border-dashed border-slate-300"
+                              : "border border-slate-200"
+                              }`}
+                          >
+                            {flat.type && (
+                              <span className="mx-auto mb-1 inline-flex items-center rounded-md bg-slate-800/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                                {t.homeTypes[flat.type]}
+                              </span>
                             )}
-                          </span>
-                        </button>
+                            <span className="mb-2 text-sm font-bold text-slate-900">
+                              {flat.homeNo} / {t.streetPrefix} {flat.streetId}
+                            </span>
+                            <div className="flex flex-col gap-1.5">
+                              {flat.floors.map((floor) => {
+                                const floorStyle = statusStyles[floor.status];
+                                const isFloorPaid = floor.status === "paid";
+                                return (
+                                  <button
+                                    key={floor.floorNo}
+                                    type="button"
+                                    onClick={() => {
+                                      setSelectedFlat({
+                                        streetId: flat.streetId,
+                                        homeNo: flat.homeNo,
+                                        floorNo: floor.floorNo,
+                                        residentName: floor.residentName,
+                                        status: floor.status,
+                                        maintenanceAmount: floor.maintenanceAmount,
+                                      });
+                                    }}
+                                    className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs ${floorStyle.card} ${isFloorPaid
+                                      ? "cursor-default opacity-80"
+                                      : "cursor-pointer shadow-xs transition-all hover:shadow-sm active:scale-[0.98]"
+                                      }`}
+                                  >
+                                    <span className="font-bold text-slate-800">
+                                      {floor.floorNo}
+                                    </span>
+                                    <span className="flex items-center gap-1">
+                                      <span
+                                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${floorStyle.badge}`}
+                                      >
+                                        {t.status[floor.status]}
+                                      </span>
+                                      {!isFloorPaid && (
+                                        <svg
+                                          aria-hidden="true"
+                                          className="h-3.5 w-3.5 text-slate-500"
+                                          fill="none"
+                                          viewBox="0 0 24 24"
+                                          stroke="currentColor"
+                                          strokeWidth={2.5}
+                                        >
+                                          <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            d="M9 5l7 7-7 7"
+                                          />
+                                        </svg>
+                                      )}
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      const style = statusStyles[flat.status];
+                      const isPaid = flat.status === "paid";
+                      const isRowHouse = flat.type === "row_house";
+                      return (
+                        <div key={flat.homeNo} className="relative flex flex-col">
+                          {showFloatingTip && (
+                            <div className="absolute -top-7 left-1/2 z-10 flex w-max max-w-[180px] -translate-x-1/2 items-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1 text-center text-[10px] font-semibold leading-tight text-white shadow-md">
+                              <span>{t.payTooltip}</span>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setShowPayTooltip(false);
+                                }}
+                                aria-label={t.modal.close}
+                                className="shrink-0 rounded p-0.5 text-slate-300 hover:bg-slate-700 hover:text-white"
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  className="h-3 w-3"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth={2.5}
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M6 18L18 6M6 6l12 12"
+                                  />
+                                </svg>
+                              </button>
+                              <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-slate-900" />
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setSelectedFlat(flat)}
+                            className={`flex h-full flex-col items-center justify-center rounded-xl p-3 text-center ${isRowHouse ? "border-2 border-dashed" : "border"
+                              } ${style.card} ${isPaid
+                                ? "cursor-default opacity-80"
+                                : "cursor-pointer shadow-sm transition-all hover:shadow-md active:scale-[0.98]"
+                              }`}
+                          >
+                            {flat.type && (
+                              <span className="mb-1 inline-flex items-center gap-1 rounded-md bg-slate-800/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                                {t.homeTypes[flat.type]}
+                              </span>
+                            )}
+                            <span className="text-sm font-bold text-slate-900">
+                              {flat.homeNo} / {t.streetPrefix} {flat.streetId}
+                            </span>
+                            <div className="mt-2 flex items-center gap-1.5">
+                              <span
+                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}
+                              >
+                                {t.status[flat.status]}
+                              </span>
+                              {!isPaid && (
+                                <svg
+                                  aria-hidden="true"
+                                  className="h-3.5 w-3.5 text-slate-500"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth={2.5}
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M9 5l7 7-7 7"
+                                  />
+                                </svg>
+                              )}
+                            </div>
+                          </button>
+                        </div>
                       );
                     })}
                   </div>
+
+                  {/* Footer */}
+                  <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">
+                    {t.societyName} • {t.streetPrefix} {street.id}
+                  </div>
                 </div>
-              );
-            }
-
-            const style = statusStyles[flat.status];
-            const isPaid = flat.status === "paid";
-            const isRowHouse = flat.type === "row_house";
-            return (
-              <div key={flat.homeNo} className="relative flex flex-col">
-                {showFloatingTip && (
-                  <div className="absolute -top-7 left-1/2 z-10 flex w-max max-w-[180px] -translate-x-1/2 items-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1 text-center text-[10px] font-semibold leading-tight text-white shadow-md">
-                    <span>{t.payTooltip}</span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setShowPayTooltip(false);
-                      }}
-                      aria-label={t.modal.close}
-                      className="shrink-0 rounded p-0.5 text-slate-300 hover:bg-slate-700 hover:text-white"
-                    >
-                      <svg
-                        aria-hidden="true"
-                        className="h-3 w-3"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2.5}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
-                    </button>
-                    <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 bg-slate-900" />
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setSelectedFlat(flat)}
-                  className={`flex h-full flex-col items-center justify-center rounded-xl p-3 text-center ${isRowHouse ? "border-2 border-dashed" : "border"
-                    } ${style.card} ${isPaid
-                      ? "cursor-default opacity-80"
-                      : "cursor-pointer shadow-sm transition-all hover:shadow-md active:scale-[0.98]"
-                    }`}
-                >
-                  {flat.type && (
-                    <span className="mb-1 inline-flex items-center gap-1 rounded-md bg-slate-800/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                      {t.homeTypes[flat.type]}
-                    </span>
-                  )}
-                  <span className="text-sm font-bold text-slate-900">
-                    {flat.homeNo} / {t.streetPrefix} {flat.streetId}
-                  </span>
-                  <div className="mt-2 flex items-center gap-1.5">
-                    <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}
-                    >
-                      {t.status[flat.status]}
-                    </span>
-                    {!isPaid && (
-                      <svg
-                        aria-hidden="true"
-                        className="h-3.5 w-3.5 text-slate-500"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2.5}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M9 5l7 7-7 7"
-                        />
-                      </svg>
-                    )}
-                  </div>
-                </button>
               </div>
-            );
-          })}
-        </div>
-
-        {/* Footer */}
-        <div className="border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">
-          {t.societyName} • {t.streetPrefix} {street.id}
-        </div>
-      </div>
+            </div>
           </div>
         );
       })}

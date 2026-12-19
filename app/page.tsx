@@ -2,6 +2,8 @@ import Navbar from "@/components/Navbar";
 import CommitteeMembers from "@/components/CommitteeMembers";
 import ActionButtons from "@/components/ActionButtons";
 import SocietyDirectory from "@/components/SocietyDirectory";
+import AdvertisementBox from "@/components/AdvertisementBox";
+import ShareButton from "@/components/ShareButton";
 import WelcomeNoticeDialog, {
   GeneralNoticeBanner,
 } from "@/components/WelcomeNoticeDialog";
@@ -20,8 +22,10 @@ export default function Home() {
           </div>
           <ActionButtons />
           <SocietyDirectory />
+          <AdvertisementBox />
         </main>
         <WelcomeNoticeDialog />
+        <ShareButton />
       </div>
     </LanguageProvider>
   );
