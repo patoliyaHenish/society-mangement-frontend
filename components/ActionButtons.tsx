@@ -220,7 +220,7 @@ export default function ActionButtons() {
   const t = actionTranslations[lang];
 
   const cardBaseClass =
-    "group flex animate-[pulse_1.2s_ease-in-out_infinite] flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-4 shadow-xs transition-all hover:animate-none active:scale-[0.98]";
+    "group flex flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-4 shadow-xs transition-all active:scale-[0.98]";
 
   return (
     <>
@@ -235,7 +235,7 @@ export default function ActionButtons() {
             }}
             className={`${cardBaseClass} border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-900 hover:border-emerald-300 hover:shadow-sm`}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+            <span className="flex h-8 w-8 animate-bounce items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs transition-transform group-hover:scale-110">
               <svg
                 aria-hidden="true"
                 className="h-4 w-4"
@@ -266,7 +266,10 @@ export default function ActionButtons() {
             }}
             className={`${cardBaseClass} border-sky-200 bg-gradient-to-br from-sky-50 to-indigo-50 text-sky-900 hover:border-sky-300 hover:shadow-sm`}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-600 text-white shadow-xs">
+            <span
+              style={{ animationDelay: "0.3s" }}
+              className="flex h-8 w-8 animate-bounce items-center justify-center rounded-xl bg-sky-600 text-white shadow-xs transition-transform group-hover:scale-110"
+            >
               <svg
                 aria-hidden="true"
                 className="h-4 w-4"
@@ -299,7 +302,10 @@ export default function ActionButtons() {
             }}
             className={`${cardBaseClass} border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 text-amber-900 hover:border-amber-300 hover:shadow-sm`}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
+            <span
+              style={{ animationDelay: "0.6s" }}
+              className="flex h-8 w-8 animate-bounce items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs transition-transform group-hover:scale-110"
+            >
               <svg
                 aria-hidden="true"
                 className="h-4 w-4"

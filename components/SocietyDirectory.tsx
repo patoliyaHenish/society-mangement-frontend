@@ -195,17 +195,17 @@ const statusStyles: Record<
   { card: string; badge: string; dot: string }
 > = {
   paid: {
-    card: "border-emerald-300 bg-emerald-100",
+    card: "border-emerald-400 bg-emerald-200/80",
     badge: "bg-emerald-600 text-white",
     dot: "bg-emerald-500",
   },
   hold: {
-    card: "border-amber-300 bg-amber-100",
+    card: "border-amber-400 bg-amber-200/80",
     badge: "bg-amber-500 text-white",
     dot: "bg-amber-400",
   },
   pending: {
-    card: "border-rose-300 bg-rose-100",
+    card: "border-rose-400 bg-rose-200/80",
     badge: "bg-rose-600 text-white",
     dot: "bg-rose-500",
   },
@@ -348,7 +348,7 @@ export default function SocietyDirectory() {
           return (
             <div
               key={`${member.streetId}-${member.homeNo}`}
-              className={`flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-xs ${
+              className={`flex items-center gap-3 rounded-xl border border-teal-700 bg-gradient-to-br from-teal-900 via-emerald-900 to-cyan-900 p-3 text-white shadow-xs ${
                 selectedStreetId === "all"
                   ? "w-60 shrink-0"
                   : "w-full justify-center text-left"
@@ -375,21 +375,21 @@ export default function SocietyDirectory() {
                     selectedStreetId === "all" ? "" : "justify-start"
                   }`}
                 >
-                  <p className="truncate text-sm font-semibold text-slate-900">
+                  <p className="truncate text-sm font-semibold text-white">
                     {member.residentName}
                   </p>
                   {member.homeNo.endsWith("01") && (
-                    <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                    <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/30">
                       {t.streetHeadLabel}
                     </span>
                   )}
                 </div>
-                <p className="truncate text-[11px] font-medium text-slate-500">
+                <p className="truncate text-[11px] font-medium text-slate-300">
                   {t.streetPrefix} {member.streetId} • {member.homeNo}
                 </p>
                 <a
                   href={`tel:${mobile}`}
-                  className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline"
+                  className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-white hover:underline"
                 >
                   {mobile}
                 </a>

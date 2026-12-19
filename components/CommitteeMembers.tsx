@@ -240,7 +240,7 @@ export default function CommitteeMembers() {
             )}
 
             {/* Member Details */}
-            <div className="flex min-w-0 flex-1 flex-col justify-center bg-gradient-to-br from-slate-700 via-slate-800 to-slate-700 p-4 text-white">
+            <div className="flex min-w-0 flex-1 flex-col justify-center bg-gradient-to-br from-teal-900 via-emerald-900 to-cyan-900 p-4 text-white">
               <p className="flex items-center gap-1 text-xs font-medium text-slate-300">
                 <svg
                   aria-hidden="true"
