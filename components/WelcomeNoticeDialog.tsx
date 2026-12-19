@@ -12,6 +12,12 @@ const dialogTranslations: Record<
     highlight: string;
     close: string;
     button: string;
+    next: string;
+    prev: string;
+    slide2Title: string;
+    slide2Message: string;
+    slide3Title: string;
+    slide3Message: string;
   }
 > = {
   en: {
@@ -22,6 +28,14 @@ const dialogTranslations: Record<
     highlight: "All residents are kindly requested to attend on time.",
     close: "Close",
     button: "Got it",
+    next: "Next",
+    prev: "Back",
+    slide2Title: "Society Garden & Vadi Renovation",
+    slide2Message:
+      "New seating benches and evening lighting have been installed in the Society Garden for all residents.",
+    slide3Title: "Society Awareness & Community Video",
+    slide3Message:
+      "Watch this helpful video for all Kumkum Residency residents.",
   },
   hi: {
     badge: "सामान्य सूचना",
@@ -31,6 +45,14 @@ const dialogTranslations: Record<
     highlight: "सभी निवासियों से समय पर उपस्थित रहने का अनुरोध है।",
     close: "बंद करें",
     button: "ठीक है",
+    next: "अगला",
+    prev: "पिछला",
+    slide2Title: "सोसायटी गार्डन और वाडी नवीनीकरण",
+    slide2Message:
+      "सभी निवासियों के लिए सोसायटी गार्डन में नई बेंच और शाम की रोशनी लगाई गई है।",
+    slide3Title: "सोसायटी जागरूकता और समुदाय वीडियो",
+    slide3Message:
+      "कुमकुम रेजीडेंसी के सभी निवासियों के लिए यह उपयोगी वीडियो देखें।",
   },
   gu: {
     badge: "સામાન્ય નોટિસ",
@@ -40,6 +62,14 @@ const dialogTranslations: Record<
     highlight: "તમામ રહેવાસીઓને સમયસર હાજર રહેવા વિનંતી છે.",
     close: "બંધ કરો",
     button: "સમજાયું",
+    next: "આગળ",
+    prev: "પાછળ",
+    slide2Title: "સોસાયટી ગાર્ડન અને વાડી નવીનીકરણ",
+    slide2Message:
+      "તમામ રહેવાસીઓ માટે સોસાયટી ગાર્ડનમાં નવી બેન્ચ અને સાંજની લાઇટિંગ લગાવવામાં આવી છે.",
+    slide3Title: "સોસાયટી જાગૃતિ અને સમુદાય વિડિઓ",
+    slide3Message:
+      "કુમકુમ રેસીડેન્સીના તમામ રહેવાસીઓ માટે આ ઉપયોગી વિડિઓ જુઓ.",
   },
 };
 
@@ -201,6 +231,8 @@ export default function WelcomeNoticeDialog() {
   const [open, setOpen] = useState(true);
   const [visible, setVisible] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [activeSlide, setActiveSlide] = useState<0 | 1 | 2>(0);
+  const touchStartX = useRef<number | null>(null);
   const wasOpen = useRef(true);
 
   useEffect(() => {
@@ -357,7 +389,23 @@ export default function WelcomeNoticeDialog() {
           </div>
         </div>
 
-        <div className="p-5">
+        <div
+          className="p-5"
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return;
+            const diff = touchStartX.current - e.changedTouches[0].clientX;
+            if (diff > 40) {
+              setActiveSlide((prev) => (prev < 2 ? ((prev + 1) as 0 | 1 | 2) : prev));
+            }
+            if (diff < -40) {
+              setActiveSlide((prev) => (prev > 0 ? ((prev - 1) as 0 | 1 | 2) : prev));
+            }
+            touchStartX.current = null;
+          }}
+        >
           {/* Language Switcher */}
           <div
             role="group"
@@ -378,23 +426,108 @@ export default function WelcomeNoticeDialog() {
             ))}
           </div>
 
-          <h2
-            id="welcome-notice-title"
-            className="text-lg font-bold text-slate-900"
-          >
-            {t.title}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            {noticeContent.message}
-          </p>
-          <p className="mt-3 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
-            {noticeContent.highlight}
-          </p>
+          {activeSlide === 0 ? (
+            <>
+              <h2
+                id="welcome-notice-title"
+                className="text-lg font-bold text-slate-900"
+              >
+                {t.title}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                {noticeContent.message}
+              </p>
+              <p className="mt-3 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
+                {noticeContent.highlight}
+              </p>
+            </>
+          ) : activeSlide === 1 ? (
+            <div>
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                <img
+                  src="https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=800&q=80"
+                  alt={t.slide2Title}
+                  className="h-44 w-full object-cover"
+                />
+              </div>
+              <h2 className="mt-3 text-lg font-bold text-slate-900">
+                {t.slide2Title}
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                {t.slide2Message}
+              </p>
+            </div>
+          ) : (
+            <div>
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
+                <iframe
+                  src="https://www.youtube.com/embed/3AxBl2XDXuw"
+                  title={t.slide3Title}
+                  width="100%"
+                  height="100%"
+                  style={{ width: "100%", height: "100%" }}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 h-full w-full border-0"
+                />
+              </div>
+              <h2 className="mt-3 text-lg font-bold text-slate-900">
+                {t.slide3Title}
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                {t.slide3Message}
+              </p>
+            </div>
+          )}
+
+          {/* Slide Dots & Navigation */}
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5">
+              {[0, 1, 2].map((idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setActiveSlide(idx as 0 | 1 | 2)}
+                  aria-label={`Slide ${idx + 1}`}
+                  className={`h-2 rounded-full transition-all ${
+                    activeSlide === idx
+                      ? "w-5 bg-emerald-600"
+                      : "w-2 bg-slate-300 hover:bg-slate-400"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              {activeSlide > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveSlide((prev) => (prev - 1) as 0 | 1 | 2)
+                  }
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  {t.prev}
+                </button>
+              )}
+              {activeSlide < 2 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveSlide((prev) => (prev + 1) as 0 | 1 | 2)
+                  }
+                  className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                >
+                  {t.next} →
+                </button>
+              )}
+            </div>
+          </div>
 
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="mt-5 w-full rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-500/25 transition-all hover:from-emerald-600 hover:via-teal-600 hover:to-cyan-600 active:scale-[0.99]"
+            className="mt-4 w-full rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-500/25 transition-all hover:from-emerald-600 hover:via-teal-600 hover:to-cyan-600 active:scale-[0.99]"
           >
             {t.button}
           </button>
