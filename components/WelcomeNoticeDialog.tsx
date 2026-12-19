@@ -80,34 +80,34 @@ const languageOptions: {
   activeClass: string;
   idleClass: string;
 }[] = [
-  {
-    code: "en",
-    label: "EN",
-    fullName: "English",
-    activeClass:
-      "border-transparent bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm",
-    idleClass:
-      "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100",
-  },
-  {
-    code: "hi",
-    label: "हि",
-    fullName: "हिन्दी",
-    activeClass:
-      "border-transparent bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm",
-    idleClass:
-      "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
-  },
-  {
-    code: "gu",
-    label: "ગુ",
-    fullName: "ગુજરાતી",
-    activeClass:
-      "border-transparent bg-gradient-to-r from-indigo-500 to-blue-500 text-white shadow-sm",
-    idleClass:
-      "border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100",
-  },
-];
+    {
+      code: "en",
+      label: "EN",
+      fullName: "English",
+      activeClass:
+        "border-transparent bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-sm",
+      idleClass:
+        "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100",
+    },
+    {
+      code: "hi",
+      label: "हि",
+      fullName: "हिन्दी",
+      activeClass:
+        "border-transparent bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-sm",
+      idleClass:
+        "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
+    },
+    {
+      code: "gu",
+      label: "ગુ",
+      fullName: "ગુજરાતી",
+      activeClass:
+        "border-transparent bg-gradient-to-r from-indigo-500 to-blue-500 text-white shadow-sm",
+      idleClass:
+        "border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100",
+    },
+  ];
 
 function speakText(text: string, lang: Language, onFinish: () => void) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -174,53 +174,52 @@ export function GeneralNoticeBanner() {
         className="pointer-events-none absolute -inset-full animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_0deg,#34d399,#fbbf24,#2dd4bf,#34d399)]"
       />
       <div className="relative rounded-[14px] bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/90 p-4">
-      <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-          {t.badge}
-        </span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+            {t.badge}
+          </span>
 
-        <button
-          type="button"
-          onClick={handleSpeak}
-          aria-label={speaking ? "Stop reading notice" : "Read notice aloud"}
-          title={speaking ? "Stop" : "Listen"}
-          className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
-            speaking
+          <button
+            type="button"
+            onClick={handleSpeak}
+            aria-label={speaking ? "Stop reading notice" : "Read notice aloud"}
+            title={speaking ? "Stop" : "Listen"}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${speaking
               ? "border-emerald-600 bg-emerald-600 text-white"
               : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
-          }`}
-        >
-          <svg
-            aria-hidden="true"
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
+              }`}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M11 5L6 9H2v6h4l5 4V5z"
-            />
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"
-            />
-          </svg>
-        </button>
-      </div>
-      <h2 className="mt-2 text-sm font-bold text-slate-900 sm:text-base">
-        {t.title}
-      </h2>
-      <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
-        {noticeContent.message}
-      </p>
-      <p className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
-        {noticeContent.highlight}
-      </p>
+            <svg
+              aria-hidden="true"
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M11 5L6 9H2v6h4l5 4V5z"
+              />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"
+              />
+            </svg>
+          </button>
+        </div>
+        <h2 className="mt-2 text-sm font-bold text-slate-900 sm:text-base">
+          {t.title}
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
+          {noticeContent.message}
+        </p>
+        <p className="mt-2 rounded-lg bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
+          {noticeContent.highlight}
+        </p>
       </div>
     </section>
   );
@@ -231,7 +230,7 @@ export default function WelcomeNoticeDialog() {
   const [open, setOpen] = useState(true);
   const [visible, setVisible] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [activeSlide, setActiveSlide] = useState<0 | 1 | 2>(0);
+  const [activeSlide, setActiveSlide] = useState<0 | 1 | 2 | 3 | 4 | 5 | 6>(0);
   const touchStartX = useRef<number | null>(null);
   const wasOpen = useRef(true);
 
@@ -289,17 +288,15 @@ export default function WelcomeNoticeDialog() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-notice-title"
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs transition-opacity duration-300 ${
-        visible ? "opacity-100" : "opacity-0"
-      }`}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-xs transition-opacity duration-300 ${visible ? "opacity-100" : "opacity-0"
+        }`}
       onClick={() => setOpen(false)}
     >
       <div
-        className={`relative w-full max-w-md overflow-hidden rounded-3xl p-[2.5px] shadow-[0_0_32px_rgba(16,185,129,0.45)] transition-all duration-300 ease-out ${
-          visible
-            ? "translate-y-0 scale-100 opacity-100"
-            : "translate-y-4 scale-95 opacity-0"
-        }`}
+        className={`relative w-full max-w-md overflow-hidden rounded-3xl p-[2.5px] shadow-[0_0_32px_rgba(16,185,129,0.45)] transition-all duration-300 ease-out ${visible
+          ? "translate-y-0 scale-100 opacity-100"
+          : "translate-y-4 scale-95 opacity-0"
+          }`}
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -307,158 +304,205 @@ export default function WelcomeNoticeDialog() {
           className="pointer-events-none absolute -inset-full animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_0deg,#34d399,#fbbf24,#2dd4bf,#34d399)]"
         />
         <div className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/90">
-        <div className="relative flex items-center justify-between gap-2 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-5 py-4 text-white">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 animate-pulse items-center justify-center rounded-full bg-white/20">
-              <svg
-                aria-hidden="true"
-                className="h-4 w-4 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-                />
-              </svg>
-            </span>
-            <span className="rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold tracking-wide">
-              {t.badge}
-            </span>
-          </div>
+          <div className="relative flex items-center justify-between gap-2 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-5 py-4 text-white">
+            <div className="flex items-center gap-2">
+              <span className="flex h-7 w-7 animate-pulse items-center justify-center rounded-full bg-white/20">
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4 text-white"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                  />
+                </svg>
+              </span>
+              <span className="rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold tracking-wide">
+                {t.badge}
+              </span>
+            </div>
 
-          <div className="flex items-center gap-2">
-            {/* Speak Button */}
-            <button
-              type="button"
-              onClick={handleSpeak}
-              aria-label={speaking ? "Stop reading notice" : "Read notice aloud"}
-              title={speaking ? "Stop" : "Listen"}
-              className={`rounded-lg p-1.5 transition-colors ${
-                speaking
+            <div className="flex items-center gap-2">
+              {/* Speak Button */}
+              <button
+                type="button"
+                onClick={handleSpeak}
+                aria-label={speaking ? "Stop reading notice" : "Read notice aloud"}
+                title={speaking ? "Stop" : "Listen"}
+                className={`rounded-lg p-1.5 transition-colors ${speaking
                   ? "bg-white text-emerald-700"
                   : "text-white/85 hover:bg-white/15 hover:text-white"
-              }`}
-            >
-              <svg
-                aria-hidden="true"
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
+                  }`}
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M11 5L6 9H2v6h4l5 4V5z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"
-                />
-              </svg>
-            </button>
-
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label={t.close}
-              className="rounded-lg p-1 text-white/80 hover:bg-white/15 hover:text-white"
-            >
-              <svg
-                aria-hidden="true"
-                className="h-5 w-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div
-          className="p-5"
-          onTouchStart={(e) => {
-            touchStartX.current = e.touches[0].clientX;
-          }}
-          onTouchEnd={(e) => {
-            if (touchStartX.current === null) return;
-            const diff = touchStartX.current - e.changedTouches[0].clientX;
-            if (diff > 40) {
-              setActiveSlide((prev) => (prev < 2 ? ((prev + 1) as 0 | 1 | 2) : prev));
-            }
-            if (diff < -40) {
-              setActiveSlide((prev) => (prev > 0 ? ((prev - 1) as 0 | 1 | 2) : prev));
-            }
-            touchStartX.current = null;
-          }}
-        >
-          {/* Language Switcher */}
-          <div
-            role="group"
-            aria-label="Language"
-            className="mb-4 grid grid-cols-3 gap-2"
-          >
-            {languageOptions.map((option) => (
-              <button
-                key={option.code}
-                type="button"
-                onClick={() => setLang(option.code)}
-                className={`rounded-xl border py-2 text-xs font-semibold transition-all ${
-                  lang === option.code ? option.activeClass : option.idleClass
-                }`}
-              >
-                {option.fullName}
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M11 5L6 9H2v6h4l5 4V5z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"
+                  />
+                </svg>
               </button>
-            ))}
+
+              {/* Close Button */}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label={t.close}
+                className="rounded-lg p-1 text-white/80 hover:bg-white/15 hover:text-white"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
 
-          {activeSlide === 0 ? (
-            <>
-              <h2
-                id="welcome-notice-title"
-                className="text-lg font-bold text-slate-900"
-              >
-                {t.title}
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                {noticeContent.message}
-              </p>
-              <p className="mt-3 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
-                {noticeContent.highlight}
-              </p>
-            </>
-          ) : activeSlide === 1 ? (
-            <div>
+          <div
+            className="p-5"
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null) return;
+              const diff = touchStartX.current - e.changedTouches[0].clientX;
+              if (diff > 40) {
+                setActiveSlide((prev) =>
+                  prev < 3 ? ((prev + 1) as 0 | 1 | 2 | 3) : prev
+                );
+              }
+              if (diff < -40) {
+                setActiveSlide((prev) =>
+                  prev > 0 ? ((prev - 1) as 0 | 1 | 2 | 3) : prev
+                );
+              }
+              touchStartX.current = null;
+            }}
+          >
+            {/* Language Switcher */}
+            <div
+              role="group"
+              aria-label="Language"
+              className="mb-4 grid grid-cols-3 gap-2"
+            >
+              {languageOptions.map((option) => (
+                <button
+                  key={option.code}
+                  type="button"
+                  onClick={() => setLang(option.code)}
+                  className={`rounded-xl border py-2 text-xs font-semibold transition-all ${lang === option.code ? option.activeClass : option.idleClass
+                    }`}
+                >
+                  {option.fullName}
+                </button>
+              ))}
+            </div>
+
+            {activeSlide === 0 ? (
+              <>
+                <h2
+                  id="welcome-notice-title"
+                  className="text-lg font-bold text-slate-900"
+                >
+                  {t.title}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  {noticeContent.message}
+                </p>
+                <p className="mt-3 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
+                  {noticeContent.highlight}
+                </p>
+              </>
+            ) : activeSlide === 1 ? (
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
                 <img
                   src="https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=800&q=80"
                   alt={t.slide2Title}
-                  className="h-44 w-full object-cover"
+                  className="h-64 w-full object-cover"
                 />
               </div>
-              <h2 className="mt-3 text-lg font-bold text-slate-900">
-                {t.slide2Title}
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                {t.slide2Message}
-              </p>
-            </div>
-          ) : (
-            <div>
+            ) : activeSlide === 2 ? (
+              <div>
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                  <img
+                    src="https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=800&q=80"
+                    alt={t.slide2Title}
+                    className="h-44 w-full object-cover"
+                  />
+                </div>
+                <h2 className="mt-3 text-lg font-bold text-slate-900">
+                  {t.slide2Title}
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  {t.slide2Message}
+                </p>
+              </div>
+            ) : activeSlide === 3 ? (
+              <div>
+                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
+                  <video
+                    src="/timer.mp4"
+                    controls
+                    playsInline
+                    className="aspect-video w-full"
+                  />
+                </div>
+                <h2 className="mt-3 text-lg font-bold text-slate-900">
+                  {t.slide3Title}
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  {t.slide3Message}
+                </p>
+              </div>
+            ) : activeSlide === 4 ? (
+              <div>
+                <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
+                  <iframe
+                    src="https://www.youtube.com/embed/3AxBl2XDXuw"
+                    title={t.slide3Title}
+                    width="100%"
+                    height="100%"
+                    style={{ width: "100%", height: "100%" }}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="absolute inset-0 h-full w-full border-0"
+                  />
+                </div>
+                <h2 className="mt-3 text-lg font-bold text-slate-900">
+                  {t.slide3Title}
+                </h2>
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                  {t.slide3Message}
+                </p>
+              </div>
+            ) : activeSlide === 5 ? (
               <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
                 <iframe
                   src="https://www.youtube.com/embed/3AxBl2XDXuw"
@@ -471,67 +515,74 @@ export default function WelcomeNoticeDialog() {
                   className="absolute inset-0 h-full w-full border-0"
                 />
               </div>
-              <h2 className="mt-3 text-lg font-bold text-slate-900">
-                {t.slide3Title}
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                {t.slide3Message}
-              </p>
-            </div>
-          )}
+            ) : (
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
+                <video
+                  src="/timer.mp4"
+                  controls
+                  playsInline
+                  className="aspect-video w-full"
+                />
+              </div>
+            )}
 
-          {/* Slide Dots & Navigation */}
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5">
-              {[0, 1, 2].map((idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setActiveSlide(idx as 0 | 1 | 2)}
-                  aria-label={`Slide ${idx + 1}`}
-                  className={`h-2 rounded-full transition-all ${
-                    activeSlide === idx
+            {/* Slide Dots & Navigation */}
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-1.5">
+                {[0, 1, 2, 3, 4, 5, 6].map((idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() =>
+                      setActiveSlide(idx as 0 | 1 | 2 | 3 | 4 | 5 | 6)
+                    }
+                    aria-label={`Slide ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all ${activeSlide === idx
                       ? "w-5 bg-emerald-600"
                       : "w-2 bg-slate-300 hover:bg-slate-400"
-                  }`}
-                />
-              ))}
+                      }`}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {activeSlide > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveSlide(
+                        (prev) => (prev - 1) as 0 | 1 | 2 | 3 | 4 | 5 | 6
+                      )
+                    }
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    {t.prev}
+                  </button>
+                )}
+                {activeSlide < 6 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveSlide(
+                        (prev) => (prev + 1) as 0 | 1 | 2 | 3 | 4 | 5 | 6
+                      )
+                    }
+                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                  >
+                    {t.next} →
+                  </button>
+                )}
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              {activeSlide > 0 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveSlide((prev) => (prev - 1) as 0 | 1 | 2)
-                  }
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  {t.prev}
-                </button>
-              )}
-              {activeSlide < 2 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveSlide((prev) => (prev + 1) as 0 | 1 | 2)
-                  }
-                  className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-                >
-                  {t.next} →
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="mt-4 w-full rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-500/25 transition-all hover:from-emerald-600 hover:via-teal-600 hover:to-cyan-600 active:scale-[0.99]"
+            >
+              {t.button}
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className="mt-4 w-full rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-500/25 transition-all hover:from-emerald-600 hover:via-teal-600 hover:to-cyan-600 active:scale-[0.99]"
-          >
-            {t.button}
-          </button>
-        </div>
         </div>
       </div>
     </div>
