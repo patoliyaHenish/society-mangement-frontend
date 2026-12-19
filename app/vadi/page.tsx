@@ -29,6 +29,11 @@ const pageTranslations: Record<
     submit: string;
     success: string;
     slots: string[];
+    calendarTitle: string;
+    bookedLabel: string;
+    availableLabel: string;
+    allSlotsFree: string;
+    bookedSlotsLabel: string;
   }
 > = {
   en: {
@@ -52,6 +57,11 @@ const pageTranslations: Record<
       "Afternoon to Evening (2 PM to 10 PM)",
       "Whole Day (7 AM to 10 PM)",
     ],
+    calendarTitle: "Calendar",
+    bookedLabel: "Booked",
+    availableLabel: "Available",
+    allSlotsFree: "All slots are available on this date.",
+    bookedSlotsLabel: "Booked Slot(s)",
   },
   hi: {
     back: "होम पर वापस जाएं",
@@ -74,6 +84,11 @@ const pageTranslations: Record<
       "दोपहर से शाम (2 PM से 10 PM)",
       "पूरा दिन (7 AM से 10 PM)",
     ],
+    calendarTitle: "कैलेंडर",
+    bookedLabel: "बुक",
+    availableLabel: "उपलब्ध",
+    allSlotsFree: "इस तारीख पर सभी स्लॉट उपलब्ध हैं।",
+    bookedSlotsLabel: "बुक किए गए स्लॉट",
   },
   gu: {
     back: "હોમ પર પાછા જાઓ",
@@ -96,7 +111,19 @@ const pageTranslations: Record<
       "બપોરથી સાંજ (2 PM થી 10 PM)",
       "આખો દિવસ (7 AM થી 10 PM)",
     ],
+    calendarTitle: "કેલેન્ડર",
+    bookedLabel: "બુક",
+    availableLabel: "ઉપલબ્ધ",
+    allSlotsFree: "આ તારીખે બધા સ્લોટ ઉપલબ્ધ છે.",
+    bookedSlotsLabel: "બુક થયેલ સ્લોટ",
   },
+};
+
+const sampleBookings: Record<number, number[]> = {
+  5: [0],
+  12: [2],
+  19: [0, 1],
+  24: [1],
 };
 
 function VadiBookingContent() {
@@ -112,8 +139,25 @@ function VadiBookingContent() {
   const [slotIdx, setSlotIdx] = useState(0);
   const [slotDropdownOpen, setSlotDropdownOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [selectedDay, setSelectedDay] = useState<number>(() =>
+    new Date().getDate()
+  );
+  const [showCalendar, setShowCalendar] = useState(false);
 
   const selectedSlot = t.slots[slotIdx] ?? t.slots[0];
+  const year = calendarMonth.getFullYear();
+  const month = calendarMonth.getMonth();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const firstDayOfWeek = new Date(year, month, 1).getDay();
+  const monthLabel = calendarMonth.toLocaleString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+  const selectedDaySlots = sampleBookings[selectedDay] ?? [];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -142,8 +186,41 @@ function VadiBookingContent() {
         </Link>
 
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <div className="border-b border-slate-200 bg-slate-800 px-5 py-4 text-white">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-800 px-5 py-4 text-white">
             <h1 className="text-lg font-bold">{t.title}</h1>
+            <button
+              type="button"
+              onClick={() => {
+                const next = !showCalendar;
+                setShowCalendar(next);
+                if (next) {
+                  setTimeout(() => {
+                    document
+                      .getElementById("vadi-calendar")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }, 50);
+                }
+              }}
+              aria-expanded={showCalendar}
+              aria-label={t.calendarTitle}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/25"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
+              </svg>
+              <span>{t.calendarTitle}</span>
+            </button>
           </div>
 
           {submitted ? (
@@ -423,6 +500,162 @@ function VadiBookingContent() {
             </form>
           )}
         </div>
+
+        {/* Vadi Booking Calendar */}
+        {showCalendar && (
+          <section
+            id="vadi-calendar"
+            className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
+          >
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-800 px-5 py-3.5 text-white">
+            <h2 className="text-sm font-bold sm:text-base">{t.calendarTitle}</h2>
+            <div className="flex items-center gap-3 text-xs text-slate-200">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+                {t.bookedLabel}
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                {t.availableLabel}
+              </span>
+            </div>
+          </div>
+
+          <div className="p-4 sm:p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() =>
+                  setCalendarMonth(new Date(year, month - 1, 1))
+                }
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                aria-label="Previous month"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15 19l-7-7 7-7"
+                  />
+                </svg>
+              </button>
+              <span className="text-sm font-bold text-slate-900">
+                {monthLabel}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setCalendarMonth(new Date(year, month + 1, 1))
+                }
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                aria-label="Next month"
+              >
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-500">
+              {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+                <div key={d} className="py-1">
+                  {d}
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-7 gap-1.5 text-center">
+              {Array.from({ length: firstDayOfWeek }).map((_, idx) => (
+                <div key={`empty-${idx}`} />
+              ))}
+              {Array.from({ length: daysInMonth }, (_, idx) => idx + 1).map(
+                (day) => {
+                  const bookedSlots = sampleBookings[day] ?? [];
+                  const isBooked = bookedSlots.length > 0;
+                  const isFullDay =
+                    bookedSlots.includes(2) ||
+                    (bookedSlots.includes(0) && bookedSlots.includes(1));
+                  const isFirstHalfOnly =
+                    !isFullDay && bookedSlots.includes(0);
+                  const isSecondHalfOnly =
+                    !isFullDay && bookedSlots.includes(1);
+                  const isSelected = selectedDay === day;
+
+                  const dayStyle = isSelected
+                    ? "border-slate-800 bg-slate-800 text-white shadow-xs"
+                    : isFirstHalfOnly
+                      ? "border-rose-300 bg-[linear-gradient(to_bottom,#fecdd3_50%,#ecfdf5_50%)] text-slate-900 hover:opacity-90"
+                      : isSecondHalfOnly
+                        ? "border-rose-300 bg-[linear-gradient(to_bottom,#ecfdf5_50%,#fecdd3_50%)] text-slate-900 hover:opacity-90"
+                        : isFullDay
+                          ? "border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200/70"
+                          : "border-slate-200 bg-white text-slate-700 hover:border-emerald-400 hover:bg-emerald-50";
+
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      onClick={() => setSelectedDay(day)}
+                      className={`flex flex-col items-center justify-center rounded-xl border py-2 text-xs font-semibold transition-all ${dayStyle}`}
+                    >
+                      <span>{day}</span>
+                      <span
+                        className={`mt-0.5 h-1.5 w-1.5 rounded-full ${
+                          isBooked ? "bg-rose-500" : "bg-emerald-500"
+                        }`}
+                      />
+                    </button>
+                  );
+                }
+              )}
+            </div>
+
+            {/* Selected Date Slot Details */}
+            <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <p className="text-xs font-bold text-slate-800">
+                {selectedDay} {monthLabel}
+              </p>
+              {selectedDaySlots.length > 0 ? (
+                <div className="mt-2 space-y-1.5">
+                  <p className="text-[11px] font-semibold text-rose-700">
+                    {t.bookedSlotsLabel}:
+                  </p>
+                  {selectedDaySlots.map((slotIndex) => (
+                    <div
+                      key={slotIndex}
+                      className="rounded-lg border border-rose-200 bg-rose-100/70 px-2.5 py-1.5 text-xs font-semibold text-rose-800"
+                    >
+                      {t.slots[slotIndex]}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-1 text-xs font-medium text-emerald-700">
+                  {t.allSlotsFree}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+        )}
       </main>
     </div>
   );
