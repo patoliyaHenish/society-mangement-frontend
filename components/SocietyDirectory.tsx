@@ -243,17 +243,17 @@ export default function SocietyDirectory() {
   const displayedFlats =
     selectedStreetId === "all"
       ? directoryData.flatMap((street) =>
-          street.flats.map((flat) => ({ ...flat, streetId: street.id }))
-        )
+        street.flats.map((flat) => ({ ...flat, streetId: street.id }))
+      )
       : (() => {
-          const street =
-            directoryData.find((s) => s.id === selectedStreetId) ??
-            directoryData[0];
-          return street.flats.map((flat) => ({
-            ...flat,
-            streetId: street.id,
-          }));
-        })();
+        const street =
+          directoryData.find((s) => s.id === selectedStreetId) ??
+          directoryData[0];
+        return street.flats.map((flat) => ({
+          ...flat,
+          streetId: street.id,
+        }));
+      })();
 
   return (
     <section className="mt-8 pb-8">
@@ -285,19 +285,17 @@ export default function SocietyDirectory() {
         <button
           type="button"
           onClick={() => setSelectedStreetId("all")}
-          className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all duration-200 active:scale-[0.97] ${
-            selectedStreetId === "all"
-              ? "scale-[1.02] border-slate-800 bg-slate-800 text-white shadow-md ring-2 ring-emerald-500/40"
-              : "animate-[pulse_2s_ease-in-out_infinite] border-slate-200 bg-white text-slate-700 shadow-xs hover:-translate-y-0.5 hover:animate-none hover:border-emerald-400 hover:bg-emerald-50/40 hover:shadow-sm"
-          }`}
+          className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all duration-200 active:scale-[0.97] ${selectedStreetId === "all"
+            ? "scale-[1.02] border-slate-800 bg-slate-800 text-white shadow-md ring-2 ring-emerald-500/40"
+            : "animate-[pulse_2s_ease-in-out_infinite] border-slate-200 bg-white text-slate-700 shadow-xs hover:-translate-y-0.5 hover:animate-none hover:border-emerald-400 hover:bg-emerald-50/40 hover:shadow-sm"
+            }`}
         >
           <span>{t.allLabel}</span>
           <span
-            className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold ${
-              selectedStreetId === "all"
-                ? "bg-white/20 text-white"
-                : "bg-slate-100 text-slate-600"
-            }`}
+            className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold ${selectedStreetId === "all"
+              ? "bg-white/20 text-white"
+              : "bg-slate-100 text-slate-600"
+              }`}
           >
             {allFlatsCount}
           </span>
@@ -310,21 +308,19 @@ export default function SocietyDirectory() {
               key={street.id}
               type="button"
               onClick={() => setSelectedStreetId(street.id)}
-              className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all duration-200 active:scale-[0.97] ${
-                isActive
-                  ? "scale-[1.02] border-slate-800 bg-slate-800 text-white shadow-md ring-2 ring-emerald-500/40"
-                  : "animate-[pulse_2s_ease-in-out_infinite] border-slate-200 bg-white text-slate-700 shadow-xs hover:-translate-y-0.5 hover:animate-none hover:border-emerald-400 hover:bg-emerald-50/40 hover:shadow-sm"
-              }`}
+              className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-all duration-200 active:scale-[0.97] ${isActive
+                ? "scale-[1.02] border-slate-800 bg-slate-800 text-white shadow-md ring-2 ring-emerald-500/40"
+                : "animate-[pulse_2s_ease-in-out_infinite] border-slate-200 bg-white text-slate-700 shadow-xs hover:-translate-y-0.5 hover:animate-none hover:border-emerald-400 hover:bg-emerald-50/40 hover:shadow-sm"
+                }`}
             >
               <span>
                 {t.streetPrefix} {street.id}
               </span>
               <span
-                className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold ${
-                  isActive
-                    ? "bg-white/20 text-white"
-                    : "bg-slate-100 text-slate-600"
-                }`}
+                className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-bold ${isActive
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+                  }`}
               >
                 {street.flats.length}
               </span>
@@ -338,65 +334,62 @@ export default function SocietyDirectory() {
         {displayedFlats
           .filter((member) => member.homeNo.endsWith("01"))
           .map((member) => {
-          const mobile = member.mobile ?? `98253${member.streetId}0${member.homeNo}`;
-          const initials = member.residentName
-            .split(" ")
-            .map((p) => p[0])
-            .join("")
-            .slice(0, 2)
-            .toUpperCase();
-          return (
-            <div
-              key={`${member.streetId}-${member.homeNo}`}
-              className={`flex items-center gap-3 rounded-xl border border-teal-700 bg-gradient-to-br from-teal-900 via-emerald-900 to-cyan-900 p-3 text-white shadow-xs ${
-                selectedStreetId === "all"
+            const mobile = member.mobile ?? `98253${member.streetId}0${member.homeNo}`;
+            const initials = member.residentName
+              .split(" ")
+              .map((p) => p[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase();
+            return (
+              <div
+                key={`${member.streetId}-${member.homeNo}`}
+                className={`flex items-center gap-3 rounded-xl border border-teal-700 bg-gradient-to-br from-teal-900 via-emerald-900 to-cyan-900 p-3 text-white shadow-xs ${selectedStreetId === "all"
                   ? "w-60 shrink-0"
                   : "w-full justify-center text-left"
-              }`}
-            >
-              {member.photo ? (
-                <img
-                  src={member.photo}
-                  alt={member.residentName}
-                  className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-emerald-100"
-                />
-              ) : (
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-white ring-2 ring-emerald-100">
-                  {initials}
-                </div>
-              )}
-              <div
-                className={`min-w-0 ${
-                  selectedStreetId === "all" ? "flex-1" : ""
-                }`}
-              >
-                <div
-                  className={`flex items-center gap-1.5 ${
-                    selectedStreetId === "all" ? "" : "justify-start"
                   }`}
+              >
+                {member.photo ? (
+                  <img
+                    src={member.photo}
+                    alt={member.residentName}
+                    className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-emerald-100"
+                  />
+                ) : (
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-white ring-2 ring-emerald-100">
+                    {initials}
+                  </div>
+                )}
+                <div
+                  className={`min-w-0 ${selectedStreetId === "all" ? "flex-1" : ""
+                    }`}
                 >
-                  <p className="truncate text-sm font-semibold text-white">
-                    {member.residentName}
+                  <div
+                    className={`flex items-center gap-1.5 ${selectedStreetId === "all" ? "" : "justify-start"
+                      }`}
+                  >
+                    <p className="truncate text-sm font-semibold text-white">
+                      {member.residentName}
+                    </p>
+                    {member.homeNo.endsWith("01") && (
+                      <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/30">
+                        {t.streetHeadLabel}
+                      </span>
+                    )}
+                  </div>
+                  <p className="truncate text-[11px] font-medium text-slate-300">
+                    {t.streetPrefix} {member.streetId} • {member.homeNo}
                   </p>
-                  {member.homeNo.endsWith("01") && (
-                    <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/30">
-                      {t.streetHeadLabel}
-                    </span>
-                  )}
+                  <a
+                    href={`tel:${mobile}`}
+                    className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-white hover:underline"
+                  >
+                    {mobile}
+                  </a>
                 </div>
-                <p className="truncate text-[11px] font-medium text-slate-300">
-                  {t.streetPrefix} {member.streetId} • {member.homeNo}
-                </p>
-                <a
-                  href={`tel:${mobile}`}
-                  className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-white hover:underline"
-                >
-                  {mobile}
-                </a>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
       </div>
 
       {/* Selected Street Flats Card */}
@@ -438,11 +431,10 @@ export default function SocietyDirectory() {
               return (
                 <div
                   key={flat.homeNo}
-                  className={`flex flex-col rounded-xl bg-slate-50/70 p-2.5 text-center ${
-                    isRowHouse
-                      ? "border-2 border-dashed border-slate-300"
-                      : "border border-slate-200"
-                  }`}
+                  className={`flex flex-col rounded-xl bg-slate-50/70 p-2.5 text-center ${isRowHouse
+                    ? "border-2 border-dashed border-slate-300"
+                    : "border border-slate-200"
+                    }`}
                 >
                   {flat.type && (
                     <span className="mx-auto mb-1 inline-flex items-center rounded-md bg-slate-800/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
@@ -473,11 +465,10 @@ export default function SocietyDirectory() {
                               });
                             }
                           }}
-                          className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs ${floorStyle.card} ${
-                            isFloorPaid
-                              ? "cursor-default opacity-80"
-                              : "cursor-pointer shadow-xs transition-all hover:shadow-sm active:scale-[0.98]"
-                          }`}
+                          className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs ${floorStyle.card} ${isFloorPaid
+                            ? "cursor-default opacity-80"
+                            : "cursor-pointer shadow-xs transition-all hover:shadow-sm active:scale-[0.98]"
+                            }`}
                         >
                           <span className="font-bold text-slate-800">
                             {floor.floorNo}
@@ -554,13 +545,11 @@ export default function SocietyDirectory() {
                   onClick={() => {
                     if (!isPaid) setSelectedFlat(flat);
                   }}
-                  className={`flex h-full flex-col items-center justify-center rounded-xl p-3 text-center ${
-                    isRowHouse ? "border-2 border-dashed" : "border"
-                  } ${style.card} ${
-                    isPaid
+                  className={`flex h-full flex-col items-center justify-center rounded-xl p-3 text-center ${isRowHouse ? "border-2 border-dashed" : "border"
+                    } ${style.card} ${isPaid
                       ? "cursor-default opacity-80"
                       : "cursor-pointer shadow-sm transition-all hover:shadow-md active:scale-[0.98]"
-                  }`}
+                    }`}
                 >
                   {flat.type && (
                     <span className="mb-1 inline-flex items-center gap-1 rounded-md bg-slate-800/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
@@ -571,9 +560,6 @@ export default function SocietyDirectory() {
                     {flat.homeNo}
                   </span>
                   <div className="mt-2 flex items-center gap-1.5">
-                    <span className="text-[11px] font-medium text-slate-500">
-                      Dec
-                    </span>
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.badge}`}
                     >
