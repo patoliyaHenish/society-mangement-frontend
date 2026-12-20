@@ -17,10 +17,10 @@ export default function Home() {
 
         <main className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <CommitteeMembers />
+          <ActionButtons />
           <div className="mt-5">
             <GeneralNoticeBanner />
           </div>
-          <ActionButtons />
           <SocietyDirectory />
           <AdvertisementBox />
         </main>
