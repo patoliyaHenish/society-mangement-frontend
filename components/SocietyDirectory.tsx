@@ -60,6 +60,39 @@ export const directoryData: StreetGroup[] = [
         ],
       },
       { homeNo: "104", residentName: "Dinesh Solanki", status: "pending", maintenanceAmount: 1500, type: "2_bhk" },
+      {
+        homeNo: "105",
+        residentName: "Bharatbhai Patel",
+        status: "paid",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Bharatbhai Patel", status: "paid", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Nitinbhai Patel", status: "paid", maintenanceAmount: 1500 },
+          { floorNo: "F3", residentName: "Sanjaybhai Patel", status: "paid", maintenanceAmount: 1500 },
+        ],
+      },
+      {
+        homeNo: "106",
+        residentName: "Manishbhai Trivedi",
+        status: "pending",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Manishbhai Trivedi", status: "pending", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Jigneshbhai Trivedi", status: "pending", maintenanceAmount: 1500 },
+          { floorNo: "F3", residentName: "Pankajbhai Trivedi", status: "pending", maintenanceAmount: 1500 },
+        ],
+      },
+      {
+        homeNo: "107",
+        residentName: "Vinodbhai Panchal",
+        status: "hold",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Vinodbhai Panchal", status: "hold", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Rajubhai Panchal", status: "hold", maintenanceAmount: 1500 },
+          { floorNo: "F3", residentName: "Kamleshbhai Panchal", status: "hold", maintenanceAmount: 1500 },
+        ],
+      },
     ],
   },
   {
@@ -550,12 +583,23 @@ export default function SocietyDirectory() {
 
                       if (flat.floors && flat.floors.length > 0) {
                         const isRowHouse = flat.type === "row_house";
+                        const allFloorsPaid = flat.floors.every(
+                          (f) => f.status === "paid"
+                        );
+                        const allFloorsHold = flat.floors.every(
+                          (f) => f.status === "hold"
+                        );
+                        const boxStyle = allFloorsPaid
+                          ? statusStyles.paid.card
+                          : allFloorsHold
+                            ? statusStyles.hold.card
+                            : statusStyles.pending.card;
                         return (
                           <div
                             key={flat.homeNo}
-                            className={`flex flex-col rounded-xl bg-slate-50/70 p-2.5 text-center ${isRowHouse
-                              ? "border-2 border-dashed border-slate-300"
-                              : "border border-slate-200"
+                            className={`flex flex-col rounded-xl p-2.5 text-center ${boxStyle} ${isRowHouse
+                              ? "border-2 border-dashed"
+                              : "border"
                               }`}
                           >
                             {flat.type && (
