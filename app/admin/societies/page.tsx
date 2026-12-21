@@ -114,23 +114,6 @@ const societyPageTranslations: Record<
       previous: string;
       next: string;
     };
-    adminForm: {
-      name: string;
-      email: string;
-      mobileNo: string;
-      passwordRequired: string;
-      passwordOptional: string;
-      status: string;
-      createAdmin: string;
-      updateAdmin: string;
-    };
-    pagination: {
-      rowsPerPage: string;
-      page: string;
-      of: string;
-      previous: string;
-      next: string;
-    };
     filters: {
       title: string;
       all: string;
@@ -377,23 +360,6 @@ const societyPageTranslations: Record<
       previous: "पिछला",
       next: "अगला",
     },
-    adminForm: {
-      name: "नाम *",
-      email: "ईमेल",
-      mobileNo: "मोबाइल नंबर",
-      passwordRequired: "पासवर्ड *",
-      passwordOptional: "पासवर्ड (वैकल्पिक)",
-      status: "स्थिति",
-      createAdmin: "एडमिन बनाएं",
-      updateAdmin: "एडमिन अपडेट करें",
-    },
-    pagination: {
-      rowsPerPage: "प्रति पृष्ठ पंक्तियाँ:",
-      page: "पृष्ठ",
-      of: "का",
-      previous: "पिछला",
-      next: "अगला",
-    },
     filters: {
       title: "फ़िल्टर",
       all: "सभी",
@@ -490,23 +456,6 @@ const societyPageTranslations: Record<
       adminMobile: "મોબાઇલ નં.",
       noAdmin: "આ સોસાયટી માટે હજુ સુધી કોઈ એડમિન નથી.",
       close: "બંધ કરો",
-    },
-    adminForm: {
-      name: "નામ *",
-      email: "ઈમેલ",
-      mobileNo: "મોબાઇલ નં.",
-      passwordRequired: "પાસવર્ડ *",
-      passwordOptional: "પાસવર્ડ (વૈકલ્પિક)",
-      status: "સ્થિતિ",
-      createAdmin: "એડમિન બનાવો",
-      updateAdmin: "એડમિન અપડેટ કરો",
-    },
-    pagination: {
-      rowsPerPage: "દરેક પેજ પર હરોળ:",
-      page: "પેજ",
-      of: "/",
-      previous: "પાછલું",
-      next: "આગળ",
     },
     adminForm: {
       name: "નામ *",
@@ -795,28 +744,6 @@ export default function AdminSocietiesPage() {
       },
     });
     setModalOpen(true);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      if (editingId) {
-        await updateSociety({ id: editingId, data: form }).unwrap();
-        toast.success("Society updated successfully");
-      } else {
-        await createSociety(form).unwrap();
-        toast.success("Society created successfully");
-      }
-      setModalOpen(false);
-      refetch();
-    } catch (err) {
-      const msg =
-        err && typeof err === "object" && "data" in err
-          ? (err as { data?: { message?: string } }).data?.message ||
-          "Operation failed"
-          : "Operation failed";
-      toast.error(msg);
-    }
   };
 
   const handleDelete = async () => {
