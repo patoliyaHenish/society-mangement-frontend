@@ -6,6 +6,8 @@ export interface User {
   email: string;
   roleId: number;
   roleName: string;
+  role?: string | null;
+  permissions?: string[];
   chatPreferenceLanguage?: string;
   profileImage?: string | null;
 
