@@ -1,0 +1,169 @@
+import { api } from "./baseApi";
+
+export interface Society {
+  id: number;
+  society_code: string;
+  name: string;
+  slug: string;
+  society_type:
+    | "residential"
+    | "commercial"
+    | "mixed"
+    | "apartment"
+    | "row_house_society"
+    | "cooperative_housing_society"
+    | "residential_township"
+    | "other";
+  description?: string | null;
+  logo?: string | null;
+  contact_person?: string | null;
+  contact_email?: string | null;
+  contact_mobile?: string | null;
+  address: string;
+  city: string;
+  state: string;
+  country: string;
+  pincode?: string | null;
+  status: "active" | "inactive" | "suspended";
+  status_updated_at?: string | null;
+  created_by: number;
+  created_by_name?: string | null;
+  admin_id?: number | null;
+  admin_name?: string | null;
+  admin_email?: string | null;
+  admin_mobile?: string | null;
+  admin_status?: "active" | "inactive" | "suspended" | null;
+  admin_status_updated_at?: string | null;
+  admin_created_at?: string | null;
+  admin_updated_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SocietyFilters {
+  society_code?: string;
+  name?: string;
+  slug?: string;
+  society_type?: string;
+  status?: string;
+  contact_person?: string;
+  contact_mobile?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+  status_updated_at?: string;
+  created_at?: string;
+  updated_at?: string;
+  admin_name?: string;
+  admin_email?: string;
+  admin_mobile?: string;
+  admin_status?: string;
+  admin_status_updated_at?: string;
+  admin_created_at?: string;
+  admin_updated_at?: string;
+}
+
+export type SocietyPayload = Partial<
+  Omit<Society, "id" | "created_by" | "created_by_name" | "created_at" | "updated_at">
+>;
+
+export const societyApi = api.injectEndpoints({
+  endpoints: (build) => ({
+    getSocieties: build.query<
+      {
+        success: boolean;
+        societies: Society[];
+        pagination: {
+          total: number;
+          page: number;
+          limit: number;
+          totalPages: number;
+        };
+      },
+      { page?: number; limit?: number } & SocietyFilters | void
+    >({
+      query: (params) => {
+        const searchParams = new URLSearchParams();
+        searchParams.set("page", String(params?.page ?? 1));
+        searchParams.set("limit", String(params?.limit ?? 10));
+        if (params) {
+          for (const [key, value] of Object.entries(params)) {
+            if (key !== "page" && key !== "limit" && value) {
+              searchParams.set(key, String(value));
+            }
+          }
+        }
+        return `/societies?${searchParams.toString()}`;
+      },
+    }),
+    createSociety: build.mutation<
+      { success: boolean; message: string; society: Society },
+      SocietyPayload
+    >({
+      query: (body) => ({
+        url: "/societies",
+        method: "POST",
+        body,
+      }),
+    }),
+    updateSociety: build.mutation<
+      { success: boolean; message: string; society: Society },
+      { id: number; data: SocietyPayload }
+    >({
+      query: ({ id, data }) => ({
+        url: `/societies/${id}`,
+        method: "PUT",
+        body: data,
+      }),
+    }),
+    deleteSociety: build.mutation<{ success: boolean; message: string }, number>({
+      query: (id) => ({
+        url: `/societies/${id}`,
+        method: "DELETE",
+      }),
+    }),
+    createSocietyAdmin: build.mutation<
+      { success: boolean; message: string },
+      {
+        society_id: number;
+        name: string;
+        email?: string;
+        mobile?: string;
+        password: string;
+        status: "active" | "inactive" | "suspended";
+      }
+    >({
+      query: (body) => ({
+        url: "/users/resident-owner",
+        method: "POST",
+        body,
+      }),
+    }),
+    updateSocietyAdmin: build.mutation<
+      { success: boolean; message: string },
+      {
+        id: number;
+        name: string;
+        email?: string;
+        mobile?: string;
+        password?: string;
+        status: "active" | "inactive" | "suspended";
+      }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/users/resident-owner/${id}`,
+        method: "PUT",
+        body,
+      }),
+    }),
+  }),
+});
+
+export const {
+  useGetSocietiesQuery,
+  useCreateSocietyMutation,
+  useUpdateSocietyMutation,
+  useDeleteSocietyMutation,
+  useCreateSocietyAdminMutation,
+  useUpdateSocietyAdminMutation,
+} = societyApi;

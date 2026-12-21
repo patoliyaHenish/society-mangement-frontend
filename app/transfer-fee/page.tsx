@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
+import AuthRedirect from "@/components/AuthRedirect";
 import {
   LanguageProvider,
   useLanguage,
@@ -109,6 +110,7 @@ function TransferFeeContent() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
+      <AuthRedirect />
       <Navbar />
 
       <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
