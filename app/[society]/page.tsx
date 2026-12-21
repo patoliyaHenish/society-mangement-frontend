@@ -10,12 +10,7 @@ import WelcomeNoticeDialog, {
 import { LanguageProvider } from "@/components/LanguageContext";
 import AuthRedirect from "@/components/AuthRedirect";
 
-export default async function SocietyPage({
-  params,
-}: {
-  params: Promise<{ society: string }>;
-}) {
-  await params;
+export default function SocietyPage() {
 
   return (
     <LanguageProvider>

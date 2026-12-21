@@ -166,7 +166,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-slate-200 bg-slate-50 py-8 text-center text-xs text-slate-500">
-        &copy; {new Date().getFullYear()} Society360. All rights reserved.
+        &copy; 2026 Society360. All rights reserved.
       </footer>
     </div>
   );

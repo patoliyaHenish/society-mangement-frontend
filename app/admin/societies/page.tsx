@@ -229,23 +229,6 @@ const societyPageTranslations: Record<
       previous: "Previous",
       next: "Next",
     },
-    adminForm: {
-      name: "Name *",
-      email: "Email",
-      mobileNo: "Mobile No",
-      passwordRequired: "Password *",
-      passwordOptional: "Password (optional)",
-      status: "Status",
-      createAdmin: "Create Admin",
-      updateAdmin: "Update Admin",
-    },
-    pagination: {
-      rowsPerPage: "Rows per page:",
-      page: "Page",
-      of: "of",
-      previous: "Previous",
-      next: "Next",
-    },
     filters: {
       title: "Filters",
       all: "All",
