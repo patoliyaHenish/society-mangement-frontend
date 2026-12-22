@@ -105,6 +105,46 @@ export const directoryData: StreetGroup[] = [
           { floorNo: "F3", residentName: "Nareshbhai Patel", status: "pending", maintenanceAmount: 1500 },
         ],
       },
+      {
+        homeNo: "110",
+        residentName: "Ketanbhai Desai",
+        status: "paid",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Ketanbhai Desai", status: "paid", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Rohan Desai", status: "pending", maintenanceAmount: 1500 },
+        ],
+      },
+      {
+        homeNo: "111",
+        residentName: "Pravinbhai Joshi",
+        status: "hold",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Pravinbhai Joshi", status: "hold", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Ankit Joshi", status: "advance", maintenanceAmount: 1500 },
+        ],
+      },
+      {
+        homeNo: "112",
+        residentName: "Bhaveshbhai Mehta",
+        status: "pending",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Bhaveshbhai Mehta", status: "pending", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Sagar Mehta", status: "paid", maintenanceAmount: 1500 },
+        ],
+      },
+      {
+        homeNo: "113",
+        residentName: "Jigneshbhai Panchal",
+        status: "advance",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Jigneshbhai Panchal", status: "advance", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Viral Panchal", status: "hold", maintenanceAmount: 1500 },
+        ],
+      },
     ],
   },
   {
