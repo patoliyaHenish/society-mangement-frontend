@@ -154,6 +154,25 @@ export const directoryData: StreetGroup[] = [
       { homeNo: "202", residentName: "Prakash Modi", status: "pending", maintenanceAmount: 1500, type: "row_house" },
       { homeNo: "203", residentName: "Kishorbhai Rana", status: "paid", maintenanceAmount: 1500 },
       { homeNo: "204", residentName: "Bhaveshbhai Joshi", status: "hold", maintenanceAmount: 1500 },
+      { homeNo: "205", residentName: "Rameshbhai Patel", status: "paid", maintenanceAmount: 1500, type: "1_bhk" },
+      { homeNo: "206", residentName: "Dineshbhai Parmar", status: "advance", maintenanceAmount: 1500, type: "2_bhk" },
+      { homeNo: "207", residentName: "KantibhaiSolanki", status: "pending", maintenanceAmount: 1500 },
+      {
+        homeNo: "208",
+        residentName: "Narendrabhai Patel",
+        status: "paid",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Narendrabhai Patel", status: "paid", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Hardik Patel", status: "hold", maintenanceAmount: 1500 },
+        ],
+      },
+      { homeNo: "209", residentName: "Pareshbhai Desai", status: "hold", maintenanceAmount: 1500, type: "row_house" },
+      { homeNo: "210", residentName: "Mukeshbhai Shah", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "211", residentName: "Hiteshbhai Gohil", status: "pending", maintenanceAmount: 1500, type: "2_bhk" },
+      { homeNo: "212", residentName: "Rajubhai Chauhan", status: "advance", maintenanceAmount: 1500 },
+      { homeNo: "213", residentName: "Sanjaybhai Mehta", status: "paid", maintenanceAmount: 1500, type: "1_bhk" },
+      { homeNo: "214", residentName: "Vipulbhai Rana", status: "pending", maintenanceAmount: 1500 },
     ],
   },
   {
@@ -162,6 +181,25 @@ export const directoryData: StreetGroup[] = [
       { homeNo: "301", residentName: "Vijaybhai Chauhan", photo: "https://randomuser.me/api/portraits/men/64.jpg", status: "paid", maintenanceAmount: 1500 },
       { homeNo: "302", residentName: "Sureshbhai Mehta", status: "paid", maintenanceAmount: 1500 },
       { homeNo: "303", residentName: "Ashokbhai Gohil", status: "pending", maintenanceAmount: 1500 },
+      { homeNo: "304", residentName: "Girishbhai Patel", status: "advance", maintenanceAmount: 1500, type: "2_bhk" },
+      { homeNo: "305", residentName: "kamleshbhai Pandya", status: "hold", maintenanceAmount: 1500 },
+      {
+        homeNo: "306",
+        residentName: "Bharatbhai Vyas",
+        status: "pending",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Bharatbhai Vyas", status: "paid", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Nitin Vyas", status: "pending", maintenanceAmount: 1500 },
+          { floorNo: "F3", residentName: "Krunal Vyas", status: "advance", maintenanceAmount: 1500 },
+        ],
+      },
+      { homeNo: "307", residentName: "Hareshbhai Dave", status: "paid", maintenanceAmount: 1500, type: "row_house" },
+      { homeNo: "308", residentName: "Mahendrabhai Bhatt", status: "pending", maintenanceAmount: 1500 },
+      { homeNo: "309", residentName: "Jayeshbhai Trivedi", status: "paid", maintenanceAmount: 1500, type: "1_bhk" },
+      { homeNo: "310", residentName: "Chetanbhai Joshi", status: "hold", maintenanceAmount: 1500 },
+      { homeNo: "311", residentName: "Rakeshbhai Patel", status: "advance", maintenanceAmount: 1500 },
+      { homeNo: "312", residentName: "Yogeshbhai Modi", status: "paid", maintenanceAmount: 1500 },
     ],
   },
   {
@@ -169,6 +207,24 @@ export const directoryData: StreetGroup[] = [
     flats: [
       { homeNo: "401", residentName: "Jignesh Patel", photo: "https://randomuser.me/api/portraits/men/75.jpg", status: "hold", maintenanceAmount: 1500 },
       { homeNo: "402", residentName: "Manishbhai Vyas", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "403", residentName: "Pankajbhai Shah", status: "pending", maintenanceAmount: 1500, type: "2_bhk" },
+      { homeNo: "404", residentName: "Umeshbhai Desai", status: "advance", maintenanceAmount: 1500 },
+      {
+        homeNo: "405",
+        residentName: "Vinodbhai Parmar",
+        status: "paid",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Vinodbhai Parmar", status: "advance", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Chirag Parmar", status: "paid", maintenanceAmount: 1500 },
+        ],
+      },
+      { homeNo: "406", residentName: "Kalpeshbhai Patel", status: "hold", maintenanceAmount: 1500, type: "1_bhk" },
+      { homeNo: "407", residentName: "Dilipbhai Solanki", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "408", residentName: "Nileshbhai Gohil", status: "pending", maintenanceAmount: 1500, type: "row_house" },
+      { homeNo: "409", residentName: "Tusharbhai Mehta", status: "paid", maintenanceAmount: 1500 },
+      { homeNo: "410", residentName: "Sandipbhai Chauhan", status: "advance", maintenanceAmount: 1500 },
+      { homeNo: "411", residentName: "Alpeshbhai Rana", status: "hold", maintenanceAmount: 1500 },
     ],
   },
 ];
@@ -349,7 +405,7 @@ function maskName(name: string) {
 export default function SocietyDirectory() {
   const { lang } = useLanguage();
   const [selectedStreetId, setSelectedStreetId] = useState<number | "all">(
-    directoryData[0].id
+    "all"
   );
   const [selectedFlat, setSelectedFlat] = useState<{
     streetId: number;
@@ -412,30 +468,28 @@ export default function SocietyDirectory() {
     return (
       <div
         key={`${member.streetId}-${member.homeNo}`}
-        className="flex w-full items-center justify-center gap-3 rounded-xl border border-teal-700 bg-gradient-to-br from-teal-900 via-emerald-900 to-cyan-900 p-3 text-left text-white shadow-xs"
+        className="flex w-full items-stretch justify-start gap-3 overflow-hidden rounded-xl border border-teal-700 bg-gradient-to-br from-teal-900 via-emerald-900 to-cyan-900 text-left text-white shadow-xs"
       >
         {member.photo ? (
           <img
             src={member.photo}
             alt={member.residentName}
-            className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-emerald-100"
+            className="w-24 shrink-0 object-cover"
           />
         ) : (
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-white ring-2 ring-emerald-100">
+          <div className="flex w-24 shrink-0 items-center justify-center bg-slate-700 text-sm font-bold text-white">
             {initials}
           </div>
         )}
-        <div className="min-w-0">
-          <div className="flex items-center justify-start gap-1.5">
-            <p className="truncate text-sm font-semibold text-white">
-              {member.residentName}
-            </p>
-            {member.homeNo.endsWith("01") && (
-              <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/30">
-                {t.streetHeadLabel}
-              </span>
-            )}
-          </div>
+        <div className="min-w-0 py-3 pr-3">
+          {member.homeNo.endsWith("01") && (
+            <span className="mb-1 inline-block rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/30">
+              {t.streetHeadLabel}
+            </span>
+          )}
+          <p className="truncate text-sm font-semibold text-white">
+            {member.residentName}
+          </p>
           <p className="truncate text-[11px] font-medium text-slate-300">
             {t.streetPrefix} {member.streetId} • {member.homeNo}
           </p>
