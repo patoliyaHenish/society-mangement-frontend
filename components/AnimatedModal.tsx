@@ -34,7 +34,7 @@ export default function AnimatedModal({
     <Dialog
       open={open}
       onClose={onClose}
-      TransitionComponent={Transition}
+      slots={{ transition: Transition }}
       maxWidth={muiMaxWidth}
       fullWidth
       slotProps={{

@@ -100,6 +100,8 @@ function TransferFeeContent() {
     streetId: number;
     homeNo: string;
     residentName: string;
+    isPaid?: boolean;
+    paidDate?: string;
   } | null>(null);
   const [paymentMode, setPaymentMode] = useState<string>("UPI");
   const [paymentModeDropdownOpen, setPaymentModeDropdownOpen] = useState(false);

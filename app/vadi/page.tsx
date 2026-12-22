@@ -38,6 +38,8 @@ const pageTranslations: Record<
     availableLabel: string;
     allSlotsFree: string;
     bookedSlotsLabel: string;
+    bookingsOn: string;
+    noBookings: string;
   }
 > = {
   en: {
@@ -68,6 +70,8 @@ const pageTranslations: Record<
     availableLabel: "Available",
     allSlotsFree: "All slots are available on this date.",
     bookedSlotsLabel: "Booked Slot(s)",
+    bookingsOn: "Bookings on",
+    noBookings: "No bookings on this date.",
   },
   hi: {
     back: "होम पर वापस जाएं",
@@ -97,6 +101,8 @@ const pageTranslations: Record<
     availableLabel: "उपलब्ध",
     allSlotsFree: "इस तारीख पर सभी स्लॉट उपलब्ध हैं।",
     bookedSlotsLabel: "बुक किए गए स्लॉट",
+    bookingsOn: "इस तारीख की बुकिंग",
+    noBookings: "इस तारीख पर कोई बुकिंग नहीं है।",
   },
   gu: {
     back: "હોમ પર પાછા જાઓ",
@@ -126,6 +132,8 @@ const pageTranslations: Record<
     availableLabel: "ઉપલબ્ધ",
     allSlotsFree: "આ તારીખે બધા સ્લોટ ઉપલબ્ધ છે.",
     bookedSlotsLabel: "બુક થયેલ સ્લોટ",
+    bookingsOn: "આ તારીખનું બુકિંગ",
+    noBookings: "આ તારીખે કોઈ બુકિંગ નથી.",
   },
 };
 

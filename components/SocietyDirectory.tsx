@@ -186,6 +186,7 @@ const directoryTranslations: Record<
       maintenanceAmount: "Maintenance Amount",
       amountLabels: {
         paid: "Paid Amount",
+        advance: "Advance Paid Amount",
         hold: "Hold Amount",
         pending: "Pending Amount",
       },
@@ -211,6 +212,7 @@ const directoryTranslations: Record<
     },
     status: {
       paid: "भुगतान",
+      advance: "एडवांस भुगतान",
       hold: "होल्ड",
       pending: "बाकी",
     },
@@ -219,6 +221,7 @@ const directoryTranslations: Record<
       maintenanceAmount: "मेंटेनेंस राशि",
       amountLabels: {
         paid: "भुगतान की गई राशि",
+        advance: "एडवांस भुगतान राशि",
         hold: "होल्ड राशि",
         pending: "बकाया राशि",
       },
@@ -253,6 +256,7 @@ const directoryTranslations: Record<
       maintenanceAmount: "મેઇન્ટેનન્સ રકમ",
       amountLabels: {
         paid: "ચૂકવેલ રકમ",
+        advance: "એડવાન્સ ચૂકવેલ રકમ",
         hold: "હોલ્ડ રકમ",
         pending: "બાકી રકમ",
       },
