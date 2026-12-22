@@ -167,6 +167,7 @@ const directoryTranslations: Record<
     streetHeadLabel: "Street Head",
     streetPrefix: "Street",
     homeNoPrefix: "Home no.",
+    floorPrefix: "Floor",
     flatsLabel: "Flats",
     societyName: "Kumkum Residency",
     payTooltip: "Click on home no to pay",
@@ -202,6 +203,7 @@ const directoryTranslations: Record<
     streetHeadLabel: "गली प्रमुख",
     streetPrefix: "गली",
     homeNoPrefix: "घर नं.",
+    floorPrefix: "मंजिल",
     flatsLabel: "फ्लैट्स",
     societyName: "कुमकुम रेजीडेंसी",
     payTooltip: "भुगतान करने के लिए होम नंबर पर क्लिक करें",
@@ -237,6 +239,7 @@ const directoryTranslations: Record<
     streetHeadLabel: "શેરી પ્રમુખ",
     streetPrefix: "શેરી નં",
     homeNoPrefix: "ઘર નં.",
+    floorPrefix: "માળ",
     flatsLabel: "ફ્લેટ્સ",
     societyName: "કુમકુમ રેસીડેન્સી",
     payTooltip: "ચુકવણી કરવા માટે હોમ નંબર પર ક્લિક કરો",
@@ -668,7 +671,7 @@ export default function SocietyDirectory() {
                                       }`}
                                   >
                                     <span className="font-bold text-slate-800">
-                                      {floor.floorNo}
+                                      {floor.floorNo.replace(/^F/, `${t.floorPrefix} `)}
                                     </span>
                                     <span className="flex items-center gap-1">
                                       <span
