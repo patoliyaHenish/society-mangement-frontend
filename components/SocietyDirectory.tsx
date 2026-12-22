@@ -141,6 +141,7 @@ const directoryTranslations: Record<
     streetHeadLabel: string;
     streetPrefix: string;
     homeNoPrefix: string;
+    floorPrefix: string;
     flatsLabel: string;
     societyName: string;
     payTooltip: string;
