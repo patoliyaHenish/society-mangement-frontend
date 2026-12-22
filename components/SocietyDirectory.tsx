@@ -6,7 +6,7 @@ import HomeDetailsDialog, {
   type SelectedFlatInfo,
 } from "@/components/HomeDetailsDialog";
 
-type PaymentStatus = "paid" | "hold" | "pending";
+type PaymentStatus = "paid" | "hold" | "pending" | "advance";
 
 interface FloorItem {
   floorNo: string;
@@ -93,6 +93,18 @@ export const directoryData: StreetGroup[] = [
           { floorNo: "F3", residentName: "Kamleshbhai Panchal", status: "hold", maintenanceAmount: 1500 },
         ],
       },
+      { homeNo: "108", residentName: "Maheshbhai Solanki", status: "advance", maintenanceAmount: 1500, type: "2_bhk" },
+      {
+        homeNo: "109",
+        residentName: "Harishbhai Patel",
+        status: "paid",
+        maintenanceAmount: 1500,
+        floors: [
+          { floorNo: "F1", residentName: "Harishbhai Patel", status: "paid", maintenanceAmount: 1500 },
+          { floorNo: "F2", residentName: "Dipakbhai Patel", status: "advance", maintenanceAmount: 1500 },
+          { floorNo: "F3", residentName: "Nareshbhai Patel", status: "pending", maintenanceAmount: 1500 },
+        ],
+      },
     ],
   },
   {
@@ -128,6 +140,7 @@ const directoryTranslations: Record<
     allLabel: string;
     streetHeadLabel: string;
     streetPrefix: string;
+    homeNoPrefix: string;
     flatsLabel: string;
     societyName: string;
     payTooltip: string;
@@ -149,10 +162,11 @@ const directoryTranslations: Record<
   }
 > = {
   en: {
-    title: "Wings/Streets and Flats/Bungalows Directory",
+    title: "Wings/Street and Flats/Bungalow Directory",
     allLabel: "All",
     streetHeadLabel: "Street Head",
     streetPrefix: "Street",
+    homeNoPrefix: "Home no.",
     flatsLabel: "Flats",
     societyName: "Kumkum Residency",
     payTooltip: "Click on home no to pay",
@@ -163,6 +177,7 @@ const directoryTranslations: Record<
     },
     status: {
       paid: "Paid",
+      advance: "Advance Paid",
       hold: "Hold",
       pending: "Pending",
     },
@@ -185,6 +200,7 @@ const directoryTranslations: Record<
     allLabel: "सभी",
     streetHeadLabel: "गली प्रमुख",
     streetPrefix: "गली",
+    homeNoPrefix: "घर नं.",
     flatsLabel: "फ्लैट्स",
     societyName: "कुमकुम रेजीडेंसी",
     payTooltip: "भुगतान करने के लिए होम नंबर पर क्लिक करें",
@@ -217,6 +233,7 @@ const directoryTranslations: Record<
     allLabel: "બધા",
     streetHeadLabel: "શેરી પ્રમુખ",
     streetPrefix: "શેરી નં",
+    homeNoPrefix: "ઘર નં.",
     flatsLabel: "ફ્લેટ્સ",
     societyName: "કુમકુમ રેસીડેન્સી",
     payTooltip: "ચુકવણી કરવા માટે હોમ નંબર પર ક્લિક કરો",
@@ -227,6 +244,7 @@ const directoryTranslations: Record<
     },
     status: {
       paid: "ચૂકવેલ",
+      advance: "એડવાન્સ ચૂકવેલ",
       hold: "હોલ્ડ",
       pending: "બાકી",
     },
@@ -254,6 +272,11 @@ const statusStyles: Record<
     card: "border-emerald-400 bg-emerald-200/80",
     badge: "bg-emerald-600 text-white",
     dot: "bg-emerald-500",
+  },
+  advance: {
+    card: "border-sky-400 bg-sky-200/80",
+    badge: "bg-sky-600 text-white",
+    dot: "bg-sky-500",
   },
   hold: {
     card: "border-amber-400 bg-amber-200/80",
@@ -289,7 +312,7 @@ export default function SocietyDirectory() {
     maintenanceAmount: number;
   } | null>(null);
   const [paymentMode, setPaymentMode] = useState<string>("UPI");
-  const [showPayTooltip, setShowPayTooltip] = useState<boolean>(true);
+  const [showPayTooltip, setShowPayTooltip] = useState<boolean>(false);
   const [collapsedStreets, setCollapsedStreets] = useState<
     Record<number, boolean>
   >({});
@@ -550,7 +573,7 @@ export default function SocietyDirectory() {
 
                 {/* Status Legend */}
                 <div className="flex items-center gap-3 text-xs text-slate-200">
-                  {(["paid", "hold", "pending"] as PaymentStatus[]).map((key) => (
+                  {(["paid", "advance", "hold", "pending"] as PaymentStatus[]).map((key) => (
                     <span key={key} className="flex items-center gap-1.5">
                       <span
                         className={`h-2 w-2 rounded-full ${statusStyles[key].dot}`}
@@ -586,31 +609,38 @@ export default function SocietyDirectory() {
                         const allFloorsPaid = flat.floors.every(
                           (f) => f.status === "paid"
                         );
+                        const allFloorsAdvance = flat.floors.every(
+                          (f) => f.status === "advance"
+                        );
                         const allFloorsHold = flat.floors.every(
                           (f) => f.status === "hold"
                         );
                         const boxStyle = allFloorsPaid
                           ? statusStyles.paid.card
-                          : allFloorsHold
-                            ? statusStyles.hold.card
-                            : statusStyles.pending.card;
+                          : allFloorsAdvance
+                            ? statusStyles.advance.card
+                            : allFloorsHold
+                              ? statusStyles.hold.card
+                              : statusStyles.pending.card;
                         return (
                           <div
                             key={flat.homeNo}
-                            className={`flex flex-col rounded-xl p-2.5 text-center ${boxStyle} ${isRowHouse
+                            className={`flex flex-col overflow-hidden rounded-xl text-center ${boxStyle} ${isRowHouse
                               ? "border-2 border-dashed"
                               : "border"
                               }`}
                           >
-                            {flat.type && (
-                              <span className="mx-auto mb-1 inline-flex items-center rounded-md bg-slate-800/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                                {t.homeTypes[flat.type]}
-                              </span>
-                            )}
-                            <span className="mb-2 text-sm font-bold text-slate-900">
-                              {flat.homeNo} / {t.streetPrefix} {flat.streetId}
-                            </span>
-                            <div className="flex flex-col gap-1.5">
+                            <div className="border-b border-slate-200/70 bg-white/70 px-2.5 py-2">
+                              {flat.type && (
+                                <span className="mx-auto mb-1 inline-flex items-center rounded-md bg-slate-800/10 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700">
+                                  {t.homeTypes[flat.type]}
+                                </span>
+                              )}
+                              <div className="text-sm font-bold text-slate-900">
+                                {t.homeNoPrefix} {flat.homeNo} / {flat.streetId}
+                              </div>
+                            </div>
+                            <div className="flex flex-1 flex-col divide-y divide-slate-200/70">
                               {flat.floors.map((floor) => {
                                 const floorStyle = statusStyles[floor.status];
                                 const isFloorPaid = floor.status === "paid";
@@ -628,9 +658,9 @@ export default function SocietyDirectory() {
                                         maintenanceAmount: floor.maintenanceAmount,
                                       });
                                     }}
-                                    className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-xs ${floorStyle.card} ${isFloorPaid
-                                      ? "cursor-default opacity-80"
-                                      : "cursor-pointer shadow-xs transition-all hover:shadow-sm active:scale-[0.98]"
+                                    className={`flex flex-1 items-center justify-between px-3 py-2 text-xs ${floorStyle.card} ${isFloorPaid
+                                      ? "cursor-default"
+                                      : "cursor-pointer transition-opacity hover:opacity-90"
                                       }`}
                                   >
                                     <span className="font-bold text-slate-800">
@@ -717,7 +747,7 @@ export default function SocietyDirectory() {
                               </span>
                             )}
                             <span className="text-sm font-bold text-slate-900">
-                              {flat.homeNo} / {t.streetPrefix} {flat.streetId}
+                            {t.homeNoPrefix} {flat.homeNo} / {flat.streetId}
                             </span>
                             <div className="mt-2 flex items-center gap-1.5">
                               <span

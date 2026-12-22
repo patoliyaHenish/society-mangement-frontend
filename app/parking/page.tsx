@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import AuthRedirect from "@/components/AuthRedirect";
@@ -55,7 +55,7 @@ const pageTranslations: Record<
   en: {
     back: "Back to Home",
     title: "Book / Register Parking",
-    homeNoLabel: "Home No",
+    homeNoLabel: "Select Your Home No",
     residentNameLabel: "Resident Name",
     fromDateLabel: "From Date",
     toDateLabel: "To Date",
@@ -65,15 +65,15 @@ const pageTranslations: Record<
     submit: "Submit",
     success: "Parking request submitted successfully!",
     spacesTitle: "Parking Space Availability",
-    emptyLabel: "Empty",
-    filledLabel: "Filled",
+    emptyLabel: "Available",
+    filledLabel: "Booked",
     selectedLabel: "Selected",
     selectSlotHint: "Tap an empty slot to select it",
   },
   hi: {
     back: "होम पर वापस जाएं",
     title: "पार्किंग बुक / रजिस्टर करें",
-    homeNoLabel: "होम नंबर",
+    homeNoLabel: "अपना घर नंबर चुनें",
     residentNameLabel: "निवासी का नाम",
     fromDateLabel: "शुरुआती तारीख",
     toDateLabel: "अंतिम तारीख",
@@ -83,15 +83,15 @@ const pageTranslations: Record<
     submit: "सबमिट करें",
     success: "पार्किंग अनुरोध सफलतापूर्वक सबमिट हो गया!",
     spacesTitle: "पार्किंग स्थान उपलब्धता",
-    emptyLabel: "खाली",
-    filledLabel: "भरा हुआ",
+    emptyLabel: "उपलब्ध",
+    filledLabel: "बुक",
     selectedLabel: "चयनित",
     selectSlotHint: "चुनने के लिए खाली स्लॉट पर टैप करें",
   },
   gu: {
     back: "હોમ પર પાછા જાઓ",
     title: "પાર્કિંગ બુક / રજીસ્ટર કરો",
-    homeNoLabel: "હોમ નંબર",
+    homeNoLabel: "તમારો ઘર નંબર પસંદ કરો",
     residentNameLabel: "રહેવાસીનું નામ",
     fromDateLabel: "શરૂઆતની તારીખ",
     toDateLabel: "અંતિમ તારીખ",
@@ -101,8 +101,8 @@ const pageTranslations: Record<
     submit: "સબમિટ",
     success: "પાર્કિંગ વિનંતી સફળતાપૂર્વક મોકલવામાં આવી છે!",
     spacesTitle: "પાર્કિંગ જગ્યા ઉપલબ્ધતા",
-    emptyLabel: "ખાલી",
-    filledLabel: "ભરેલું",
+    emptyLabel: "ઉપલબ્ધ",
+    filledLabel: "બુક",
     selectedLabel: "પસંદ કરેલ",
     selectSlotHint: "પસંદ કરવા માટે ખાલી સ્લોટ પર ટૅપ કરો",
   },
@@ -122,6 +122,15 @@ function ParkingBookingContent() {
   const [vehicleTypeDropdownOpen, setVehicleTypeDropdownOpen] = useState(false);
   const [selectedSlotId, setSelectedSlotId] = useState<string>("");
   const [submitted, setSubmitted] = useState(false);
+  const [societySlug, setSocietySlug] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get("society");
+    if (s) setSocietySlug(s);
+  }, []);
+
+  const backHref = societySlug ? `/${societySlug}` : "/";
 
   const selectedVehicleType = t.vehicleTypes[vehicleTypeIdx];
   const hasSelectedInputs = Boolean(homeNo || fromDate || toDate || vehicleNo);
@@ -137,7 +146,7 @@ function ParkingBookingContent() {
 
       <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
         <Link
-          href="/"
+          href={backHref}
           className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
         >
           <svg
@@ -172,7 +181,7 @@ function ParkingBookingContent() {
                 </p>
               )}
               <Link
-                href="/"
+                href={backHref}
                 className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
               >
                 {t.back}

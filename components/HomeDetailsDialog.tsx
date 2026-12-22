@@ -26,13 +26,14 @@ interface HomeDetailsDialogProps {
   onClose: () => void;
 }
 
-export function maskName(name: string) {
+export function maskName(name?: string | null) {
+  if (!name) return "";
   return name
     .split(" ")
     .filter(Boolean)
     .map((part) => {
-      if (part.length <= 2) return part[0] + "*".repeat(Math.max(part.length - 1, 0));
-      return part[0] + "*".repeat(part.length - 2) + part[part.length - 1];
+      if (part.length <= 3) return part[0] + "*".repeat(Math.max(part.length - 1, 0));
+      return part.slice(0, 2) + "*".repeat(part.length - 3) + part[part.length - 1];
     })
     .join(" ");
 }
@@ -141,7 +142,10 @@ export default function HomeDetailsDialog({
             </p>
           </div>
 
-          {(flat.status === "paid" || flat.status === "pending") && (
+          {(flat.status === "paid" ||
+            flat.status === "pending" ||
+            flat.status === "hold" ||
+            flat.status === "advance") && (
             <div>
               <p className="mb-1.5 text-xs font-medium text-slate-500">
                 Select Month(s)

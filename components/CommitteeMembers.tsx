@@ -11,15 +11,15 @@ const sectionTranslations: Record<
   }
 > = {
   en: {
-    title: "Designation Holders",
+    title: "Designation Holders of Society",
     streetLabel: "Street",
   },
   hi: {
-    title: "पदधारी",
+    title: "सोसायटी के पदधारी",
     streetLabel: "गली",
   },
   gu: {
-    title: "હોદ્દેદારો",
+    title: "સોસાયટીના હોદ્દેદારો",
     streetLabel: "શેરી નં",
   },
 };
@@ -248,7 +248,7 @@ export default function CommitteeMembers() {
 
             {/* Member Details */}
             <div className="flex min-w-0 flex-1 flex-col justify-center bg-gradient-to-br from-teal-900 via-emerald-900 to-cyan-900 p-4 text-white">
-              <span className="mb-1.5 inline-flex w-fit items-center rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/30">
+              <span className="mb-1.5 inline-flex w-fit items-center rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/30">
                 {member.role[lang]}
               </span>
               <p className="flex items-center gap-1 text-xs font-medium text-slate-300">

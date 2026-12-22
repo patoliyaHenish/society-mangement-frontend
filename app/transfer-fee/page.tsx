@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import AuthRedirect from "@/components/AuthRedirect";
@@ -79,6 +79,15 @@ const pageTranslations: Record<
 
 function TransferFeeContent() {
   const { lang } = useLanguage();
+  const [societySlug, setSocietySlug] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get("society");
+    if (s) setSocietySlug(s);
+  }, []);
+
+  const backHref = societySlug ? `/${societySlug}` : "/";
   const t = pageTranslations[lang];
   const [selectedStreetId, setSelectedStreetId] = useState<number | "all">(
     "all"
@@ -115,7 +124,7 @@ function TransferFeeContent() {
 
       <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
         <Link
-          href="/"
+          href={backHref}
           className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
         >
           <svg
@@ -283,7 +292,6 @@ function TransferFeeContent() {
                           <button
                             key={flat.homeNo}
                             type="button"
-                            disabled={isPaid}
                             onClick={() => {
                               setPaymentMode(t.modes[0]);
                               setPaymentModeDropdownOpen(false);
@@ -291,6 +299,8 @@ function TransferFeeContent() {
                                 streetId: street.id,
                                 homeNo: flat.homeNo,
                                 residentName: flat.residentName,
+                                isPaid,
+                                paidDate: isPaid ? "15/12/2026" : undefined,
                               });
                             }}
                             className={`flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-all ${
@@ -391,12 +401,32 @@ function TransferFeeContent() {
                 <p className="text-xs font-medium text-slate-500">
                   {t.amountLabel}
                 </p>
-                <p className="mt-0.5 text-xl font-bold text-rose-600">
+                <p
+                  className={`mt-0.5 text-xl font-bold ${
+                    (selectedHome as { isPaid?: boolean }).isPaid
+                      ? "text-emerald-600"
+                      : "text-rose-600"
+                  }`}
+                >
                   ₹5,000
                 </p>
               </div>
 
-              <div className="relative">
+              {(selectedHome as { isPaid?: boolean }).isPaid ? (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm">
+                  <p className="font-semibold text-emerald-800">
+                    {t.paidLabel}
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-emerald-700">
+                    Paid Date:{" "}
+                    <span className="font-bold">
+                      {(selectedHome as { paidDate?: string }).paidDate ||
+                        "15/12/2026"}
+                    </span>
+                  </p>
+                </div>
+              ) : (
+                <div className="relative">
                 <label className="block text-xs font-medium text-slate-500">
                   {t.paymentModeLabel}
                 </label>
@@ -443,6 +473,7 @@ function TransferFeeContent() {
                   </div>
                 )}
               </div>
+              )}
 
               <div className="flex gap-3 pt-1">
                 <button
@@ -452,12 +483,14 @@ function TransferFeeContent() {
                 >
                   {t.cancel}
                 </button>
-                <button
-                  type="submit"
-                  className="flex-1 cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-                >
-                  {t.payNow}
-                </button>
+                {!(selectedHome as { isPaid?: boolean }).isPaid && (
+                  <button
+                    type="submit"
+                    className="flex-1 cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                  >
+                    {t.payNow}
+                  </button>
+                )}
               </div>
             </form>
           </div>

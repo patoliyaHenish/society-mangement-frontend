@@ -15,6 +15,7 @@ export interface Society {
     | "residential_township"
     | "other";
   description?: string | null;
+  note?: string | null;
   logo?: string | null;
   contact_person?: string | null;
   contact_email?: string | null;

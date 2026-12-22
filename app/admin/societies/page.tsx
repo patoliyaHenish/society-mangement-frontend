@@ -7,6 +7,7 @@ import { City, State } from "country-state-city";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import SearchableSelect from "@/components/SearchableSelect";
+import AnimatedModal from "@/components/AnimatedModal";
 import { useLanguage, type Language } from "@/components/LanguageContext";
 import { useGetProfileQuery } from "@/store/api/auth.api";
 import {
@@ -56,6 +57,7 @@ const societyPageTranslations: Record<
       selectCity: string;
       pincode: string;
       status: string;
+      note: string;
       cancel: string;
       create: string;
       update: string;
@@ -137,7 +139,7 @@ const societyPageTranslations: Record<
     actions: "Actions",
     view: "View",
     addAdmin: "Add Admin",
-    updateAdmin: "Update Admin",
+    updateAdmin: "Update Resident Owner",
     edit: "Edit",
     delete: "Delete",
     types: {
@@ -171,6 +173,7 @@ const societyPageTranslations: Record<
       selectCity: "Select City",
       pincode: "Pincode",
       status: "Status",
+      note: "Note",
       cancel: "Cancel",
       create: "Create",
       update: "Update",
@@ -220,7 +223,7 @@ const societyPageTranslations: Record<
       passwordOptional: "Password (optional)",
       status: "Status",
       createAdmin: "Create Admin",
-      updateAdmin: "Update Admin",
+      updateAdmin: "Update Resident Owner",
     },
     pagination: {
       rowsPerPage: "Rows per page:",
@@ -250,8 +253,8 @@ const societyPageTranslations: Record<
     status: "स्थिति",
     actions: "कार्रवाई",
     view: "देखें",
-    addAdmin: "एडमिन जोड़ें",
-    updateAdmin: "एडमिन अपडेट करें",
+    addAdmin: "निवासी मालिक जोड़ें",
+    updateAdmin: "निवासी मालिक अपडेट करें",
     edit: "संपादित करें",
     delete: "हटाएं",
     types: {
@@ -285,6 +288,7 @@ const societyPageTranslations: Record<
       selectCity: "शहर चुनें",
       pincode: "पिनकोड",
       status: "स्थिति",
+      note: "नोट",
       cancel: "रद्द करें",
       create: "बनाएं",
       update: "अपडेट करें",
@@ -364,8 +368,8 @@ const societyPageTranslations: Record<
     status: "સ્થિતિ",
     actions: "ક્રિયાઓ",
     view: "જુઓ",
-    addAdmin: "એડમિન ઉમેરો",
-    updateAdmin: "એડમિન અપડેટ કરો",
+    addAdmin: "રહેવાસી માલિક ઉમેરો",
+    updateAdmin: "રહેવાસી માલિક અપડેટ કરો",
     edit: "ફેરફાર",
     delete: "કાઢી નાખો",
     types: {
@@ -399,6 +403,7 @@ const societyPageTranslations: Record<
       selectCity: "શહેર પસંદ કરો",
       pincode: "પિનકોડ",
       status: "સ્થિતિ",
+      note: "નોંધ",
       cancel: "રદ કરો",
       create: "બનાવો",
       update: "અપડેટ કરો",
@@ -550,12 +555,17 @@ const emptyForm: SocietyPayload = {
   pincode: "",
   status: "active",
   description: "",
+  note: "",
 };
 
 export default function AdminSocietiesPage() {
   const router = useRouter();
   const { lang } = useLanguage();
   const t = societyPageTranslations[lang] || societyPageTranslations.en;
+
+  useEffect(() => {
+    document.title = `${t.title} | Society360`;
+  }, [t.title]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [adminModalSociety, setAdminModalSociety] = useState<Society | null>(
@@ -724,6 +734,7 @@ export default function AdminSocietiesPage() {
         pincode: society.pincode || "",
         status: society.status,
         description: society.description || "",
+        note: society.note || "",
       },
     });
     setModalOpen(true);
@@ -1441,9 +1452,7 @@ export default function AdminSocietiesPage() {
           </div>
         </main>
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center">
-          <div className="w-full max-w-2xl rounded-md bg-white p-6 shadow-xl">
+      <AnimatedModal open={modalOpen} maxWidthClass="max-w-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h2 className="text-lg font-bold text-slate-900">
                 {editingId ? t.form.editTitle : t.form.addTitle}
@@ -1676,6 +1685,20 @@ export default function AdminSocietiesPage() {
                 />
               </div>
 
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t.form.note}
+                </label>
+                <textarea
+                  name="note"
+                  rows={2}
+                  value={formik.values.note || ""}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
               <div className="flex justify-end gap-2 sm:col-span-2">
                 <button
                   type="button"
@@ -1706,13 +1729,11 @@ export default function AdminSocietiesPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </AnimatedModal>
 
-      {adminModalSociety && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center">
-          <div className="w-full max-w-md rounded-md bg-white p-6 shadow-xl">
+      <AnimatedModal open={!!adminModalSociety} maxWidthClass="max-w-md">
+        {adminModalSociety && (
+          <>
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h2 className="text-lg font-bold text-slate-900">
                 {adminModalSociety.admin_id ? t.updateAdmin : t.addAdmin} &mdash;{" "}
@@ -1894,13 +1915,17 @@ export default function AdminSocietiesPage() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AnimatedModal>
 
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-sm rounded-md bg-white p-6 shadow-xl">
+      <AnimatedModal
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        maxWidthClass="max-w-sm"
+      >
+        {deleteTarget && (
+          <>
             <h2 className="text-lg font-bold text-slate-900">
               {t.deleteDialog.title}
             </h2>
@@ -1928,19 +1953,17 @@ export default function AdminSocietiesPage() {
                 {isDeleting ? t.deleteDialog.deleting : t.delete}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AnimatedModal>
 
-      {viewTarget && (
-        <div
-          onClick={() => setViewTarget(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-md bg-white p-6 shadow-xl"
-          >
+      <AnimatedModal
+        open={!!viewTarget}
+        onClose={() => setViewTarget(null)}
+        maxWidthClass="max-w-2xl max-h-[85vh] overflow-y-auto"
+      >
+        {viewTarget && (
+          <>
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h2 className="text-lg font-bold text-slate-900">
                 {t.viewDialog.title}
@@ -1954,7 +1977,7 @@ export default function AdminSocietiesPage() {
               </button>
             </div>
 
-            <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+            <div className="mt-4 grid gap-3 rounded-md border border-slate-200 bg-slate-50/60 p-4 text-sm sm:grid-cols-2">
               <div>
                 <p className="text-xs font-semibold text-slate-500">
                   {t.viewDialog.societyCode}
@@ -1981,9 +2004,17 @@ export default function AdminSocietiesPage() {
                 <p className="text-xs font-semibold text-slate-500">
                   {t.viewDialog.status}
                 </p>
-                <p className="mt-0.5 text-slate-900">
+                <span
+                  className={`mt-1 inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    viewTarget.status === "active"
+                      ? "bg-emerald-100 text-emerald-700"
+                      : viewTarget.status === "inactive"
+                        ? "bg-slate-200 text-slate-700"
+                        : "bg-rose-100 text-rose-700"
+                  }`}
+                >
                   {t.statuses[viewTarget.status] || viewTarget.status}
-                </p>
+                </span>
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">
@@ -2021,6 +2052,14 @@ export default function AdminSocietiesPage() {
                 </p>
                 <p className="mt-0.5 text-slate-900">
                   {viewTarget.pincode || "—"}
+                </p>
+              </div>
+              <div className="sm:col-span-2">
+                <p className="text-xs font-semibold text-slate-500">
+                  {t.form.note}
+                </p>
+                <p className="mt-0.5 whitespace-pre-line text-slate-900">
+                  {viewTarget.note || "—"}
                 </p>
               </div>
               <div>
@@ -2131,9 +2170,9 @@ export default function AdminSocietiesPage() {
                 {t.viewDialog.close}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </AnimatedModal>
     </>
   );
 }

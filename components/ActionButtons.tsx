@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLanguage, type Language } from "@/components/LanguageContext";
 import { directoryData } from "@/components/SocietyDirectory";
 import { maskName } from "@/components/HomeDetailsDialog";
@@ -286,6 +286,12 @@ const actionTranslations: Record<
 
 export default function ActionButtons() {
   const { lang } = useLanguage();
+  const [societyQuery, setSocietyQuery] = useState("");
+
+  useEffect(() => {
+    const slug = window.location.pathname.split("/").filter(Boolean)[0];
+    if (slug) setSocietyQuery(`?society=${slug}`);
+  }, []);
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [vadiOpen, setVadiOpen] = useState(false);
   const [vadiSubmitted, setVadiSubmitted] = useState(false);
@@ -316,7 +322,7 @@ export default function ActionButtons() {
       <section aria-label="Quick actions" className="mt-6">
         <div className="grid grid-cols-3 gap-3">
           <Link
-            href="/vadi"
+            href={`/vadi${societyQuery}`}
             style={{ animationDelay: "0s" }}
             className={`${cardBaseClass} border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 text-emerald-900 hover:border-emerald-300 hover:shadow-sm`}
           >
@@ -343,7 +349,7 @@ export default function ActionButtons() {
           </Link>
 
           <Link
-            href="/parking"
+            href={`/parking${societyQuery}`}
             style={{ animationDelay: "0.4s" }}
             className={`${cardBaseClass} border-sky-200 bg-gradient-to-br from-sky-50 to-indigo-50 text-sky-900 hover:border-sky-300 hover:shadow-sm`}
           >
@@ -374,7 +380,7 @@ export default function ActionButtons() {
           </Link>
 
           <Link
-            href="/transfer-fee"
+            href={`/transfer-fee${societyQuery}`}
             style={{ animationDelay: "0.8s" }}
             className={`${cardBaseClass} border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 text-amber-900 hover:border-amber-300 hover:shadow-sm`}
           >
