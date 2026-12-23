@@ -46,6 +46,11 @@ const pageTranslations: Record<
     removeBtn: string;
     downloadReceiptBtn: string;
     receiptTitle: string;
+    paymentModeLabel: string;
+    paymentModes: string[];
+    priceLabel: string;
+    totalPaymentLabel: string;
+    perDayLabel: string;
     vehicleTypes: string[];
     submit: string;
     success: string;
@@ -69,6 +74,11 @@ const pageTranslations: Record<
     removeBtn: "Remove",
     downloadReceiptBtn: "Download Receipt (PDF)",
     receiptTitle: "Parking Booking Receipt",
+    paymentModeLabel: "Payment Mode",
+    paymentModes: ["Online", "Cash"],
+    priceLabel: "Price",
+    totalPaymentLabel: "Total Payment",
+    perDayLabel: "/ day",
     vehicleTypes: ["Two-Wheeler", "Four-Wheeler"],
     submit: "Submit",
     success: "Parking request submitted successfully!",
@@ -91,6 +101,11 @@ const pageTranslations: Record<
     removeBtn: "हटाएं",
     downloadReceiptBtn: "रसीद डाउनलोड करें (PDF)",
     receiptTitle: "पार्किंग बुकिंग रसीद",
+    paymentModeLabel: "भुगतान का माध्यम",
+    paymentModes: ["ऑनलाइन (Online)", "नकद (Cash)"],
+    priceLabel: "मूल्य",
+    totalPaymentLabel: "कुल भुगतान",
+    perDayLabel: "/ दिन",
     vehicleTypes: ["टू-व्हीलर (Two-Wheeler)", "फोर-व्हीलर (Four-Wheeler)"],
     submit: "सबमिट करें",
     success: "पार्किंग अनुरोध सफलतापूर्वक सबमिट हो गया!",
@@ -113,6 +128,11 @@ const pageTranslations: Record<
     removeBtn: "કાઢી નાખો",
     downloadReceiptBtn: "રસીદ ડાઉનલોડ કરો (PDF)",
     receiptTitle: "પાર્કિંગ બુકિંગ રસીદ",
+    paymentModeLabel: "ચુકવણીની રીત",
+    paymentModes: ["ઓનલાઈન (Online)", "રોકડ (Cash)"],
+    priceLabel: "કિંમત",
+    totalPaymentLabel: "કુલ ચુકવણી",
+    perDayLabel: "/ દિવસ",
     vehicleTypes: ["ટુ-વ્હીલર (Two-Wheeler)", "ફોર-વ્હીલર (Four-Wheeler)"],
     submit: "સબમિટ",
     success: "પાર્કિંગ વિનંતી સફળતાપૂર્વક મોકલવામાં આવી છે!",
@@ -138,6 +158,9 @@ function ParkingBookingContent() {
   const [vehicleTypeDropdownOpen, setVehicleTypeDropdownOpen] = useState(false);
   const [selectedSlotId, setSelectedSlotId] = useState<string>("");
   const [submitted, setSubmitted] = useState(false);
+  const [spacesExpanded, setSpacesExpanded] = useState(true);
+  const [paymentModeIdx, setPaymentModeIdx] = useState<0 | 1>(0);
+  const [paymentModeDropdownOpen, setPaymentModeDropdownOpen] = useState(false);
   const [societySlug, setSocietySlug] = useState("");
 
   useEffect(() => {
@@ -180,7 +203,7 @@ function ParkingBookingContent() {
 
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
           <div className="border-b border-slate-200 bg-slate-800 px-5 py-4 text-white">
-            <h1 className="text-lg font-bold">{t.title}</h1>
+            <h1 className="text-center text-lg font-bold">{t.title}</h1>
           </div>
 
           {submitted ? (
@@ -190,12 +213,93 @@ function ParkingBookingContent() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <p className="text-sm font-semibold text-slate-800">{t.success}</p>
-              {selectedSlotId && (
-                <p className="text-xs font-medium text-emerald-700">
-                  {t.selectedLabel}: {selectedSlotId}
-                </p>
-              )}
+              <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+                {t.success}
+              </p>
+              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs">
+                {homeNo && (
+                  <div className="flex justify-between gap-2">
+                    <span className="font-semibold text-slate-500">
+                      {t.homeNoLabel}:
+                    </span>
+                    <span className="font-bold text-slate-900">{homeNo}</span>
+                  </div>
+                )}
+                {fromDate && (
+                  <div className="flex justify-between gap-2">
+                    <span className="font-semibold text-slate-500">
+                      {t.fromDateLabel}:
+                    </span>
+                    <span className="font-bold text-slate-900">{fromDate}</span>
+                  </div>
+                )}
+                {toDate && (
+                  <div className="flex justify-between gap-2">
+                    <span className="font-semibold text-slate-500">
+                      {t.toDateLabel}:
+                    </span>
+                    <span className="font-bold text-slate-900">{toDate}</span>
+                  </div>
+                )}
+                {vehicleNo && (
+                  <div className="flex justify-between gap-2">
+                    <span className="font-semibold text-slate-500">
+                      {t.vehicleNoLabel}:
+                    </span>
+                    <span className="font-bold text-slate-900">{vehicleNo}</span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-2">
+                  <span className="font-semibold text-slate-500">
+                    {t.vehicleTypeLabel}:
+                  </span>
+                  <span className="font-bold text-slate-900">
+                    {t.vehicleTypes[vehicleTypeIdx] || "—"}
+                  </span>
+                </div>
+                {selectedSlotId && (
+                  <div className="flex justify-between gap-2">
+                    <span className="font-semibold text-slate-500">
+                      {t.selectedLabel}:
+                    </span>
+                    <span className="font-bold text-emerald-700">
+                      {selectedSlotId}
+                    </span>
+                  </div>
+                )}
+                <div className="flex justify-between gap-2">
+                  <span className="font-semibold text-slate-500">
+                    {t.paymentModeLabel}:
+                  </span>
+                  <span className="font-bold text-slate-900">
+                    {t.paymentModes[paymentModeIdx] || "—"}
+                  </span>
+                </div>
+                {(() => {
+                  const rate = vehicleTypeIdx === 0 ? 50 : 100;
+                  const days =
+                    fromDate && toDate
+                      ? Math.max(
+                          1,
+                          Math.round(
+                            (new Date(toDate).getTime() -
+                              new Date(fromDate).getTime()) /
+                              (1000 * 60 * 60 * 24)
+                          ) + 1
+                        )
+                      : 1;
+                  return (
+                    <div className="flex justify-between gap-2 border-t border-slate-200 pt-1.5">
+                      <span className="font-semibold text-slate-700">
+                        {t.totalPaymentLabel}:
+                      </span>
+                      <span className="font-bold text-emerald-700">
+                        ₹{(rate * days).toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  );
+                })()}
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -206,6 +310,23 @@ function ParkingBookingContent() {
                     [t.vehicleNoLabel, vehicleNo || "—"],
                     [t.vehicleTypeLabel, t.vehicleTypes[vehicleTypeIdx] || "—"],
                     [t.selectedLabel, selectedSlotId || "—"],
+                    [t.paymentModeLabel, t.paymentModes[paymentModeIdx] || "—"],
+                    [
+                      t.totalPaymentLabel,
+                      `₹${(
+                        (vehicleTypeIdx === 0 ? 50 : 100) *
+                        (fromDate && toDate
+                          ? Math.max(
+                              1,
+                              Math.round(
+                                (new Date(toDate).getTime() -
+                                  new Date(fromDate).getTime()) /
+                                  (1000 * 60 * 60 * 24)
+                              ) + 1
+                            )
+                          : 1)
+                      ).toLocaleString("en-IN")}`,
+                    ],
                   ];
                   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${t.receiptTitle}</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0f172a}h1{font-size:20px;margin:0 0 4px}p.sub{color:#475569;font-size:13px;margin:0 0 20px}table{width:100%;border-collapse:collapse;margin-top:12px}td{padding:10px 12px;border:1px solid #e2e8f0;font-size:14px}td.k{font-weight:600;color:#475569;width:42%;background:#f8fafc}td.v{font-weight:700}</style></head><body><h1>${t.receiptTitle}</h1><p class="sub">${t.success}</p><table>${rows.map(([k, v]) => `<tr><td class="k">${k}</td><td class="v">${v}</td></tr>`).join("")}</table></body></html>`;
                   const iframe = document.createElement("iframe");
@@ -460,6 +581,186 @@ function ParkingBookingContent() {
                 )}
               </div>
 
+              {/* Empty & Filled Parking Spaces (shown when user selects input) */}
+              {hasSelectedInputs && (
+                <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+                  <button
+                    type="button"
+                    onClick={() => setSpacesExpanded((prev) => !prev)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 bg-slate-800 px-4 py-3 text-left text-white"
+                  >
+                    <div>
+                      <h2 className="text-sm font-bold">
+                        {t.spacesTitle}
+                      </h2>
+                      <p className="text-[11px] text-slate-300">{t.selectSlotHint}</p>
+                      <div className="mt-1.5 flex items-center gap-3 text-xs text-slate-200">
+                        <span className="flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                          {t.emptyLabel}
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+                          {t.filledLabel}
+                        </span>
+                      </div>
+                    </div>
+                    <svg
+                      aria-hidden="true"
+                      className={`h-5 w-5 shrink-0 text-slate-300 transition-transform duration-200 ${spacesExpanded ? "rotate-180" : ""}`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+
+                  {spacesExpanded && (
+                  <>
+                  <div className="grid grid-cols-3 gap-2.5 p-3.5 sm:grid-cols-4">
+                    {filteredSlots.map((slot) => {
+                      const isFilled = slot.status === "filled";
+                      const isSelected = selectedSlotId === slot.id;
+                      return (
+                        <button
+                          key={slot.id}
+                          type="button"
+                          disabled={isFilled}
+                          onClick={() => setSelectedSlotId(isSelected ? "" : slot.id)}
+                          className={`relative flex flex-col items-center justify-center rounded-xl border p-2.5 text-center transition-all ${
+                            isFilled
+                              ? "cursor-not-allowed border-rose-300 bg-rose-100/80 text-rose-800 opacity-80"
+                              : isSelected
+                                ? "cursor-pointer border-emerald-600 bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-500/40"
+                                : "cursor-pointer border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
+                          }`}
+                        >
+                          {isSelected && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white/25 text-white"
+                            >
+                              <svg
+                                className="h-2.5 w-2.5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                strokeWidth={3}
+                              >
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                              </svg>
+                            </span>
+                          )}
+                          <span className="text-sm font-bold">{slot.label}</span>
+                          <span
+                            className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                              isFilled
+                                ? "bg-rose-600 text-white"
+                                : isSelected
+                                  ? "bg-white/20 text-white"
+                                  : "bg-emerald-600 text-white"
+                            }`}
+                          >
+                            {isFilled
+                              ? t.filledLabel
+                              : isSelected
+                                ? t.selectedLabel
+                                : t.emptyLabel}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  </>
+                  )}
+                </section>
+              )}
+
+              {/* Payment Mode */}
+              <div className="relative">
+                <label className="block text-xs font-medium text-slate-600">
+                  {t.paymentModeLabel}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setPaymentModeDropdownOpen((prev) => !prev)}
+                  className="mt-1 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                >
+                  <span className="truncate text-slate-900">
+                    {t.paymentModes[paymentModeIdx]}
+                  </span>
+                  <svg
+                    aria-hidden="true"
+                    className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${paymentModeDropdownOpen ? "rotate-180" : ""}`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                {paymentModeDropdownOpen && (
+                  <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                    <ul className="max-h-48 overflow-y-auto py-1">
+                      {t.paymentModes.map((mode, idx) => (
+                        <li key={mode}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPaymentModeIdx(idx as 0 | 1);
+                              setPaymentModeDropdownOpen(false);
+                            }}
+                            className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm hover:bg-emerald-50 ${
+                              paymentModeIdx === idx
+                                ? "bg-emerald-50 font-semibold text-emerald-700"
+                                : "text-slate-700"
+                            }`}
+                          >
+                            <span>{mode}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Price & Total Payment */}
+              {(() => {
+                const rate = vehicleTypeIdx === 0 ? 50 : 100;
+                const days =
+                  fromDate && toDate
+                    ? Math.max(
+                        1,
+                        Math.round(
+                          (new Date(toDate).getTime() -
+                            new Date(fromDate).getTime()) /
+                            (1000 * 60 * 60 * 24)
+                        ) + 1
+                      )
+                    : 1;
+                return (
+                  <div className="space-y-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-slate-600">{t.priceLabel}</span>
+                      <span className="font-semibold text-slate-800">
+                        ₹{rate} {t.perDayLabel} × {days}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between border-t border-emerald-200 pt-1.5 text-sm">
+                      <span className="font-bold text-slate-800">{t.totalPaymentLabel}</span>
+                      <span className="font-bold text-emerald-700">
+                        ₹{(rate * days).toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
+
               <button
                 type="submit"
                 className="w-full cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
@@ -470,68 +771,6 @@ function ParkingBookingContent() {
           )}
         </div>
 
-        {/* Empty & Filled Parking Spaces (shown when user selects input) */}
-        {hasSelectedInputs && !submitted && (
-          <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-800 px-5 py-3.5 text-white">
-              <div>
-                <h2 className="text-sm font-bold sm:text-base">
-                  {t.spacesTitle}
-                </h2>
-                <p className="text-[11px] text-slate-300">{t.selectSlotHint}</p>
-              </div>
-              <div className="flex items-center gap-3 text-xs text-slate-200">
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                  {t.emptyLabel}
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-                  {t.filledLabel}
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3 p-4 sm:grid-cols-4">
-              {filteredSlots.map((slot) => {
-                const isFilled = slot.status === "filled";
-                const isSelected = selectedSlotId === slot.id;
-                return (
-                  <button
-                    key={slot.id}
-                    type="button"
-                    disabled={isFilled}
-                    onClick={() => setSelectedSlotId(slot.id)}
-                    className={`flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-all ${
-                      isFilled
-                        ? "cursor-not-allowed border-rose-300 bg-rose-100/80 text-rose-800 opacity-80"
-                        : isSelected
-                          ? "cursor-pointer border-emerald-600 bg-emerald-600 text-white shadow-sm ring-2 ring-emerald-500/40"
-                          : "cursor-pointer border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
-                    }`}
-                  >
-                    <span className="text-sm font-bold">{slot.label}</span>
-                    <span
-                      className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                        isFilled
-                          ? "bg-rose-600 text-white"
-                          : isSelected
-                            ? "bg-white/20 text-white"
-                            : "bg-emerald-600 text-white"
-                      }`}
-                    >
-                      {isFilled
-                        ? t.filledLabel
-                        : isSelected
-                          ? t.selectedLabel
-                          : t.emptyLabel}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
       </main>
     </div>
   );

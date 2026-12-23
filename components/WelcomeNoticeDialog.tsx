@@ -136,7 +136,7 @@ function speakText(text: string, lang: Language, onFinish: () => void) {
 export function GeneralNoticeBanner() {
   const { lang } = useLanguage();
   const [speaking, setSpeaking] = useState(false);
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const t = dialogTranslations[lang];
   const noticeContent = dialogTranslations.gu;
 

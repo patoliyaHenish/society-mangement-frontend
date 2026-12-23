@@ -2,7 +2,6 @@ import Navbar from "@/components/Navbar";
 import CommitteeMembers from "@/components/CommitteeMembers";
 import ActionButtons from "@/components/ActionButtons";
 import SocietyDirectory from "@/components/SocietyDirectory";
-import AdvertisementBox from "@/components/AdvertisementBox";
 import ShareButton from "@/components/ShareButton";
 import WelcomeNoticeDialog, {
   GeneralNoticeBanner,
@@ -25,8 +24,10 @@ export default function SocietyPage() {
             <GeneralNoticeBanner />
           </div>
           <SocietyDirectory />
-          <AdvertisementBox />
         </main>
+        <footer className="border-t border-slate-200 bg-slate-50 py-4 text-center text-xs font-semibold text-slate-500">
+          Powered by Society360
+        </footer>
         <WelcomeNoticeDialog />
         <ShareButton />
       </div>

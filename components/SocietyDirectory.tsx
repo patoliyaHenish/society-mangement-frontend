@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useLanguage, type Language } from "@/components/LanguageContext";
+import AdvertisementBox from "@/components/AdvertisementBox";
 import HomeDetailsDialog, {
   type SelectedFlatInfo,
 } from "@/components/HomeDetailsDialog";
@@ -259,7 +260,7 @@ const directoryTranslations: Record<
   }
 > = {
   en: {
-    title: "Wings/Street and Flats/Bungalow Directory",
+    title: "Wings/Street and Flats/Bungalow",
     allLabel: "All",
     streetHeadLabel: "Street Head",
     streetPrefix: "Street",
@@ -295,7 +296,7 @@ const directoryTranslations: Record<
     },
   },
   hi: {
-    title: "विंग्स/गलियां और फ्लैट्स/बंगले डायरेक्टरी",
+    title: "विंग्स/गलियां और फ्लैट्स/बंगले",
     allLabel: "सभी",
     streetHeadLabel: "गली प्रमुख",
     streetPrefix: "गली",
@@ -331,7 +332,7 @@ const directoryTranslations: Record<
     },
   },
   gu: {
-    title: "વિંગ્સ/શેરીઓ અને ફ્લેટ્સ/બંગલા ડિરેક્ટરી",
+    title: "વિંગ્સ/શેરીઓ અને ફ્લેટ્સ/બંગલા",
     allLabel: "બધા",
     streetHeadLabel: "શેરી પ્રમુખ",
     streetPrefix: "શેરી નં",
@@ -389,8 +390,8 @@ const statusStyles: Record<
   },
   pending: {
     card: "border-rose-400 bg-rose-200/80",
-    badge: "bg-rose-600 text-white",
-    dot: "bg-rose-500",
+    badge: "bg-rose-600 text-white animate-bounce",
+    dot: "bg-rose-500 animate-bounce",
   },
 };
 
@@ -505,66 +506,14 @@ export default function SocietyDirectory() {
   };
 
   return (
-    <section className="mt-8 pb-8">
+    <section className="mt-4 pb-8">
       {/* Section Header */}
-      <div className="mb-3 flex flex-col gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-              />
-            </svg>
-          </span>
-          <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
+      <div className="mb-4 flex flex-col gap-4">
+
+        <div className="flex items-center justify-center rounded-2xl bg-slate-900 px-5 py-4 text-white shadow-sm">
+          <h2 className="border-b-2 border-white/70 pb-1 text-center text-lg font-bold sm:text-xl">
             {t.title}
           </h2>
-        </div>
-
-        <div className="flex items-center justify-end gap-1.5">
-          <button
-            type="button"
-            onClick={() => scrollTabs("left")}
-            aria-label="Scroll streets left"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900"
-          >
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollTabs("right")}
-            aria-label="Scroll streets right"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-xs transition-colors hover:bg-slate-50 hover:text-slate-900"
-          >
-            <svg
-              aria-hidden="true"
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
         </div>
       </div>
 
@@ -635,7 +584,7 @@ export default function SocietyDirectory() {
         const isCollapsed = Boolean(collapsedStreets[street.id]);
 
         return (
-          <div key={street.id} className="mb-6 last:mb-0">
+          <div key={street.id}>
             {/* Selected Street Flats Card */}
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
               {/* Dark Header Bar */}
@@ -849,7 +798,7 @@ export default function SocietyDirectory() {
                               </span>
                             )}
                             <span className="text-sm font-bold text-slate-900">
-                            {t.homeNoPrefix} {flat.homeNo} / {flat.streetId}
+                              {t.homeNoPrefix} {flat.homeNo} / {flat.streetId}
                             </span>
                             <div className="mt-2 flex items-center gap-1.5">
                               <span
@@ -887,6 +836,7 @@ export default function SocietyDirectory() {
                 </div>
               </div>
             </div>
+            <AdvertisementBox />
           </div>
         );
       })}
