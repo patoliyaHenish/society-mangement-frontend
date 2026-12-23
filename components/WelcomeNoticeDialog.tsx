@@ -257,7 +257,7 @@ export default function WelcomeNoticeDialog() {
   const [open, setOpen] = useState(true);
   const [visible, setVisible] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [activeSlide, setActiveSlide] = useState<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7>(0);
+  const [activeSlide, setActiveSlide] = useState<number>(0);
   const touchStartX = useRef<number | null>(null);
   const wasOpen = useRef(true);
 
@@ -530,7 +530,32 @@ export default function WelcomeNoticeDialog() {
                 </p>
               </div>
             ) : activeSlide === 3 ? (
-              <AdvertisementBox />
+              <div className="space-y-3">
+                <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-800 ring-1 ring-amber-300/60">
+                  {lang === "hi" ? "विज्ञापन" : lang === "gu" ? "જાહેરાત" : "Ad"}
+                </span>
+                <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
+                  {lang === "hi"
+                    ? "श्रीजी डेयरी और फ्रेश मार्ट"
+                    : lang === "gu"
+                      ? "શ્રીજી ડેરી અને ફ્રેશ માર્ટ"
+                      : "Shreeji Dairy & Fresh Mart"}
+                </h2>
+                <p className="text-sm leading-relaxed text-slate-600">
+                  {lang === "hi"
+                    ? "ताजा दूध, पनीर, दही और दैनिक किराना हर सुबह आपके घर तक पहुंचाया जाता है।"
+                    : lang === "gu"
+                      ? "તાજું દૂધ, પનીર, દહીં અને દૈનિક કરિયાણું દરરોજ સવારે તમારા ઘરે પહોંચાડવામાં આવે છે."
+                      : "Fresh milk, paneer, curd, and daily groceries delivered to your doorstep every morning."}
+                </p>
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
+                  {lang === "hi"
+                    ? "फ्री होम डिलीवरी • कॉल करें: 98250 11223"
+                    : lang === "gu"
+                      ? "ફ્રી હોમ ડિલિવરી • કૉલ કરો: 98250 11223"
+                      : "Free Home Delivery • Call: 98250 11223"}
+                </div>
+              </div>
             ) : activeSlide === 4 ? (
               <div>
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
@@ -570,6 +595,33 @@ export default function WelcomeNoticeDialog() {
                 </p>
               </div>
             ) : activeSlide === 6 ? (
+              <div className="space-y-3">
+                <span className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-indigo-800 ring-1 ring-indigo-300/60">
+                  {lang === "hi" ? "विज्ञापन" : lang === "gu" ? "જાહેરાત" : "Ad"}
+                </span>
+                <div className="overflow-hidden rounded-xl border border-slate-200">
+                  <img
+                    src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=900&q=80"
+                    alt="Kamrej Dental & Eye Care Clinic"
+                    className="h-40 w-full object-cover"
+                  />
+                </div>
+                <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
+                  {lang === "hi"
+                    ? "कामरेज डेंटल एंड आई केयर क्लिनिक"
+                    : lang === "gu"
+                      ? "કામરેજ ડેન્ટલ અને આઈ કેર ક્લિનિક"
+                      : "Kamrej Dental & Eye Care Clinic"}
+                </h2>
+                <p className="text-sm leading-relaxed text-slate-600">
+                  {lang === "hi"
+                    ? "कुमकुम रेजीडेंसी के सदस्यों के लिए रूटीन चेकअप पर विशेष 20% की छूट।"
+                    : lang === "gu"
+                      ? "કુમકુમ રેસીડેન્સીના રહેવાસીઓ માટે રૂટિન ચેકઅપ પર ખાસ 20% ડિસ્કાઉન્ટ."
+                      : "Exclusive 20% discount for Kumkum Residency members on routine checkups."}
+                </p>
+              </div>
+            ) : activeSlide === 7 ? (
               <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
                 <iframe
                   src="https://www.youtube.com/embed/3AxBl2XDXuw"
@@ -581,6 +633,35 @@ export default function WelcomeNoticeDialog() {
                   allowFullScreen
                   className="absolute inset-0 h-full w-full border-0"
                 />
+              </div>
+            ) : activeSlide === 9 ? (
+              <div className="space-y-3">
+                <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-800 ring-1 ring-emerald-300/60">
+                  {lang === "hi" ? "विज्ञापन" : lang === "gu" ? "જાહેરાત" : "Ad"}
+                </span>
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-black">
+                  <video
+                    src="https://www.w3schools.com/html/mov_bbb.mp4"
+                    controls
+                    playsInline
+                    muted
+                    className="h-40 w-full object-cover"
+                  />
+                </div>
+                <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
+                  {lang === "hi"
+                    ? "यहाँ अपने स्थानीय व्यवसाय का प्रचार करें"
+                    : lang === "gu"
+                      ? "અહીં તમારા સ્થાનિક વ્યવસાયનો પ્રચાર કરો"
+                      : "Promote Your Local Business Here"}
+                </h2>
+                <p className="text-sm leading-relaxed text-slate-600">
+                  {lang === "hi"
+                    ? "वीडियो, इमेज या टेक्स्ट विज्ञापन के साथ कुमकुम रेजीडेंसी के सभी निवासियों तक पहुँचें।"
+                    : lang === "gu"
+                      ? "વિડિયો, ઇમેજ અથવા ટેક્સ્ટ જાહેરાત દ્વારા કુમકુમ રેસીડેન્સીના તમામ રહેવાસીઓ સુધી પહોંચો."
+                      : "Reach all residents of Kumkum Residency with video, image, or text ads."}
+                </p>
               </div>
             ) : (
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
@@ -596,13 +677,11 @@ export default function WelcomeNoticeDialog() {
             {/* Slide Dots & Navigation */}
             <div className="mt-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5">
-                {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((idx) => (
                   <button
                     key={idx}
                     type="button"
-                    onClick={() =>
-                      setActiveSlide(idx as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7)
-                    }
+                    onClick={() => setActiveSlide(idx)}
                     aria-label={`Slide ${idx + 1}`}
                     className={`h-2 rounded-full transition-all ${activeSlide === idx
                       ? "w-5 bg-emerald-600"
@@ -616,24 +695,16 @@ export default function WelcomeNoticeDialog() {
                 {activeSlide > 0 && (
                   <button
                     type="button"
-                    onClick={() =>
-                      setActiveSlide(
-                        (prev) => (prev - 1) as 0 | 1 | 2 | 3 | 4 | 5 | 6
-                      )
-                    }
+                    onClick={() => setActiveSlide((prev) => prev - 1)}
                     className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   >
                     {t.prev}
                   </button>
                 )}
-                {activeSlide < 7 && (
+                {activeSlide < 9 && (
                   <button
                     type="button"
-                    onClick={() =>
-                      setActiveSlide(
-                        (prev) => (prev + 1) as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
-                      )
-                    }
+                    onClick={() => setActiveSlide((prev) => prev + 1)}
                     className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
                   >
                     {t.next} →
