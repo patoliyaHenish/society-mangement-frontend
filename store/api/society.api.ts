@@ -14,9 +14,7 @@ export interface Society {
     | "cooperative_housing_society"
     | "residential_township"
     | "other";
-  description?: string | null;
   note?: string | null;
-  logo?: string | null;
   contact_person?: string | null;
   contact_email?: string | null;
   contact_mobile?: string | null;
@@ -51,6 +49,7 @@ export interface SocietyFilters {
   contact_mobile?: string;
   city?: string;
   state?: string;
+  country?: string;
   pincode?: string;
   status_updated_at?: string;
   created_at?: string;

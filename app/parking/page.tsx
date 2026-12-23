@@ -204,7 +204,7 @@ function ParkingBookingContent() {
                     [t.fromDateLabel, fromDate || "—"],
                     [t.toDateLabel, toDate || "—"],
                     [t.vehicleNoLabel, vehicleNo || "—"],
-                    [t.vehicleTypeLabel, vehicleType || "—"],
+                    [t.vehicleTypeLabel, t.vehicleTypes[vehicleTypeIdx] || "—"],
                     [t.selectedLabel, selectedSlotId || "—"],
                   ];
                   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${t.receiptTitle}</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0f172a}h1{font-size:20px;margin:0 0 4px}p.sub{color:#475569;font-size:13px;margin:0 0 20px}table{width:100%;border-collapse:collapse;margin-top:12px}td{padding:10px 12px;border:1px solid #e2e8f0;font-size:14px}td.k{font-weight:600;color:#475569;width:42%;background:#f8fafc}td.v{font-weight:700}</style></head><body><h1>${t.receiptTitle}</h1><p class="sub">${t.success}</p><table>${rows.map(([k, v]) => `<tr><td class="k">${k}</td><td class="v">${v}</td></tr>`).join("")}</table></body></html>`;

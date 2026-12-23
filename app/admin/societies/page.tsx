@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { City, State } from "country-state-city";
+import { City, Country, State } from "country-state-city";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import SearchableSelect from "@/components/SearchableSelect";
@@ -50,9 +50,12 @@ const societyPageTranslations: Record<
       societyType: string;
       contactPerson: string;
       contactMobile: string;
+      contactEmail: string;
       address: string;
+      country: string;
       state: string;
       city: string;
+      selectCountry: string;
       selectState: string;
       selectCity: string;
       pincode: string;
@@ -62,6 +65,19 @@ const societyPageTranslations: Record<
       create: string;
       update: string;
       saving: string;
+    };
+    validation: {
+      societyCodeRequired: string;
+      nameRequired: string;
+      slugPattern: string;
+      slugRequired: string;
+      societyTypeRequired: string;
+      contactPersonRequired: string;
+      contactMobilePattern: string;
+      contactMobileRequired: string;
+      addressRequired: string;
+      stateRequired: string;
+      cityRequired: string;
     };
     deleteDialog: {
       title: string;
@@ -166,9 +182,12 @@ const societyPageTranslations: Record<
       societyType: "Society Type",
       contactPerson: "Contact Person Name *",
       contactMobile: "Contact Mobile *",
+      contactEmail: "Contact Email",
       address: "Address (this will shown on the website) *",
       state: "State *",
       city: "City *",
+      country: "Country *",
+      selectCountry: "Select Country",
       selectState: "Select State",
       selectCity: "Select City",
       pincode: "Pincode",
@@ -178,6 +197,19 @@ const societyPageTranslations: Record<
       create: "Create",
       update: "Update",
       saving: "Saving...",
+    },
+    validation: {
+      societyCodeRequired: "Society code is required",
+      nameRequired: "Name is required",
+      slugPattern: "Slug can only contain lowercase letters, numbers, and hyphens",
+      slugRequired: "Slug is required",
+      societyTypeRequired: "Society type is required",
+      contactPersonRequired: "Contact person name is required",
+      contactMobilePattern: "Contact mobile must be 10 to 15 digits",
+      contactMobileRequired: "Contact mobile is required",
+      addressRequired: "Address is required",
+      stateRequired: "State is required",
+      cityRequired: "City is required",
     },
     deleteDialog: {
       title: "Delete Society",
@@ -281,9 +313,12 @@ const societyPageTranslations: Record<
       societyType: "सोसायटी प्रकार",
       contactPerson: "संपर्क व्यक्ति का नाम *",
       contactMobile: "संपर्क मोबाइल *",
+      contactEmail: "संपर्क ईमेल",
       address: "पता (यह वेबसाइट पर दिखेगा) *",
       state: "राज्य *",
       city: "शहर *",
+      country: "देश *",
+      selectCountry: "देश चुनें",
       selectState: "राज्य चुनें",
       selectCity: "शहर चुनें",
       pincode: "पिनकोड",
@@ -293,6 +328,19 @@ const societyPageTranslations: Record<
       create: "बनाएं",
       update: "अपडेट करें",
       saving: "सहेजा जा रहा है...",
+    },
+    validation: {
+      societyCodeRequired: "सोसायटी कोड आवश्यक है",
+      nameRequired: "नाम आवश्यक है",
+      slugPattern: "स्लग में केवल छोटे अक्षर, संख्याएं और हाइफ़न हो सकते हैं",
+      slugRequired: "स्लग आवश्यक है",
+      societyTypeRequired: "सोसायटी प्रकार आवश्यक है",
+      contactPersonRequired: "संपर्क व्यक्ति का नाम आवश्यक है",
+      contactMobilePattern: "संपर्क मोबाइल 10 से 15 अंकों का होना चाहिए",
+      contactMobileRequired: "संपर्क मोबाइल आवश्यक है",
+      addressRequired: "पता आवश्यक है",
+      stateRequired: "राज्य आवश्यक है",
+      cityRequired: "शहर आवश्यक है",
     },
     deleteDialog: {
       title: "सोसायटी हटाएं",
@@ -396,9 +444,12 @@ const societyPageTranslations: Record<
       societyType: "સોસાયટી પ્રકાર",
       contactPerson: "સંપર્ક વ્યક્તિનું નામ *",
       contactMobile: "સંપર્ક મોબાઇલ *",
+      contactEmail: "સંપર્ક ઇમેઇલ",
       address: "સરનામું (આ વેબસાઇટ પર દેખાશે) *",
       state: "રાજ્ય *",
       city: "શહેર *",
+      country: "દેશ *",
+      selectCountry: "દેશ પસંદ કરો",
       selectState: "રાજ્ય પસંદ કરો",
       selectCity: "શહેર પસંદ કરો",
       pincode: "પિનકોડ",
@@ -408,6 +459,19 @@ const societyPageTranslations: Record<
       create: "બનાવો",
       update: "અપડેટ કરો",
       saving: "સાચવી રહ્યું છે...",
+    },
+    validation: {
+      societyCodeRequired: "સોસાયટી કોડ આવશ્યક છે",
+      nameRequired: "નામ આવશ્યક છે",
+      slugPattern: "સ્લગમાં ફક્ત નાના અક્ષરો, નંબરો અને હાઇફન હોઈ શકે છે",
+      slugRequired: "સ્લગ આવશ્યક છે",
+      societyTypeRequired: "સોસાયટી પ્રકાર આવશ્યક છે",
+      contactPersonRequired: "સંપર્ક વ્યક્તિનું નામ આવશ્યક છે",
+      contactMobilePattern: "સંપર્ક મોબાઇલ 10 થી 15 અંકોનો હોવો જોઈએ",
+      contactMobileRequired: "સંપર્ક મોબાઇલ આવશ્યક છે",
+      addressRequired: "સરનામું આવશ્યક છે",
+      stateRequired: "રાજ્ય આવશ્યક છે",
+      cityRequired: "શહેર આવશ્યક છે",
     },
     deleteDialog: {
       title: "સોસાયટી કાઢી નાખો",
@@ -477,40 +541,39 @@ const societyPageTranslations: Record<
 const formatDate = (val?: string | null) =>
   val ? new Date(val).toLocaleString("en-GB") : "—";
 
+const allCountries = Country.getAllCountries();
 const indianStates = State.getStatesOfCountry("IN");
 
-const societyValidationSchema = Yup.object({
-  society_code: Yup.string().trim().required("Society code is required"),
-  name: Yup.string().trim().required("Name is required"),
-  slug: Yup.string()
-    .trim()
-    .matches(
-      /^[a-z0-9-]+$/,
-      "Slug can only contain lowercase letters, numbers, and hyphens"
-    )
-    .required("Slug is required"),
-  society_type: Yup.string()
-    .oneOf([
-      "residential",
-      "commercial",
-      "mixed",
-      "apartment",
-      "row_house_society",
-      "cooperative_housing_society",
-      "residential_township",
-      "other",
-    ])
-    .required("Society type is required"),
-  contact_person: Yup.string()
-    .trim()
-    .required("Contact person name is required"),
-  contact_mobile: Yup.string()
-    .trim()
-    .matches(/^\d{10,15}$/, "Contact mobile must be 10 to 15 digits")
-    .required("Contact mobile is required"),
-  address: Yup.string().trim().required("Address is required"),
-  state: Yup.string().trim().required("State is required"),
-  city: Yup.string().trim().required("City is required"),
+const getSocietyValidationSchema = (
+  v: (typeof societyPageTranslations)["en"]["validation"]
+) =>
+  Yup.object({
+    society_code: Yup.string().trim().required(v.societyCodeRequired),
+    name: Yup.string().trim().required(v.nameRequired),
+    slug: Yup.string()
+      .trim()
+      .matches(/^[a-z0-9-]+$/, v.slugPattern)
+      .required(v.slugRequired),
+    society_type: Yup.string()
+      .oneOf([
+        "residential",
+        "commercial",
+        "mixed",
+        "apartment",
+        "row_house_society",
+        "cooperative_housing_society",
+        "residential_township",
+        "other",
+      ])
+      .required(v.societyTypeRequired),
+    contact_person: Yup.string().trim().required(v.contactPersonRequired),
+    contact_mobile: Yup.string()
+      .trim()
+      .matches(/^\d{10,15}$/, v.contactMobilePattern)
+      .required(v.contactMobileRequired),
+    address: Yup.string().trim().required(v.addressRequired),
+    state: Yup.string().trim().required(v.stateRequired),
+    city: Yup.string().trim().required(v.cityRequired),
   pincode: Yup.string().trim().nullable(),
   status: Yup.string()
     .oneOf(["active", "inactive", "suspended"])
@@ -554,7 +617,6 @@ const emptyForm: SocietyPayload = {
   country: "India",
   pincode: "",
   status: "active",
-  description: "",
   note: "",
 };
 
@@ -685,7 +747,7 @@ export default function AdminSocietiesPage() {
 
   const formik = useFormik<SocietyPayload>({
     initialValues: emptyForm,
-    validationSchema: societyValidationSchema,
+    validationSchema: getSocietyValidationSchema(t.validation),
     enableReinitialize: true,
     onSubmit: async (values) => {
       try {
@@ -733,7 +795,6 @@ export default function AdminSocietiesPage() {
         country: society.country,
         pincode: society.pincode || "",
         status: society.status,
-        description: society.description || "",
         note: society.note || "",
       },
     });
@@ -954,6 +1015,31 @@ export default function AdminSocietiesPage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700">
+                      {t.form.country.replace(" *", "")}
+                    </label>
+                    <SearchableSelect
+                      value={filterDraft.country || ""}
+                      placeholder={t.filters.all}
+                      options={[
+                        { label: t.filters.all, value: "" },
+                        ...allCountries.map((c) => ({
+                          label: c.name,
+                          value: c.name,
+                        })),
+                      ]}
+                      onChange={(val) =>
+                        setFilterDraft({
+                          ...filterDraft,
+                          country: val,
+                          state: "",
+                          city: "",
+                        })
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
                       {t.status}
                     </label>
                     <SearchableSelect
@@ -1013,13 +1099,21 @@ export default function AdminSocietiesPage() {
                     <SearchableSelect
                       value={filterDraft.state || ""}
                       placeholder={t.form.selectState}
-                      options={[
-                        { label: "All", value: "" },
-                        ...indianStates.map((st) => ({
-                          label: st.name,
-                          value: st.name,
-                        })),
-                      ]}
+                      options={(() => {
+                        const matchedCountry = allCountries.find(
+                          (c) => c.name === (filterDraft.country || "India")
+                        );
+                        const states = matchedCountry
+                          ? State.getStatesOfCountry(matchedCountry.isoCode)
+                          : [];
+                        return [
+                          { label: t.filters.all, value: "" },
+                          ...states.map((st) => ({
+                            label: st.name,
+                            value: st.name,
+                          })),
+                        ];
+                      })()}
                       onChange={(val) =>
                         setFilterDraft({ ...filterDraft, state: val, city: "" })
                       }
@@ -1035,14 +1129,24 @@ export default function AdminSocietiesPage() {
                       value={filterDraft.city || ""}
                       placeholder={t.form.selectCity}
                       options={(() => {
-                        const matchedState = indianStates.find(
+                        const matchedCountry = allCountries.find(
+                          (c) => c.name === (filterDraft.country || "India")
+                        );
+                        const states = matchedCountry
+                          ? State.getStatesOfCountry(matchedCountry.isoCode)
+                          : [];
+                        const matchedState = states.find(
                           (s) => s.name === filterDraft.state
                         );
-                        const cities = matchedState
-                          ? City.getCitiesOfState("IN", matchedState.isoCode)
-                          : [];
+                        const cities =
+                          matchedCountry && matchedState
+                            ? City.getCitiesOfState(
+                                matchedCountry.isoCode,
+                                matchedState.isoCode
+                              )
+                            : [];
                         return [
-                          { label: "All", value: "" },
+                          { label: t.filters.all, value: "" },
                           ...cities.map((c) => ({
                             label: c.name,
                             value: c.name,
@@ -1478,7 +1582,11 @@ export default function AdminSocietiesPage() {
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   placeholder="SOC-001"
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className={`mt-1 w-full rounded-md border px-3 py-2 text-sm outline-none ${
+                    formik.touched.society_code && formik.errors.society_code
+                      ? "border-rose-500 focus:border-rose-500"
+                      : "border-slate-300 focus:border-emerald-500"
+                  }`}
                 />
                 {formik.touched.society_code && formik.errors.society_code && (
                   <p className="mt-1 text-xs text-rose-600">{formik.errors.society_code}</p>
@@ -1496,7 +1604,11 @@ export default function AdminSocietiesPage() {
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   placeholder="Kumkum Residency"
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className={`mt-1 w-full rounded-md border px-3 py-2 text-sm outline-none ${
+                    formik.touched.name && formik.errors.name
+                      ? "border-rose-500 focus:border-rose-500"
+                      : "border-slate-300 focus:border-emerald-500"
+                  }`}
                 />
                 {formik.touched.name && formik.errors.name && (
                   <p className="mt-1 text-xs text-rose-600">{formik.errors.name}</p>
@@ -1514,7 +1626,11 @@ export default function AdminSocietiesPage() {
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
                   placeholder="kumkum"
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className={`mt-1 w-full rounded-md border px-3 py-2 text-sm outline-none ${
+                    formik.touched.slug && formik.errors.slug
+                      ? "border-rose-500 focus:border-rose-500"
+                      : "border-slate-300 focus:border-emerald-500"
+                  }`}
                 />
                 {formik.touched.slug && formik.errors.slug && (
                   <p className="mt-1 text-xs text-rose-600">{formik.errors.slug}</p>
@@ -1560,7 +1676,11 @@ export default function AdminSocietiesPage() {
                   value={formik.values.contact_person || ""}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className={`mt-1 w-full rounded-md border px-3 py-2 text-sm outline-none ${
+                    formik.touched.contact_person && formik.errors.contact_person
+                      ? "border-rose-500 focus:border-rose-500"
+                      : "border-slate-300 focus:border-emerald-500"
+                  }`}
                 />
                 {formik.touched.contact_person && formik.errors.contact_person && (
                   <p className="mt-1 text-xs text-rose-600">{formik.errors.contact_person}</p>
@@ -1577,10 +1697,35 @@ export default function AdminSocietiesPage() {
                   value={formik.values.contact_mobile || ""}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className={`mt-1 w-full rounded-md border px-3 py-2 text-sm outline-none ${
+                    formik.touched.contact_mobile && formik.errors.contact_mobile
+                      ? "border-rose-500 focus:border-rose-500"
+                      : "border-slate-300 focus:border-emerald-500"
+                  }`}
                 />
                 {formik.touched.contact_mobile && formik.errors.contact_mobile && (
                   <p className="mt-1 text-xs text-rose-600">{formik.errors.contact_mobile}</p>
+                )}
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t.form.contactEmail}
+                </label>
+                <input
+                  type="email"
+                  name="contact_email"
+                  value={formik.values.contact_email || ""}
+                  onChange={formik.handleChange}
+                  onBlur={formik.handleBlur}
+                  className={`mt-1 w-full rounded-md border px-3 py-2 text-sm outline-none ${
+                    formik.touched.contact_email && formik.errors.contact_email
+                      ? "border-rose-500 focus:border-rose-500"
+                      : "border-slate-300 focus:border-emerald-500"
+                  }`}
+                />
+                {formik.touched.contact_email && formik.errors.contact_email && (
+                  <p className="mt-1 text-xs text-rose-600">{formik.errors.contact_email}</p>
                 )}
               </div>
 
@@ -1594,7 +1739,11 @@ export default function AdminSocietiesPage() {
                   value={formik.values.address || ""}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className={`mt-1 w-full rounded-md border px-3 py-2 text-sm outline-none ${
+                    formik.touched.address && formik.errors.address
+                      ? "border-rose-500 focus:border-rose-500"
+                      : "border-slate-300 focus:border-emerald-500"
+                  }`}
                 />
                 {formik.touched.address && formik.errors.address && (
                   <p className="mt-1 text-xs text-rose-600">{formik.errors.address}</p>
@@ -1603,22 +1752,60 @@ export default function AdminSocietiesPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
+                  {t.form.country}
+                </label>
+                <SearchableSelect
+                  value={formik.values.country || "India"}
+                  placeholder={t.form.selectCountry}
+                  options={allCountries.map((c) => ({
+                    label: c.name,
+                    value: c.name,
+                  }))}
+                  onChange={(nextCountryName) => {
+                    formik.setFieldValue("country", nextCountryName);
+                    formik.setFieldValue("state", "");
+                    formik.setFieldValue("city", "");
+                  }}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
                   {t.form.state}
                 </label>
                 <SearchableSelect
+                  disabled={!formik.values.country}
                   value={formik.values.state || ""}
                   placeholder={t.form.selectState}
-                  options={indianStates.map((st) => ({
-                    label: st.name,
-                    value: st.name,
-                  }))}
+                  options={(() => {
+                    const matchedCountry = allCountries.find(
+                      (c) => c.name === (formik.values.country || "India")
+                    );
+                    const states = matchedCountry
+                      ? State.getStatesOfCountry(matchedCountry.isoCode)
+                      : [];
+                    return states.map((st) => ({
+                      label: st.name,
+                      value: st.name,
+                    }));
+                  })()}
                   onChange={(nextStateName) => {
-                    const matchedState = indianStates.find(
+                    const matchedCountry = allCountries.find(
+                      (c) => c.name === (formik.values.country || "India")
+                    );
+                    const states = matchedCountry
+                      ? State.getStatesOfCountry(matchedCountry.isoCode)
+                      : [];
+                    const matchedState = states.find(
                       (s) => s.name === nextStateName
                     );
-                    const cities = matchedState
-                      ? City.getCitiesOfState("IN", matchedState.isoCode)
-                      : [];
+                    const cities =
+                      matchedCountry && matchedState
+                        ? City.getCitiesOfState(
+                            matchedCountry.isoCode,
+                            matchedState.isoCode
+                          )
+                        : [];
                     formik.setFieldValue("state", nextStateName);
                     formik.setFieldValue("city", cities[0]?.name || "");
                   }}
@@ -1637,12 +1824,22 @@ export default function AdminSocietiesPage() {
                   value={formik.values.city || ""}
                   placeholder={t.form.selectCity}
                   options={(() => {
-                    const matchedState = indianStates.find(
+                    const matchedCountry = allCountries.find(
+                      (c) => c.name === (formik.values.country || "India")
+                    );
+                    const states = matchedCountry
+                      ? State.getStatesOfCountry(matchedCountry.isoCode)
+                      : [];
+                    const matchedState = states.find(
                       (s) => s.name === formik.values.state
                     );
-                    const cities = matchedState
-                      ? City.getCitiesOfState("IN", matchedState.isoCode)
-                      : [];
+                    const cities =
+                      matchedCountry && matchedState
+                        ? City.getCitiesOfState(
+                            matchedCountry.isoCode,
+                            matchedState.isoCode
+                          )
+                        : [];
                     return cities.map((c) => ({
                       label: c.name,
                       value: c.name,
@@ -1691,11 +1888,11 @@ export default function AdminSocietiesPage() {
                 </label>
                 <textarea
                   name="note"
-                  rows={2}
+                  rows={4}
                   value={formik.values.note || ""}
                   onChange={formik.handleChange}
                   onBlur={formik.handleBlur}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -2040,10 +2237,26 @@ export default function AdminSocietiesPage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">
-                  {t.viewDialog.cityState}
+                  {t.form.country.replace(" *", "")}
                 </p>
                 <p className="mt-0.5 text-slate-900">
-                  {viewTarget.city}, {viewTarget.state}
+                  {viewTarget.country || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {t.form.state.replace(" *", "")}
+                </p>
+                <p className="mt-0.5 text-slate-900">
+                  {viewTarget.state || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {t.form.city.replace(" *", "")}
+                </p>
+                <p className="mt-0.5 text-slate-900">
+                  {viewTarget.city || "—"}
                 </p>
               </div>
               <div>
