@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage, type Language } from "@/components/LanguageContext";
+import AdvertisementBox from "@/components/AdvertisementBox";
 
 const dialogTranslations: Record<
   Language,
@@ -256,7 +257,7 @@ export default function WelcomeNoticeDialog() {
   const [open, setOpen] = useState(true);
   const [visible, setVisible] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [activeSlide, setActiveSlide] = useState<0 | 1 | 2 | 3 | 4 | 5 | 6>(0);
+  const [activeSlide, setActiveSlide] = useState<0 | 1 | 2 | 3 | 4 | 5 | 6 | 7>(0);
   const touchStartX = useRef<number | null>(null);
   const wasOpen = useRef(true);
 
@@ -529,6 +530,8 @@ export default function WelcomeNoticeDialog() {
                 </p>
               </div>
             ) : activeSlide === 3 ? (
+              <AdvertisementBox />
+            ) : activeSlide === 4 ? (
               <div>
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
                   <video
@@ -545,7 +548,7 @@ export default function WelcomeNoticeDialog() {
                   {t.slide3Message}
                 </p>
               </div>
-            ) : activeSlide === 4 ? (
+            ) : activeSlide === 5 ? (
               <div>
                 <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
                   <iframe
@@ -566,7 +569,7 @@ export default function WelcomeNoticeDialog() {
                   {t.slide3Message}
                 </p>
               </div>
-            ) : activeSlide === 5 ? (
+            ) : activeSlide === 6 ? (
               <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
                 <iframe
                   src="https://www.youtube.com/embed/3AxBl2XDXuw"
@@ -593,12 +596,12 @@ export default function WelcomeNoticeDialog() {
             {/* Slide Dots & Navigation */}
             <div className="mt-4 flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5">
-                {[0, 1, 2, 3, 4, 5, 6].map((idx) => (
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() =>
-                      setActiveSlide(idx as 0 | 1 | 2 | 3 | 4 | 5 | 6)
+                      setActiveSlide(idx as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7)
                     }
                     aria-label={`Slide ${idx + 1}`}
                     className={`h-2 rounded-full transition-all ${activeSlide === idx
@@ -623,12 +626,12 @@ export default function WelcomeNoticeDialog() {
                     {t.prev}
                   </button>
                 )}
-                {activeSlide < 6 && (
+                {activeSlide < 7 && (
                   <button
                     type="button"
                     onClick={() =>
                       setActiveSlide(
-                        (prev) => (prev + 1) as 0 | 1 | 2 | 3 | 4 | 5 | 6
+                        (prev) => (prev + 1) as 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
                       )
                     }
                     className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
