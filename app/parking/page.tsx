@@ -42,6 +42,10 @@ const pageTranslations: Record<
     toDateLabel: string;
     vehicleNoLabel: string;
     vehicleTypeLabel: string;
+    editBtn: string;
+    removeBtn: string;
+    downloadReceiptBtn: string;
+    receiptTitle: string;
     vehicleTypes: string[];
     submit: string;
     success: string;
@@ -61,6 +65,10 @@ const pageTranslations: Record<
     toDateLabel: "To Date",
     vehicleNoLabel: "Vehicle Number",
     vehicleTypeLabel: "Vehicle Type",
+    editBtn: "Edit",
+    removeBtn: "Remove",
+    downloadReceiptBtn: "Download Receipt (PDF)",
+    receiptTitle: "Parking Booking Receipt",
     vehicleTypes: ["Two-Wheeler", "Four-Wheeler"],
     submit: "Submit",
     success: "Parking request submitted successfully!",
@@ -79,6 +87,10 @@ const pageTranslations: Record<
     toDateLabel: "अंतिम तारीख",
     vehicleNoLabel: "वाहन नंबर",
     vehicleTypeLabel: "वाहन का प्रकार",
+    editBtn: "संपादित करें",
+    removeBtn: "हटाएं",
+    downloadReceiptBtn: "रसीद डाउनलोड करें (PDF)",
+    receiptTitle: "पार्किंग बुकिंग रसीद",
     vehicleTypes: ["टू-व्हीलर (Two-Wheeler)", "फोर-व्हीलर (Four-Wheeler)"],
     submit: "सबमिट करें",
     success: "पार्किंग अनुरोध सफलतापूर्वक सबमिट हो गया!",
@@ -97,6 +109,10 @@ const pageTranslations: Record<
     toDateLabel: "અંતિમ તારીખ",
     vehicleNoLabel: "વાહન નંબર",
     vehicleTypeLabel: "વાહનનો પ્રકાર",
+    editBtn: "ફેરફાર કરો",
+    removeBtn: "કાઢી નાખો",
+    downloadReceiptBtn: "રસીદ ડાઉનલોડ કરો (PDF)",
+    receiptTitle: "પાર્કિંગ બુકિંગ રસીદ",
     vehicleTypes: ["ટુ-વ્હીલર (Two-Wheeler)", "ફોર-વ્હીલર (Four-Wheeler)"],
     submit: "સબમિટ",
     success: "પાર્કિંગ વિનંતી સફળતાપૂર્વક મોકલવામાં આવી છે!",
@@ -180,6 +196,60 @@ function ParkingBookingContent() {
                   {t.selectedLabel}: {selectedSlotId}
                 </p>
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  const rows = [
+                    [t.homeNoLabel, homeNo || "—"],
+                    [t.fromDateLabel, fromDate || "—"],
+                    [t.toDateLabel, toDate || "—"],
+                    [t.vehicleNoLabel, vehicleNo || "—"],
+                    [t.vehicleTypeLabel, vehicleType || "—"],
+                    [t.selectedLabel, selectedSlotId || "—"],
+                  ];
+                  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${t.receiptTitle}</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0f172a}h1{font-size:20px;margin:0 0 4px}p.sub{color:#475569;font-size:13px;margin:0 0 20px}table{width:100%;border-collapse:collapse;margin-top:12px}td{padding:10px 12px;border:1px solid #e2e8f0;font-size:14px}td.k{font-weight:600;color:#475569;width:42%;background:#f8fafc}td.v{font-weight:700}</style></head><body><h1>${t.receiptTitle}</h1><p class="sub">${t.success}</p><table>${rows.map(([k, v]) => `<tr><td class="k">${k}</td><td class="v">${v}</td></tr>`).join("")}</table></body></html>`;
+                  const iframe = document.createElement("iframe");
+                  iframe.style.position = "fixed";
+                  iframe.style.right = "0";
+                  iframe.style.bottom = "0";
+                  iframe.style.width = "0";
+                  iframe.style.height = "0";
+                  iframe.style.border = "0";
+                  iframe.srcdoc = html;
+                  iframe.onload = () => {
+                    iframe.contentWindow?.focus();
+                    iframe.contentWindow?.print();
+                    setTimeout(() => iframe.remove(), 1000);
+                  };
+                  document.body.appendChild(iframe);
+                }}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
+              >
+                {t.downloadReceiptBtn}
+              </button>
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSubmitted(false)}
+                  className="flex-1 cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  {t.editBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setHomeNo("");
+                    setFromDate("");
+                    setToDate("");
+                    setVehicleNo("");
+                    setSelectedSlotId("");
+                  }}
+                  className="flex-1 cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+                >
+                  {t.removeBtn}
+                </button>
+              </div>
               <Link
                 href={backHref}
                 className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"

@@ -40,6 +40,11 @@ const pageTranslations: Record<
     bookedSlotsLabel: string;
     bookingsOn: string;
     noBookings: string;
+    requestSubmitted: string;
+    editBtn: string;
+    removeBtn: string;
+    downloadReceiptBtn: string;
+    receiptTitle: string;
   }
 > = {
   en: {
@@ -72,6 +77,11 @@ const pageTranslations: Record<
     bookedSlotsLabel: "Booked Slot(s)",
     bookingsOn: "Bookings on",
     noBookings: "No bookings on this date.",
+    requestSubmitted: "Your request is submitted — Return to Home",
+    editBtn: "Edit",
+    removeBtn: "Remove",
+    downloadReceiptBtn: "Download Receipt (PDF)",
+    receiptTitle: "Vadi Booking Receipt",
   },
   hi: {
     back: "होम पर वापस जाएं",
@@ -103,6 +113,11 @@ const pageTranslations: Record<
     bookedSlotsLabel: "बुक किए गए स्लॉट",
     bookingsOn: "इस तारीख की बुकिंग",
     noBookings: "इस तारीख पर कोई बुकिंग नहीं है।",
+    requestSubmitted: "आपका अनुरोध सबमिट हो गया है — होम पर वापस जाएं",
+    editBtn: "संपादित करें",
+    removeBtn: "हटाएं",
+    downloadReceiptBtn: "रसीद डाउनलोड करें (PDF)",
+    receiptTitle: "वाडी बुकिंग रसीद",
   },
   gu: {
     back: "હોમ પર પાછા જાઓ",
@@ -134,6 +149,11 @@ const pageTranslations: Record<
     bookedSlotsLabel: "બુક થયેલ સ્લોટ",
     bookingsOn: "આ તારીખનું બુકિંગ",
     noBookings: "આ તારીખે કોઈ બુકિંગ નથી.",
+    requestSubmitted: "તમારી વિનંતી સબમિટ થઈ ગઈ છે — હોમ પર પાછા જાઓ",
+    editBtn: "ફેરફાર કરો",
+    removeBtn: "કાઢી નાખો",
+    downloadReceiptBtn: "રસીદ ડાઉનલોડ કરો (PDF)",
+    receiptTitle: "વાડી બુકિંગ રસીદ",
   },
 };
 
@@ -164,7 +184,7 @@ function VadiBookingContent() {
     () => new Date(2026, 0, 1)
   );
   const [selectedDay, setSelectedDay] = useState<number>(1);
-  const [showCalendar, setShowCalendar] = useState(false);
+  const [showCalendar, setShowCalendar] = useState(true);
   const [societySlug, setSocietySlug] = useState("");
   const [todayStr, setTodayStr] = useState("");
 
@@ -332,9 +352,8 @@ function VadiBookingContent() {
                       (dayBookings.includes(0) && dayBookings.includes(1));
                     const hasFirst = dayBookings.includes(0);
                     const hasSecond = dayBookings.includes(1);
-                    const isSelected = selectedDay === dayNum;
                     const halfBgStyle =
-                      !isSelected && !hasFull && (hasFirst || hasSecond)
+                      !hasFull && (hasFirst || hasSecond)
                         ? {
                             background: hasFirst
                               ? "linear-gradient(to bottom, #f43f5e 50%, #ffffff 50%)"
@@ -342,23 +361,19 @@ function VadiBookingContent() {
                           }
                         : undefined;
                     return (
-                      <button
+                      <div
                         key={dayNum}
-                        type="button"
-                        onClick={() => setSelectedDay(dayNum)}
                         style={halfBgStyle}
-                        className={`cursor-pointer rounded-lg py-1.5 font-semibold transition-colors ${
-                          isSelected
-                            ? "bg-emerald-600 text-white"
-                            : hasFull
-                              ? "bg-rose-600 text-white hover:bg-rose-700"
-                              : hasFirst || hasSecond
-                                ? "border border-rose-400 text-slate-900"
-                                : "text-slate-700 hover:bg-slate-100"
+                        className={`rounded-lg py-1.5 font-semibold ${
+                          hasFull
+                            ? "bg-rose-600 text-white"
+                            : hasFirst || hasSecond
+                              ? "border border-rose-400 text-slate-900"
+                              : "text-slate-700"
                         }`}
                       >
                         {dayNum}
-                      </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -405,7 +420,7 @@ function VadiBookingContent() {
                   />
                 </svg>
               </div>
-              <p className="text-sm leading-relaxed font-medium text-slate-700">
+              <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm leading-relaxed font-semibold text-emerald-800">
                 {t.success}
               </p>
               <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs">
@@ -463,11 +478,73 @@ function VadiBookingContent() {
                   </div>
                 )}
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const rows = [
+                    ...(bookerType === "resident" && homeNo
+                      ? [
+                          [t.selectedHomeNoLabel, homeNo],
+                          [t.residentNameLabel, selectedResident ? maskName(selectedResident.residentName) : "—"],
+                        ]
+                      : [
+                          [t.otherNameLabel, otherName || "—"],
+                          [t.otherAddressLabel, otherAddress || "—"],
+                          [t.otherPhoneLabel, otherPhone || "—"],
+                        ]),
+                    [t.slotLabel, slot],
+                    [t.dateLabel, formattedBookingDate || "—"],
+                    [t.purposeLabel, purpose || "—"],
+                  ];
+                  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${t.receiptTitle}</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0f172a}h1{font-size:20px;margin:0 0 4px}p.sub{color:#475569;font-size:13px;margin:0 0 20px}table{width:100%;border-collapse:collapse;margin-top:12px}td{padding:10px 12px;border:1px solid #e2e8f0;font-size:14px}td.k{font-weight:600;color:#475569;width:42%;background:#f8fafc}td.v{font-weight:700}</style></head><body><h1>${t.receiptTitle}</h1><p class="sub">${t.success}</p><table>${rows.map(([k, v]) => `<tr><td class="k">${k}</td><td class="v">${v}</td></tr>`).join("")}</table></body></html>`;
+                  const iframe = document.createElement("iframe");
+                  iframe.style.position = "fixed";
+                  iframe.style.right = "0";
+                  iframe.style.bottom = "0";
+                  iframe.style.width = "0";
+                  iframe.style.height = "0";
+                  iframe.style.border = "0";
+                  iframe.srcdoc = html;
+                  iframe.onload = () => {
+                    iframe.contentWindow?.focus();
+                    iframe.contentWindow?.print();
+                    setTimeout(() => iframe.remove(), 1000);
+                  };
+                  document.body.appendChild(iframe);
+                }}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
+              >
+                {t.downloadReceiptBtn}
+              </button>
+              <div className="flex gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSubmitted(false)}
+                  className="flex-1 cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  {t.editBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setHomeNo("");
+                    setOtherName("");
+                    setOtherAddress("");
+                    setOtherPhone("");
+                    setBookingDate("");
+                    setPurpose("");
+                  }}
+                  className="flex-1 cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+                >
+                  {t.removeBtn}
+                </button>
+              </div>
               <Link
                 href={backHref}
-                className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-700"
               >
-                {t.back}
+                {t.requestSubmitted}
               </Link>
             </div>
           ) : (
