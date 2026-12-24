@@ -12,6 +12,7 @@ import {
 } from "@/components/LanguageContext";
 import { directoryData } from "@/components/SocietyDirectory";
 import { maskName } from "@/components/HomeDetailsDialog";
+import VadiRulesDialog from "@/components/VadiRulesDialog";
 
 const pageTranslations: Record<
   Language,
@@ -34,6 +35,7 @@ const pageTranslations: Record<
     slots: string[];
     calendarTitle: string;
     checkCalendarLink: string;
+    rulesBtn: string;
     bookedLabel: string;
     availableLabel: string;
     allSlotsFree: string;
@@ -75,6 +77,7 @@ const pageTranslations: Record<
     ],
     calendarTitle: "Calendar",
     checkCalendarLink: "Check the calendar of Vadi",
+    rulesBtn: "Vadi Booking Rules & Regulations",
     bookedLabel: "Booked",
     availableLabel: "Available",
     allSlotsFree: "All slots are available on this date.",
@@ -115,6 +118,7 @@ const pageTranslations: Record<
     ],
     calendarTitle: "कैलेंडर",
     checkCalendarLink: "वाडी का कैलेंडर देखें",
+    rulesBtn: "वाडी बुकिंग नियम एवं शर्तें",
     bookedLabel: "बुक",
     availableLabel: "उपलब्ध",
     allSlotsFree: "इस तारीख पर सभी स्लॉट उपलब्ध हैं।",
@@ -155,6 +159,7 @@ const pageTranslations: Record<
     ],
     calendarTitle: "કેલેન્ડર",
     checkCalendarLink: "વાડીનું કેલેન્ડર જુઓ",
+    rulesBtn: "વાડી બુકિંગ નીતિ નિયમો",
     bookedLabel: "બુક",
     availableLabel: "ઉપલબ્ધ",
     allSlotsFree: "આ તારીખે બધા સ્લોટ ઉપલબ્ધ છે.",
@@ -203,10 +208,14 @@ function VadiBookingContent() {
   );
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [showCalendar, setShowCalendar] = useState(true);
+  const [rulesOpen, setRulesOpen] = useState(false);
   const [societySlug, setSocietySlug] = useState("");
   const [todayStr, setTodayStr] = useState("");
 
   useEffect(() => {
+    if (!localStorage.getItem("vadi_rules_seen_v1")) {
+      setRulesOpen(true);
+    }
     const now = new Date();
     setCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
     setSelectedDay(now.getDate());
@@ -242,6 +251,13 @@ function VadiBookingContent() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <AuthRedirect />
       <Navbar />
+      <VadiRulesDialog
+        open={rulesOpen}
+        onClose={() => {
+          localStorage.setItem("vadi_rules_seen_v1", "true");
+          setRulesOpen(false);
+        }}
+      />
 
       <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
         <Link
@@ -270,7 +286,28 @@ function VadiBookingContent() {
             <h1 className="text-lg font-bold">{t.title}</h1>
           </div>
 
-          <div className="border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+          <div className="space-y-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+            <button
+              type="button"
+              onClick={() => setRulesOpen(true)}
+              className="inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-100"
+            >
+              <span>{t.rulesBtn}</span>
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                />
+              </svg>
+            </button>
             <button
               type="button"
               onClick={() => setShowCalendar((prev) => !prev)}
