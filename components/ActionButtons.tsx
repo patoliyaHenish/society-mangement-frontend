@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLanguage, type Language } from "@/components/LanguageContext";
+import SocietyPollDialog from "@/components/SocietyPollDialog";
 import { directoryData } from "@/components/SocietyDirectory";
 import { maskName } from "@/components/HomeDetailsDialog";
 
@@ -294,6 +295,7 @@ export default function ActionButtons() {
   }, []);
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [vadiOpen, setVadiOpen] = useState(false);
+  const [pollOpen, setPollOpen] = useState(false);
   const [vadiSubmitted, setVadiSubmitted] = useState(false);
   const [vadiBookerType, setVadiBookerType] = useState<"resident" | "other">(
     "resident"
@@ -470,6 +472,8 @@ export default function ActionButtons() {
           </div>
         </section>
       )}
+      <SocietyPollDialog open={pollOpen} onClose={() => setPollOpen(false)} />
+
       {/* Vadi Booking Dialog */}
       {vadiOpen && (
         <div

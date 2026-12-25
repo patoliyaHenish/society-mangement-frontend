@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage, type Language } from "@/components/LanguageContext";
+import SocietyPollDialog from "@/components/SocietyPollDialog";
 
 const sectionTranslations: Record<
   Language,
@@ -105,6 +106,7 @@ export default function CommitteeMembers() {
   const t = sectionTranslations[lang];
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [pollOpen, setPollOpen] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
@@ -149,7 +151,38 @@ export default function CommitteeMembers() {
   };
 
   return (
-    <section>
+    <>
+      <div className="mb-4 flex justify-end">
+        <button
+          type="button"
+          onClick={() => setPollOpen(true)}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-violet-200 bg-gradient-to-r from-violet-50 to-purple-50 px-4 py-2 text-sm font-semibold text-violet-800 shadow-xs transition-all hover:border-violet-300 hover:shadow-sm"
+        >
+          <svg
+            aria-hidden="true"
+            className="h-4 w-4 text-violet-600"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+            />
+          </svg>
+          <span>
+            {lang === "hi"
+              ? "सोसायटी पोल"
+              : lang === "gu"
+                ? "સોસાયટી પોલ"
+                : "Society Poll"}
+          </span>
+        </button>
+      </div>
+      <SocietyPollDialog open={pollOpen} onClose={() => setPollOpen(false)} />
+      <section>
       {/* Section Header */}
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
@@ -265,5 +298,6 @@ export default function CommitteeMembers() {
         ))}
       </div>
     </section>
+    </>
   );
 }
