@@ -196,6 +196,7 @@ function VadiBookingContent() {
   const [homeNo, setHomeNo] = useState("");
   const [bookingDate, setBookingDate] = useState("");
   const [purpose, setPurpose] = useState("");
+  const [additionalMessage, setAdditionalMessage] = useState("");
   const [homeDropdownOpen, setHomeDropdownOpen] = useState(false);
   const [homeSearch, setHomeSearch] = useState("");
   const [slotIdx, setSlotIdx] = useState(0);
@@ -208,6 +209,7 @@ function VadiBookingContent() {
   );
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [showCalendar, setShowCalendar] = useState(true);
+  const [purposeDropdownOpen, setPurposeDropdownOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [societySlug, setSocietySlug] = useState("");
   const [todayStr, setTodayStr] = useState("");
@@ -848,17 +850,76 @@ function VadiBookingContent() {
                 )}
               </div>
 
-              <div>
+              <div className="relative">
                 <label className="block text-xs font-medium text-slate-600">
                   {t.purposeLabel}
                 </label>
-                <textarea
-                  rows={3}
-                  required
-                  value={purpose}
-                  onChange={(e) => setPurpose(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
-                />
+                <button
+                  type="button"
+                  onClick={() => setPurposeDropdownOpen((prev) => !prev)}
+                  className="mt-1 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                >
+                  <span
+                    className={`truncate ${purpose ? "text-slate-900" : "text-slate-400"}`}
+                  >
+                    {purpose ||
+                      (lang === "hi"
+                        ? "कार्यक्रम / उद्देश्य चुनें"
+                        : lang === "gu"
+                          ? "પ્રસંગ / હેતુ પસંદ કરો"
+                          : "Select Event / Purpose")}
+                  </span>
+                  <svg
+                    aria-hidden="true"
+                    className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${purposeDropdownOpen ? "rotate-180" : ""}`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                {purposeDropdownOpen && (
+                  <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                    <ul className="max-h-56 overflow-y-auto py-1">
+                      {[
+                        { en: "Wedding Ceremony", hi: "विवाह समारोह", gu: "લગ્ન પ્રસંગ" },
+                        { en: "Engagement Ceremony", hi: "सगाई समारोह", gu: "સગાઈ પ્રસંગ" },
+                        { en: "Engagement Gift Ceremony (Chandlo)", hi: "सगाई उपहार समारोह (चांदलो)", gu: "ચાંદલો વિધિ" },
+                        { en: "Shreemant Ceremony (Baby Shower)", hi: "श्रीमंत संस्कार (गोद भराई)", gu: "શ્રીમંત વિધિ" },
+                        { en: "Kholā Bharvani Vidhi", hi: "खोला भरवानी विधि", gu: "ખોળા ભરવાની વિધિ" },
+                        { en: "Community Feast", hi: "सामुदायिक भोज", gu: "સમૂહ ભોજન" },
+                        { en: "Yagna / Religious Ritual", hi: "यज्ञ / धार्मिक अनुष्ठान", gu: "યજ્ઞ / ધાર્મિક વિધિ" },
+                        { en: "Birthday Celebration", hi: "जन्मदिन समारोह", gu: "જન્મદિવસની ઉજવણી" },
+                        { en: "Death Anniversary", hi: "पुण्यतिथि", gu: "પુણ્યતિથિ" },
+                        { en: "Shraddha Ceremony", hi: "श्राद्ध कर्म", gu: "શ્રાદ્ધ વિધિ" },
+                        { en: "Pani Dhol Ceremony", hi: "पानी ढोल विधि", gu: "પાણી ઢોળ વિધિ" },
+                        { en: "Condolence Meeting / Prayer Meeting", hi: "शोक सभा / प्रार्थना सभा", gu: "બેસણું / શ્રદ્ધાંજલિ સભા" },
+                        { en: "Bhajan / Devotional Singing", hi: "भजन / कीर्तन", gu: "ભજન / સંતવાણી" },
+                        { en: "Other", hi: "अन्य", gu: "અન્ય" },
+                      ].map((opt) => (
+                        <li key={opt.en}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPurpose(opt[lang]);
+                              setPurposeDropdownOpen(false);
+                            }}
+                            className={`flex w-full items-center px-3 py-2 text-left text-sm transition-colors hover:bg-emerald-50 ${
+                              purpose === opt[lang]
+                                ? "bg-emerald-50 font-semibold text-emerald-700"
+                                : "text-slate-700"
+                            }`}
+                          >
+                            {opt[lang]}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
 
               {/* Payment Mode */}
@@ -910,6 +971,22 @@ function VadiBookingContent() {
                     </ul>
                   </div>
                 )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600">
+                  {lang === "hi"
+                    ? "अतिरिक्त संदेश (वैकल्पिक)"
+                    : lang === "gu"
+                      ? "વધારાનો સંદેશ (વૈકલ્પિક)"
+                      : "Additional Message (Optional)"}
+                </label>
+                <textarea
+                  rows={3}
+                  value={additionalMessage}
+                  onChange={(e) => setAdditionalMessage(e.target.value)}
+                  className="mt-1 w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
+                />
               </div>
 
               {/* Price & Total Payment */}
