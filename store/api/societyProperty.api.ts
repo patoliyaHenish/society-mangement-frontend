@@ -1,0 +1,221 @@
+import { api } from "./baseApi";
+
+export type PropertyType =
+  | "flat"
+  | "row_house"
+  | "bungalow"
+  | "shop"
+  | "office"
+  | "other";
+export type AreaUnit = "sq_ft" | "sq_m";
+export type OccupancyStatus = "occupied" | "vacant";
+export type PropertyStatus = "active" | "on_hold" | "inactive";
+
+export interface StructureHierarchyItem {
+  id: number;
+  parent_id: number | null;
+  name: string;
+  structure_type: string;
+  status: string;
+}
+
+export interface PropertyFloor {
+  id: number;
+  society_id: number;
+  property_id: number;
+  floor_name: string;
+  display_order: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface PropertyFloorInput {
+  id?: number;
+  floor_name: string;
+  display_order?: number;
+}
+
+export interface SocietyProperty {
+  id: number;
+  society_id: number;
+  society_name?: string | null;
+  society_code?: string | null;
+  structure_id: number | null;
+  structure_name?: string | null;
+  structure_type?: string | null;
+  structure_hierarchy?: StructureHierarchyItem[];
+  floors?: PropertyFloor[];
+  property_number: string;
+  property_type: PropertyType;
+  bhk_type?: string | null;
+  area?: string | number | null;
+  area_unit: AreaUnit;
+  occupancy_status: OccupancyStatus;
+  property_status: PropertyStatus;
+  hold_reason?: string | null;
+  hold_at?: string | null;
+  notes?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SocietyPropertyFilters {
+  society_id?: string | number;
+  society_code?: string;
+  property_number?: string;
+  property_type?: string;
+  bhk_type?: string;
+  area?: string | number;
+  area_unit?: string;
+  structure_id?: string | number;
+  occupancy_status?: string;
+  property_status?: string;
+  created_at?: string;
+  updated_at?: string;
+  sort_by?: string;
+  sort_order?: "ASC" | "DESC";
+  page?: number;
+  limit?: number;
+}
+
+export interface SocietyPropertyPayload {
+  society_id?: number;
+  structure_id?: number | null;
+  property_number: string;
+  property_type: PropertyType;
+  bhk_type?: string | null;
+  area?: number | null;
+  area_unit: AreaUnit;
+  occupancy_status?: OccupancyStatus;
+  property_status?: PropertyStatus;
+  hold_reason?: string | null;
+  notes?: string | null;
+  floors?: PropertyFloorInput[];
+}
+
+export const societyPropertyApi = api.injectEndpoints({
+  endpoints: (build) => ({
+    getSocietyProperties: build.query<
+      {
+        success: boolean;
+        data: SocietyProperty[];
+        pagination: {
+          total: number;
+          page: number;
+          limit: number;
+          totalPages: number;
+        };
+      },
+      SocietyPropertyFilters | void
+    >({
+      query: (filters) => {
+        const params = new URLSearchParams();
+        if (filters?.society_id !== undefined && filters.society_id !== "") {
+          params.set("society_id", String(filters.society_id));
+        }
+        if (filters?.society_code) params.set("society_code", filters.society_code);
+        if (filters?.property_number) {
+          params.set("property_number", filters.property_number);
+        }
+        if (filters?.property_type) {
+          params.set("property_type", filters.property_type);
+        }
+        if (filters?.structure_id !== undefined && filters.structure_id !== "") {
+          params.set("structure_id", String(filters.structure_id));
+        }
+        if (filters?.occupancy_status) {
+          params.set("occupancy_status", filters.occupancy_status);
+        }
+        if (filters?.property_status) {
+          params.set("property_status", filters.property_status);
+        }
+        if (filters?.created_at) params.set("created_at", filters.created_at);
+        if (filters?.updated_at) params.set("updated_at", filters.updated_at);
+        if (filters?.sort_by) params.set("sort_by", filters.sort_by);
+        if (filters?.sort_order) params.set("sort_order", filters.sort_order);
+        if (filters?.page) params.set("page", String(filters.page));
+        if (filters?.limit) params.set("limit", String(filters.limit));
+        const qs = params.toString();
+        return `/society-properties${qs ? `?${qs}` : ""}`;
+      },
+      providesTags: ["SocietyProperties" as never],
+    }),
+
+    getSocietyPropertyById: build.query<
+      { success: boolean; data: SocietyProperty },
+      number
+    >({
+      query: (id) => `/society-properties/${id}`,
+      providesTags: ["SocietyProperties" as never],
+    }),
+
+    createSocietyProperty: build.mutation<
+      { success: boolean; message: string; data: SocietyProperty },
+      SocietyPropertyPayload
+    >({
+      query: (body) => ({
+        url: "/society-properties",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["SocietyProperties" as never],
+    }),
+
+    updateSocietyProperty: build.mutation<
+      { success: boolean; message: string; data: SocietyProperty },
+      { id: number; body: Partial<SocietyPropertyPayload> }
+    >({
+      query: ({ id, body }) => ({
+        url: `/society-properties/${id}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["SocietyProperties" as never],
+    }),
+
+    updateSocietyPropertyStatus: build.mutation<
+      { success: boolean; message: string; data: SocietyProperty },
+      { id: number; property_status: PropertyStatus; hold_reason?: string | null }
+    >({
+      query: ({ id, property_status, hold_reason }) => ({
+        url: `/society-properties/${id}/status`,
+        method: "PATCH",
+        body: { property_status, hold_reason },
+      }),
+      invalidatesTags: ["SocietyProperties" as never],
+    }),
+
+    updateSocietyPropertyOccupancy: build.mutation<
+      { success: boolean; message: string; data: SocietyProperty },
+      { id: number; occupancy_status: OccupancyStatus }
+    >({
+      query: ({ id, occupancy_status }) => ({
+        url: `/society-properties/${id}/occupancy`,
+        method: "PATCH",
+        body: { occupancy_status },
+      }),
+      invalidatesTags: ["SocietyProperties" as never],
+    }),
+
+    deleteSocietyProperty: build.mutation<
+      { success: boolean; message: string },
+      number
+    >({
+      query: (id) => ({
+        url: `/society-properties/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["SocietyProperties" as never],
+    }),
+  }),
+});
+
+export const {
+  useGetSocietyPropertiesQuery,
+  useGetSocietyPropertyByIdQuery,
+  useCreateSocietyPropertyMutation,
+  useUpdateSocietyPropertyMutation,
+  useUpdateSocietyPropertyStatusMutation,
+  useUpdateSocietyPropertyOccupancyMutation,
+  useDeleteSocietyPropertyMutation,
+} = societyPropertyApi;

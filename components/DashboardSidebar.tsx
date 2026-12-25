@@ -13,6 +13,9 @@ const sidebarTranslations: Record<
   {
     dashboard: string;
     societies: string;
+    societyStructure: string;
+    properties: string;
+    residents: string;
     permissions: string;
     account: string;
     logout: string;
@@ -22,6 +25,9 @@ const sidebarTranslations: Record<
   en: {
     dashboard: "Dashboard",
     societies: "Societies",
+    societyStructure: "Society Structure",
+    properties: "Properties",
+    residents: "Residents",
     permissions: "Permissions",
     account: "Account",
     logout: "Logout",
@@ -30,6 +36,9 @@ const sidebarTranslations: Record<
   hi: {
     dashboard: "डैशबोर्ड",
     societies: "सोसायटियाँ",
+    societyStructure: "सोसायटी संरचना",
+    properties: "संपत्तियां",
+    residents: "निवासी",
     permissions: "अनुमतियाँ",
     account: "खाता",
     logout: "लॉगआउट",
@@ -38,6 +47,9 @@ const sidebarTranslations: Record<
   gu: {
     dashboard: "ડેશબોર્ડ",
     societies: "સોસાયટીઓ",
+    societyStructure: "સોસાયટી માળખું",
+    properties: "મિલકતો",
+    residents: "રહેવાસીઓ",
     permissions: "પરવાનગીઓ",
     account: "ખાતું",
     logout: "લોગઆઉટ",
@@ -65,6 +77,21 @@ const navItems = [
     label: "Societies",
     href: "/admin/societies",
     icon: "M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4",
+  },
+  {
+    label: "Society Structure",
+    href: "/admin/society-structure",
+    icon: "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z",
+  },
+  {
+    label: "Property",
+    href: "/admin/property",
+    icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
+  },
+  {
+    label: "Residents",
+    href: "/admin/residents",
+    icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z",
   },
   {
     label: "Permissions",
@@ -170,7 +197,13 @@ export default function DashboardSidebar({
                   (item.href !== "/admin/permissions" ||
                     permissions.includes("permissions.view")) &&
                   (item.href !== "/admin/societies" ||
-                    permissions.includes("societies.view"))
+                    permissions.includes("societies.view")) &&
+                  (item.href !== "/admin/society-structure" ||
+                    permissions.includes("society_structure.view")) &&
+                  (item.href !== "/admin/property" ||
+                    permissions.includes("society_property.view")) &&
+                  (item.href !== "/admin/residents" ||
+                    permissions.includes("resident.view"))
               )
               .map((item) => {
               const isActive = pathname === item.href;
@@ -179,7 +212,13 @@ export default function DashboardSidebar({
                   ? t.dashboard
                   : item.href === "/admin/societies"
                     ? t.societies
-                    : t.permissions;
+                    : item.href === "/admin/society-structure"
+                      ? t.societyStructure
+                      : item.href === "/admin/property"
+                        ? t.properties
+                        : item.href === "/admin/residents"
+                          ? t.residents
+                          : t.permissions;
               return (
                 <Link
                   key={item.href}

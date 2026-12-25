@@ -16,6 +16,7 @@ interface AnimatedModalProps {
   open: boolean;
   onClose?: () => void;
   maxWidthClass?: string;
+  overflowVisible?: boolean;
   children: React.ReactNode;
 }
 
@@ -23,6 +24,7 @@ export default function AnimatedModal({
   open,
   onClose,
   maxWidthClass = "max-w-2xl",
+  overflowVisible = false,
   children,
 }: AnimatedModalProps) {
   const muiMaxWidth =
@@ -41,6 +43,7 @@ export default function AnimatedModal({
         paper: {
           className: "rounded-md p-6 shadow-xl",
           style: { borderRadius: "6px" },
+          ...(overflowVisible ? { sx: { overflow: "visible" } } : {}),
         },
       }}
     >

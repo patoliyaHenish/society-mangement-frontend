@@ -27,6 +27,17 @@ export const authApi = api.injectEndpoints({
       query: () => "/auth/profile",
       providesTags: ["Auth"],
     }),
+    updateProfile: build.mutation<
+      { success: boolean; message: string; user: User },
+      { name: string; email: string; mobile?: string | null; profile_image?: string | null }
+    >({
+      query: (body) => ({
+        url: "/auth/profile",
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Auth"],
+    }),
     logout: build.mutation<{ success: boolean; message: string }, void>({
       query: () => ({
         url: "/auth/logout",
@@ -34,11 +45,23 @@ export const authApi = api.injectEndpoints({
       }),
       invalidatesTags: ["Auth"],
     }),
+    changePassword: build.mutation<
+      { success: boolean; message: string },
+      { currentPassword: string; newPassword: string; confirmPassword: string }
+    >({
+      query: (body) => ({
+        url: "/auth/change-password",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
 export const {
   useLoginMutation,
   useGetProfileQuery,
+  useUpdateProfileMutation,
   useLogoutMutation,
+  useChangePasswordMutation,
 } = authApi;

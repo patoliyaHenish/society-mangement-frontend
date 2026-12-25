@@ -24,6 +24,7 @@ export interface Society {
   country: string;
   pincode?: string | null;
   status: "active" | "inactive" | "suspended";
+  theme_color?: string | null;
   status_updated_at?: string | null;
   created_by: number;
   created_by_name?: string | null;
@@ -45,6 +46,7 @@ export interface SocietyFilters {
   slug?: string;
   society_type?: string;
   status?: string;
+  theme_color?: string;
   contact_person?: string;
   contact_mobile?: string;
   city?: string;
@@ -131,6 +133,7 @@ export const societyApi = api.injectEndpoints({
         mobile?: string;
         password: string;
         status: "active" | "inactive" | "suspended";
+  theme_color?: string | null;
       }
     >({
       query: (body) => ({
@@ -148,6 +151,7 @@ export const societyApi = api.injectEndpoints({
         mobile?: string;
         password?: string;
         status: "active" | "inactive" | "suspended";
+  theme_color?: string | null;
       }
     >({
       query: ({ id, ...body }) => ({

@@ -11,7 +11,8 @@ const baseQuery = fetchBaseQuery({
 export const api = createApi({
   baseQuery: baseQuery,
   tagTypes: [
-    "Auth", 
+    "Auth",
+    "Residents",
   ],
   endpoints: () => ({}),
 });

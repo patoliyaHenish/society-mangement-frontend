@@ -8,6 +8,7 @@ import { useFormik } from "formik";
 import * as Yup from "yup";
 import SearchableSelect from "@/components/SearchableSelect";
 import AnimatedModal from "@/components/AnimatedModal";
+import AdminPageLayout, { type AdminTableColumn } from "@/components/AdminPageLayout";
 import { useLanguage, type Language } from "@/components/LanguageContext";
 import { useGetProfileQuery } from "@/store/api/auth.api";
 import {
@@ -90,6 +91,7 @@ const societyPageTranslations: Record<
       updated: string;
       deleted: string;
       deleteFailed: string;
+      hasStructures: string;
       adminCreated: string;
       adminUpdated: string;
       operationFailed: string;
@@ -144,7 +146,7 @@ const societyPageTranslations: Record<
   }
 > = {
   en: {
-    title: "Societies Management",
+    title: "Societies",
     addSociety: "+ Add Society",
     no: "No.",
     code: "Code",
@@ -222,6 +224,7 @@ const societyPageTranslations: Record<
       updated: "Society updated successfully",
       deleted: "Society deleted successfully",
       deleteFailed: "Failed to delete society",
+      hasStructures: "Cannot delete society because society structures exist for it",
       adminCreated: "Society admin created successfully",
       adminUpdated: "Society admin updated successfully",
       operationFailed: "Operation failed",
@@ -275,7 +278,7 @@ const societyPageTranslations: Record<
     },
   },
   hi: {
-    title: "सोसायटी प्रबंधन",
+    title: "सोसायटी",
     addSociety: "+ सोसायटी जोड़ें",
     no: "क्र.",
     code: "कोड",
@@ -353,6 +356,7 @@ const societyPageTranslations: Record<
       updated: "सोसायटी सफलतापूर्वक अपडेट की गई",
       deleted: "सोसायटी सफलतापूर्वक हटाई गई",
       deleteFailed: "सोसायटी हटाने में विफल",
+      hasStructures: "सोसायटी को हटाया नहीं जा सकता क्योंकि इसके लिए सोसायटी संरचनाएं मौजूद हैं",
       adminCreated: "सोसायटी एडमिन सफलतापूर्वक बनाया गया",
       adminUpdated: "सोसायटी एडमिन सफलतापूर्वक अपडेट किया गया",
       operationFailed: "ऑपरेशन विफल रहा",
@@ -406,7 +410,7 @@ const societyPageTranslations: Record<
     },
   },
   gu: {
-    title: "સોસાયટી મેનેજમેન્ટ",
+    title: "સોસાયટી",
     addSociety: "+ સોસાયટી ઉમેરો",
     no: "ક્રમ",
     code: "કોડ",
@@ -484,6 +488,7 @@ const societyPageTranslations: Record<
       updated: "સોસાયટી સફળતાપૂર્વક અપડેટ કરવામાં આવી",
       deleted: "સોસાયટી સફળતાપૂર્વક કાઢી નાખવામાં આવી",
       deleteFailed: "સોસાયટી કાઢી નાખવામાં નિષ્ફળ",
+      hasStructures: "સોસાયટી કાઢી શકાતી નથી કારણ કે તેના માટે સોસાયટી માળખાં અસ્તિત્વમાં છે",
       adminCreated: "સોસાયટી એડમિન સફળતાપૂર્વક બનાવવામાં આવ્યો",
       adminUpdated: "સોસાયટી એડમિન સફળતાપૂર્વક અપડેટ કરવામાં આવ્યો",
       operationFailed: "ક્રિયા નિષ્ફળ ગઈ",
@@ -603,6 +608,24 @@ const emptyFilters: SocietyFilters = {
   admin_updated_at: "",
 };
 
+const SOCIETY_THEME_COLORS = [
+  { value: "sky_blue", hex: "#0284C7", icon: "🔵", labels: { en: "Sky Blue", hi: "आसमानी नीला", gu: "આકાશી વાદળી" } },
+  { value: "indigo", hex: "#4338CA", icon: "🔵", labels: { en: "Indigo", hi: "गहरा नीला", gu: "ઘેરો વાદળી" } },
+  { value: "emerald", hex: "#059669", icon: "🟢", labels: { en: "Emerald", hi: "पन्ना हरा", gu: "પન્ના લીલો" } },
+  { value: "forest", hex: "#166534", icon: "🟢", labels: { en: "Forest", hi: "गहरा हरा", gu: "ઘેરો લીલો" } },
+  { value: "maroon", hex: "#881337", icon: "🔴", labels: { en: "Maroon", hi: "मैरून", gu: "મરૂન" } },
+  { value: "coral", hex: "#EA580C", icon: "🟠", labels: { en: "Coral", hi: "नारंगी", gu: "કેસરી" } },
+  { value: "brown", hex: "#78350F", icon: "🟤", labels: { en: "Brown", hi: "भूरा", gu: "કથ્થઈ" } },
+  { value: "cyan", hex: "#0891B2", icon: "🔵", labels: { en: "Cyan", hi: "सियान", gu: "સિયાન" } },
+  { value: "lavender", hex: "#8B5CF6", icon: "🟣", labels: { en: "Lavender", hi: "बैंगनी", gu: "જાંબલી" } },
+  { value: "charcoal", hex: "#27272A", icon: "⚫", labels: { en: "Charcoal", hi: "चारकोल", gu: "ચારકોલ" } },
+  { value: "navy", hex: "#1E3A8A", icon: "🔵", labels: { en: "Navy", hi: "नेवी ब्लू", gu: "નેવી બ્લુ" } },
+  { value: "olive", hex: "#4D7C0F", icon: "🟢", labels: { en: "Olive", hi: "जैतून हरा", gu: "ઓલિવ લીલો" } },
+] as const;
+
+const getThemeColorMeta = (val?: string | null) =>
+  SOCIETY_THEME_COLORS.find((c) => c.value === val) || SOCIETY_THEME_COLORS[2];
+
 const emptyForm: SocietyPayload = {
   society_code: "",
   name: "",
@@ -617,6 +640,7 @@ const emptyForm: SocietyPayload = {
   country: "India",
   pincode: "",
   status: "active",
+  theme_color: "emerald",
   note: "",
 };
 
@@ -658,6 +682,8 @@ export default function AdminSocietiesPage() {
   const [appliedFilters, setAppliedFilters] =
     useState<SocietyFilters>(emptyFilters);
 
+  const [urlHydrated, setUrlHydrated] = useState(false);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const p = Number(params.get("page"));
@@ -672,6 +698,7 @@ export default function AdminSocietiesPage() {
     }
     setFilterDraft(urlFilters);
     setAppliedFilters(urlFilters);
+    setUrlHydrated(true);
   }, []);
 
   const syncUrl = (
@@ -735,7 +762,7 @@ export default function AdminSocietiesPage() {
     data: societiesData,
     isLoading: societiesLoading,
     refetch,
-  } = useGetSocietiesQuery({ page, limit, ...appliedFilters }, { skip: !canView });
+  } = useGetSocietiesQuery({ page, limit, ...appliedFilters }, { skip: !canView || !urlHydrated });
 
   const [createSociety, { isLoading: isCreating }] = useCreateSocietyMutation();
   const [updateSociety, { isLoading: isUpdating }] = useUpdateSocietyMutation();
@@ -808,8 +835,13 @@ export default function AdminSocietiesPage() {
       toast.success(t.toasts.deleted);
       setDeleteTarget(null);
       refetch();
-    } catch {
-      toast.error(t.toasts.deleteFailed);
+    } catch (err: unknown) {
+      const rawMsg = (err as { data?: { message?: string } })?.data?.message;
+      const msg =
+        rawMsg && rawMsg.toLowerCase().includes("society structures exist")
+          ? t.toasts.hasStructures
+          : rawMsg || t.toasts.deleteFailed;
+      toast.error(msg);
     }
   };
 
@@ -858,82 +890,105 @@ export default function AdminSocietiesPage() {
     totalPages: 1,
   };
 
+  const columns: AdminTableColumn<Society>[] = [
+    {
+      key: "no",
+      header: t.no,
+      render: (_s, index) => (
+        <span className="text-xs font-semibold text-slate-500">
+          {(pagination.page - 1) * pagination.limit + index + 1}
+        </span>
+      ),
+    },
+    {
+      key: "code",
+      header: t.code,
+      render: (s) => (
+        <span className="font-mono text-xs font-semibold text-slate-700">
+          {s.society_code}
+        </span>
+      ),
+    },
+    {
+      key: "name",
+      header: t.name,
+      render: (s) => (
+        <div>
+          <p className="font-semibold text-slate-900">{s.name}</p>
+          <p className="text-xs text-slate-500">/{s.slug}</p>
+        </div>
+      ),
+    },
+    {
+      key: "type",
+      header: t.type,
+      render: (s) => (
+        <span className="text-slate-600">
+          {t.types[s.society_type] || s.society_type}
+        </span>
+      ),
+    },
+    {
+      key: "cityState",
+      header: t.cityState,
+      render: (s) => (
+        <span className="text-slate-600">
+          {s.city}, {s.state}
+        </span>
+      ),
+    },
+    {
+      key: "theme_color",
+      header: lang === "hi" ? "रंग" : lang === "gu" ? "રંગ" : "Color",
+      render: (s) => {
+        const meta = getThemeColorMeta(s.theme_color);
+        return (
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+            <span
+              className="h-3 w-3 rounded-full border border-slate-300"
+              style={{ backgroundColor: meta.hex }}
+            />
+            {meta.labels[lang]}
+          </span>
+        );
+      },
+    },
+    {
+      key: "status",
+      header: t.status,
+      render: (s) => (
+        <span
+          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+            s.status === "active"
+              ? "bg-emerald-50 text-emerald-700"
+              : s.status === "inactive"
+                ? "bg-slate-100 text-slate-600"
+                : "bg-rose-50 text-rose-700"
+          }`}
+        >
+          {t.statuses[s.status] || s.status}
+        </span>
+      ),
+    },
+  ];
+
   return (
     <>
-        <main className="flex-1 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-emerald-100 px-2 text-xs font-bold text-emerald-800">
-                {pagination.total}
-              </span>
-              <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
-                {t.title}
-              </h1>
-            </div>
-            {canCreate && (
-              <button
-                type="button"
-                onClick={openCreateModal}
-                className="cursor-pointer rounded-md bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
-              >
-                {t.addSociety}
-              </button>
-            )}
-          </div>
-
-          {/* Collapsible Filter Drawer */}
-          <div className="mt-3 rounded-md border border-slate-200 bg-white shadow-xs">
-            <button
-              type="button"
-              onClick={() => setFilterOpen((prev) => !prev)}
-              className="flex w-full cursor-pointer items-center justify-between px-4 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <span className="flex items-center gap-2">
-                <svg
-                  aria-hidden="true"
-                  className="h-4 w-4 text-slate-500"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
-                  />
-                </svg>
-                {t.filters.title}
-                {activeFilterCount > 0 && (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1.5 text-[11px] font-bold text-white">
-                    {activeFilterCount}
-                  </span>
-                )}
-              </span>
-              <svg
-                aria-hidden="true"
-                className={`h-4 w-4 text-slate-400 transition-transform duration-200 ${
-                  filterOpen ? "rotate-180" : ""
-                }`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </button>
-
-            {filterOpen && (
-              <form
-                onSubmit={handleApplyFilters}
-                className="max-h-[60vh] overflow-y-auto border-t border-slate-200 p-4 md:max-h-none md:overflow-visible"
-              >
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+      <AdminPageLayout
+        title={t.title}
+        totalCount={pagination.total}
+        addButtonLabel={t.addSociety}
+        onAddClick={openCreateModal}
+        canCreate={canCreate}
+        filtersTitle={t.filters.title}
+        filterOpen={filterOpen}
+        onToggleFilter={() => setFilterOpen((prev) => !prev)}
+        onApplyFilters={handleApplyFilters}
+        onClearFilters={handleClearFilters}
+        applyLabel={t.filters.apply}
+        clearLabel={t.filters.clear}
+        filterContent={
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700">
                       {t.code}
@@ -984,7 +1039,7 @@ export default function AdminSocietiesPage() {
                       {t.type}
                     </label>
                     <SearchableSelect
-                      searchable={false}
+                      searchable={true}
                       value={filterDraft.society_type || ""}
                       placeholder={t.filters.all}
                       options={[
@@ -1043,7 +1098,7 @@ export default function AdminSocietiesPage() {
                       {t.status}
                     </label>
                     <SearchableSelect
-                      searchable={false}
+                      searchable={true}
                       value={filterDraft.status || ""}
                       placeholder={t.filters.all}
                       options={[
@@ -1054,6 +1109,27 @@ export default function AdminSocietiesPage() {
                       ]}
                       onChange={(val) =>
                         setFilterDraft({ ...filterDraft, status: val })
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      {lang === "hi" ? "रंग" : lang === "gu" ? "રંગ" : "Color"}
+                    </label>
+                    <SearchableSelect
+                      searchable={true}
+                      value={filterDraft.theme_color || ""}
+                      placeholder={t.filters.all}
+                      options={[
+                        { label: t.filters.all, value: "" },
+                        ...SOCIETY_THEME_COLORS.map((c) => ({
+                          label: `${c.icon} ${c.labels[lang]}`,
+                          value: c.value,
+                        })),
+                      ]}
+                      onChange={(val) =>
+                        setFilterDraft({ ...filterDraft, theme_color: val })
                       }
                     />
                   </div>
@@ -1283,7 +1359,7 @@ export default function AdminSocietiesPage() {
                       {t.filters.adminPrefix} {t.status}
                     </label>
                     <SearchableSelect
-                      searchable={false}
+                      searchable={true}
                       value={filterDraft.admin_status || ""}
                       placeholder={t.filters.all}
                       options={[
@@ -1349,228 +1425,98 @@ export default function AdminSocietiesPage() {
                     />
                   </div>
                 </div>
-
-                <div className="mt-4 flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={handleClearFilters}
-                    className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    {t.filters.clear}
-                  </button>
-                  <button
-                    type="submit"
-                    className="cursor-pointer rounded-md bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
-                  >
-                    {t.filters.apply}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-
-          <div className="mt-3 overflow-hidden rounded-md border border-slate-200 bg-white shadow-xs">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3">{t.no}</th>
-                    <th className="px-4 py-3">{t.code}</th>
-                    <th className="px-4 py-3">{t.name}</th>
-                    <th className="px-4 py-3">{t.type}</th>
-                    <th className="px-4 py-3">{t.cityState}</th>
-                    <th className="px-4 py-3">{t.status}</th>
-                    <th className="px-4 py-3 text-right">{t.actions}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {societiesLoading ? (
-                    <tr>
-                      <td
-                        colSpan={7}
-                        className="px-4 py-8 text-center text-slate-500"
-                      >
-                        Loading societies...
-                      </td>
-                    </tr>
-                  ) : societies.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={7}
-                        className="px-4 py-8 text-center text-slate-500"
-                      >
-                        No societies found. Click &quot;+ Add Society&quot; to
-                        create one.
-                      </td>
-                    </tr>
-                  ) : (
-                    societies.map((s, index) => (
-                      <tr key={s.id} className="transition-colors hover:bg-slate-100">
-                        <td className="px-4 py-3 text-xs font-semibold text-slate-500">
-                          {(pagination.page - 1) * pagination.limit + index + 1}
-                        </td>
-                        <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-700">
-                          {s.society_code}
-                        </td>
-                        <td className="px-4 py-3">
-                          <p className="font-semibold text-slate-900">
-                            {s.name}
-                          </p>
-                          <p className="text-xs text-slate-500">/{s.slug}</p>
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">
-                          {t.types[s.society_type] || s.society_type}
-                        </td>
-                        <td className="px-4 py-3 text-slate-600">
-                          {s.city}, {s.state}
-                        </td>
-                        <td className="px-4 py-3">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${s.status === "active"
-                              ? "bg-emerald-50 text-emerald-700"
-                              : s.status === "inactive"
-                                ? "bg-slate-100 text-slate-600"
-                                : "bg-rose-50 text-rose-700"
-                              }`}
-                          >
-                            {t.statuses[s.status] || s.status}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-right">
-                          <div className="inline-flex items-center gap-2">
-                            {canView && (
-                              <button
-                                type="button"
-                                onClick={() => setViewTarget(s)}
-                                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-sky-200 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
-                              >
-                                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
-                                {t.view}
-                              </button>
-                            )}
-                            {((!s.admin_id && canCreateAdmin) ||
-                              (s.admin_id && canUpdateAdmin)) && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setAdminModalSociety(s);
-                                  setAdminForm({
-                                    name: s.admin_name || "",
-                                    email: s.admin_email || "",
-                                    mobile: s.admin_mobile || "",
-                                    password: "",
-                                    status: s.admin_status || "active",
-                                  });
-                                }}
-                                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
-                              >
-                                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                </svg>
-                                {s.admin_id ? t.updateAdmin : t.addAdmin}
-                              </button>
-                            )}
-                            {canUpdate && (
-                              <button
-                                type="button"
-                                onClick={() => openEditModal(s)}
-                                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-                              >
-                                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                </svg>
-                                {t.edit}
-                              </button>
-                            )}
-                            {canDelete && (
-                              <button
-                                type="button"
-                                onClick={() => setDeleteTarget(s)}
-                                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                              >
-                                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                                {t.delete}
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/60 px-4 py-3 text-xs text-slate-600">
-              <div className="flex items-center gap-2">
-                <span>{t.pagination.rowsPerPage}</span>
-                <div className="w-20">
-                  <SearchableSelect
-                    openUpwards
-                    searchable={false}
-                    value={String(limit)}
-                    options={[5, 10, 20, 50].map((size) => ({
-                      label: String(size),
-                      value: String(size),
-                    }))}
-                    onChange={(val) => updatePageParams(1, Number(val))}
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span>
-                  {t.pagination.page} {pagination.page} {t.pagination.of}{" "}
-                  {pagination.totalPages}
-                </span>
-                <button
-                  type="button"
-                  disabled={pagination.page <= 1}
-                  onClick={() =>
-                    updatePageParams(Math.max(1, pagination.page - 1), limit)
-                  }
-                  className="cursor-pointer rounded-md border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {t.pagination.previous}
-                </button>
-                <button
-                  type="button"
-                  disabled={pagination.page >= pagination.totalPages}
-                  onClick={() =>
-                    updatePageParams(
-                      Math.min(pagination.totalPages, pagination.page + 1),
-                      limit
-                    )
-                  }
-                  className="cursor-pointer rounded-md border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {t.pagination.next}
-                </button>
-              </div>
-            </div>
-          </div>
-        </main>
-
-      <AnimatedModal open={modalOpen} maxWidthClass="max-w-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h2 className="text-lg font-bold text-slate-900">
-                {editingId ? t.form.editTitle : t.form.addTitle}
-              </h2>
+        }
+        columns={columns}
+        data={societies}
+        rowKey={(s) => s.id}
+        isLoading={societiesLoading}
+        loadingText="Loading societies..."
+        emptyText='No societies found. Click "+ Add Society" to create one.'
+        actionsHeader={t.actions}
+        renderActions={(s) => (
+          <>
+            {canView && (
               <button
                 type="button"
-                onClick={() => setModalOpen(false)}
-                className="cursor-pointer text-sm font-bold text-slate-400 hover:text-slate-600"
+                onClick={() => setViewTarget(s)}
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-sky-200 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
               >
-                ✕
+                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <span className="hidden sm:inline">{t.view}</span>
               </button>
-            </div>
+            )}
+            {((!s.admin_id && canCreateAdmin) ||
+              (s.admin_id && canUpdateAdmin)) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminModalSociety(s);
+                  setAdminForm({
+                    name: s.admin_name || "",
+                    email: s.admin_email || "",
+                    mobile: s.admin_mobile || "",
+                    password: "",
+                    status: s.admin_status || "active",
+                  });
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+              >
+                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span className="hidden sm:inline">{s.admin_id ? t.updateAdmin : t.addAdmin}</span>
+              </button>
+            )}
+            {canUpdate && (
+              <button
+                type="button"
+                onClick={() => openEditModal(s)}
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                <span className="hidden sm:inline">{t.edit}</span>
+              </button>
+            )}
+            {canDelete && (
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(s)}
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+              >
+                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span className="hidden sm:inline">{t.delete}</span>
+              </button>
+            )}
+          </>
+        )}
+        page={pagination.page}
+        limit={limit}
+        totalPages={pagination.totalPages}
+        onPageChange={(nextPage) => updatePageParams(nextPage, limit)}
+        onLimitChange={(nextLimit) => updatePageParams(1, nextLimit)}
+        rowsPerPageLabel={t.pagination.rowsPerPage}
+        pageLabel={t.pagination.page}
+        ofLabel={t.pagination.of}
+        previousLabel={t.pagination.previous}
+        nextLabel={t.pagination.next}
+        formModalOpen={modalOpen}
+        onCloseFormModal={() => setModalOpen(false)}
+        formModalTitle={editingId ? t.form.editTitle : t.form.addTitle}
+        formModalMaxWidth="max-w-2xl"
+        formModalContent={
 
-            <form onSubmit={formik.handleSubmit} noValidate className="mt-4 grid gap-4 sm:grid-cols-2">
+            <form
+              onSubmit={formik.handleSubmit}
+              noValidate
+              className="mt-4 grid gap-4 sm:grid-cols-2"
+            >
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
                   {t.form.societyCode}
@@ -1642,7 +1588,7 @@ export default function AdminSocietiesPage() {
                   {t.form.societyType}
                 </label>
                 <SearchableSelect
-                  searchable={false}
+                  searchable={true}
                   value={formik.values.society_type || "residential"}
                   options={[
                     { label: t.types.residential, value: "residential" },
@@ -1882,6 +1828,29 @@ export default function AdminSocietiesPage() {
                 />
               </div>
 
+              <div>
+                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <span>{lang === "hi" ? "रंग" : lang === "gu" ? "રંગ" : "Color"}</span>
+                  <span
+                    className="inline-block h-3 w-3 rounded-full border border-slate-300"
+                    style={{
+                      backgroundColor: getThemeColorMeta(
+                        formik.values.theme_color
+                      ).hex,
+                    }}
+                  />
+                </label>
+                <SearchableSelect
+                  searchable={true}
+                  value={formik.values.theme_color || "emerald"}
+                  options={SOCIETY_THEME_COLORS.map((c) => ({
+                    label: `${c.icon} ${c.labels[lang]}`,
+                    value: c.value,
+                  }))}
+                  onChange={(val) => formik.setFieldValue("theme_color", val)}
+                />
+              </div>
+
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700">
                   {t.form.note}
@@ -1926,9 +1895,33 @@ export default function AdminSocietiesPage() {
                 </button>
               </div>
             </form>
-      </AnimatedModal>
+        }
+        deleteModalOpen={!!deleteTarget}
+        onCloseDeleteModal={() => setDeleteTarget(null)}
+        deleteModalTitle={t.deleteDialog.title}
+        deleteModalMessage={
+          deleteTarget && (
+            <>
+              {t.deleteDialog.prefix}
+              <span className="font-semibold text-slate-900">
+                {deleteTarget.name}
+              </span>
+              {t.deleteDialog.suffix}
+            </>
+          )
+        }
+        onConfirmDelete={handleDelete}
+        isDeleting={isDeleting}
+        cancelLabel={t.form.cancel}
+        deleteLabel={t.delete}
+        deletingLabel={t.deleteDialog.deleting}
+      />
 
-      <AnimatedModal open={!!adminModalSociety} maxWidthClass="max-w-md">
+      <AnimatedModal
+        open={!!adminModalSociety}
+        maxWidthClass="max-w-md"
+        overflowVisible
+      >
         {adminModalSociety && (
           <>
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -2107,49 +2100,11 @@ export default function AdminSocietiesPage() {
                   {isCreatingAdmin || isUpdatingAdmin
                     ? t.form.saving
                     : adminModalSociety.admin_id
-                      ? t.adminForm.updateAdmin
+                      ? t.form.update
                       : t.adminForm.createAdmin}
                 </button>
               </div>
             </form>
-          </>
-        )}
-      </AnimatedModal>
-
-      <AnimatedModal
-        open={!!deleteTarget}
-        onClose={() => setDeleteTarget(null)}
-        maxWidthClass="max-w-sm"
-      >
-        {deleteTarget && (
-          <>
-            <h2 className="text-lg font-bold text-slate-900">
-              {t.deleteDialog.title}
-            </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              {t.deleteDialog.prefix}
-              <span className="font-semibold text-slate-900">
-                {deleteTarget.name}
-              </span>
-              {t.deleteDialog.suffix}
-            </p>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                {t.form.cancel}
-              </button>
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={isDeleting}
-                className="cursor-pointer rounded-md bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
-              >
-                {isDeleting ? t.deleteDialog.deleting : t.delete}
-              </button>
-            </div>
           </>
         )}
       </AnimatedModal>
@@ -2161,7 +2116,7 @@ export default function AdminSocietiesPage() {
       >
         {viewTarget && (
           <>
-            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+            <div className="flex items-center justify-between border-b border-slate-300 pb-3">
               <h2 className="text-lg font-bold text-slate-900">
                 {t.viewDialog.title}
               </h2>
@@ -2227,6 +2182,14 @@ export default function AdminSocietiesPage() {
                 </p>
                 <p className="mt-0.5 text-slate-900">
                   {viewTarget.contact_mobile || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {t.form.contactEmail}
+                </p>
+                <p className="mt-0.5 text-slate-900">
+                  {viewTarget.contact_email || "—"}
                 </p>
               </div>
               <div className="sm:col-span-2">
