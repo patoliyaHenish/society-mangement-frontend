@@ -521,10 +521,6 @@ export default function AdminPropertyPage() {
     bhk_type: string;
     structure_id: string;
     area: string;
-    areaUnit: string;
-    floorConfig: string;
-    addFloor: string;
-    removeFloor: string;
     area_unit: AreaUnit;
     occupancy_status: OccupancyStatus;
     property_status: PropertyStatus;

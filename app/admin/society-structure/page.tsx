@@ -560,7 +560,6 @@ export default function AdminSocietyStructurePage() {
     {
       key: "society_code",
       header: t.societyCode,
-      headerClassName: "whitespace-nowrap min-w-[120px]",
       render: (item) => (
         <span className="font-mono text-xs font-semibold text-slate-700">
           {item.society_code ||
@@ -579,7 +578,6 @@ export default function AdminSocietyStructurePage() {
     {
       key: "type",
       header: t.type,
-      headerClassName: "whitespace-nowrap min-w-[140px]",
       render: (item) => (
         <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
           {t.types[item.structure_type]}
@@ -601,7 +599,6 @@ export default function AdminSocietyStructurePage() {
     {
       key: "order",
       header: t.order,
-      headerClassName: "whitespace-nowrap min-w-[130px]",
       render: (item) => (
         <span className="text-slate-600">{item.display_order}</span>
       ),
