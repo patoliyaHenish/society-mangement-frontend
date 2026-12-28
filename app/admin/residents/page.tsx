@@ -1434,7 +1434,7 @@ export default function ResidentsPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  Mobile Number *
+                  {lang === "hi" ? "मोबाइल नंबर *" : lang === "gu" ? "મોબાઇલ નંબર *" : "Mobile Number *"}
                 </label>
                 <input
                   type="text"
@@ -1449,7 +1449,7 @@ export default function ResidentsPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  Email Address
+                  {lang === "hi" ? "ईमेल पता" : lang === "gu" ? "ઈમેલ સરનામું" : "Email Address"}
                 </label>
                 <input
                   type="email"
@@ -1487,7 +1487,7 @@ export default function ResidentsPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  Move-in Date
+                  {lang === "hi" ? "प्रवेश तिथि" : lang === "gu" ? "પ્રવેશ તારીખ" : "Move-in Date"}
                 </label>
                 <input
                   type="date"
@@ -1501,7 +1501,7 @@ export default function ResidentsPage() {
               {isSuperAdmin && (
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    Society *
+                    {lang === "hi" ? "सोसायटी *" : lang === "gu" ? "સોસાયટી *" : "Society *"}
                   </label>
                   <SearchableSelect
                     value={formState.society_id}
@@ -1522,7 +1522,7 @@ export default function ResidentsPage() {
               )}
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Notes
+                  {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
                 </label>
                 <textarea
                   rows={3}
@@ -1679,14 +1679,11 @@ export default function ResidentsPage() {
                       ? "સ્થિતિ અપડેટ સમય"
                       : "Status Updated At"}
                 </p>
-                <p className="mt-0.5 text-slate-700">
-                  {(viewTarget as unknown as { status_updated_at?: string | null })
-                    .status_updated_at
-                    ? new Date(
-                        (viewTarget as unknown as { status_updated_at: string })
-                          .status_updated_at
-                      ).toLocaleString()
-                    : "—"}
+                <p className="mt-0.5 text-slate-800">
+                  {formatDisplayDateTime(
+                    (viewTarget as unknown as { status_updated_at?: string | null })
+                      .status_updated_at
+                  )}
                 </p>
               </div>
               <div>
@@ -1762,7 +1759,7 @@ export default function ResidentsPage() {
         <form onSubmit={handleStatusSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              Current Status
+              {lang === "hi" ? "वर्तमान स्थिति" : lang === "gu" ? "વર્તમાન સ્થિતિ" : "Current Status"}
             </label>
             <div className="mt-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700">
               {statusTarget ? t.statuses[statusTarget.status] : "—"}
@@ -1770,7 +1767,7 @@ export default function ResidentsPage() {
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              New Status
+              {lang === "hi" ? "नई स्थिति" : lang === "gu" ? "નવી સ્થિતિ" : "New Status"}
             </label>
             <SearchableSelect
               searchable={false}
@@ -1789,7 +1786,7 @@ export default function ResidentsPage() {
           )}
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              Reason for Change
+              {lang === "hi" ? "बदलाव का कारण" : lang === "gu" ? "ફેરફારનું કારણ" : "Reason for Change"}
             </label>
             <input
               type="text"
@@ -1799,7 +1796,7 @@ export default function ResidentsPage() {
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              Effective Date
+              {lang === "hi" ? "प्रभावी तिथि" : lang === "gu" ? "અસરકારક તારીખ" : "Effective Date"}
             </label>
             <input
               type="date"
@@ -1809,7 +1806,7 @@ export default function ResidentsPage() {
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              Notes
+              {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
             </label>
             <textarea
               rows={2}

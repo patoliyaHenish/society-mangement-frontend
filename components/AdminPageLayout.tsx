@@ -224,7 +224,9 @@ export default function AdminPageLayout<T>({
             onClick={onAddClick}
             className="cursor-pointer rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
           >
-            <span className="sm:hidden">+ Add</span>
+            <span className="sm:hidden">
+              {lang === "hi" ? "+ जोड़ें" : lang === "gu" ? "+ ઉમેરો" : "+ Add"}
+            </span>
             <span className="hidden sm:inline">{addButtonLabel}</span>
           </button>
         )}
