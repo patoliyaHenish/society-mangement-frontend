@@ -13,6 +13,10 @@ export const api = createApi({
   tagTypes: [
     "Auth",
     "Residents",
+    "Ownerships",
+    "Tenants",
+    "FamilyMembers",
+    "ActivityHistory",
   ],
   endpoints: () => ({}),
 });

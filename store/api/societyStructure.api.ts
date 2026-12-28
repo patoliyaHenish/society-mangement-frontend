@@ -33,6 +33,7 @@ export interface SocietyStructureFilters {
   display_order?: string | number;
   created_at?: string;
   updated_at?: string;
+  status_updated_at?: string;
   flat?: boolean;
   page?: number;
   limit?: number;
@@ -121,6 +122,7 @@ export const societyStructureApi = api.injectEndpoints({
         }
         if (filters?.created_at) params.set("created_at", filters.created_at);
         if (filters?.updated_at) params.set("updated_at", filters.updated_at);
+        if (filters?.status_updated_at) params.set("status_updated_at", filters.status_updated_at);
         if (filters?.flat !== undefined) params.set("flat", String(filters.flat));
         if (filters?.page) params.set("page", String(filters.page));
         if (filters?.limit) params.set("limit", String(filters.limit));

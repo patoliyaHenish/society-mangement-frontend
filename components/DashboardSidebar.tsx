@@ -16,6 +16,10 @@ const sidebarTranslations: Record<
     societyStructure: string;
     properties: string;
     residents: string;
+    ownerships: string;
+    tenants: string;
+    familyMembers: string;
+    activityHistory: string;
     permissions: string;
     account: string;
     logout: string;
@@ -28,6 +32,10 @@ const sidebarTranslations: Record<
     societyStructure: "Society Structure",
     properties: "Properties",
     residents: "Residents",
+    ownerships: "Ownership",
+    tenants: "Tenants",
+    familyMembers: "Family Members",
+    activityHistory: "Activity History",
     permissions: "Permissions",
     account: "Account",
     logout: "Logout",
@@ -39,6 +47,10 @@ const sidebarTranslations: Record<
     societyStructure: "सोसायटी संरचना",
     properties: "संपत्तियां",
     residents: "निवासी",
+    ownerships: "स्वामित्व प्रबंधन",
+    tenants: "किरायेदार प्रबंधन",
+    familyMembers: "परिवार के सदस्य",
+    activityHistory: "गतिविधि इतिहास",
     permissions: "अनुमतियाँ",
     account: "खाता",
     logout: "लॉगआउट",
@@ -50,6 +62,10 @@ const sidebarTranslations: Record<
     societyStructure: "સોસાયટી માળખું",
     properties: "મિલકતો",
     residents: "રહેવાસીઓ",
+    ownerships: "માલિકી વ્યવસ્થાપન",
+    tenants: "ભાડૂત વ્યવસ્થાપન",
+    familyMembers: "પરિવારના સભ્યો",
+    activityHistory: "પ્રવૃત્તિ ઇતિહાસ",
     permissions: "પરવાનગીઓ",
     account: "ખાતું",
     logout: "લોગઆઉટ",
@@ -92,6 +108,26 @@ const navItems = [
     label: "Residents",
     href: "/admin/residents",
     icon: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z",
+  },
+  {
+    label: "Ownership",
+    href: "/admin/ownerships",
+    icon: "M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z",
+  },
+  {
+    label: "Tenants",
+    href: "/admin/tenants",
+    icon: "M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z",
+  },
+  {
+    label: "Family Members",
+    href: "/admin/family-members",
+    icon: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z",
+  },
+  {
+    label: "Activity History",
+    href: "/admin/activity-history",
+    icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
   },
   {
     label: "Permissions",
@@ -203,7 +239,15 @@ export default function DashboardSidebar({
                   (item.href !== "/admin/property" ||
                     permissions.includes("society_property.view")) &&
                   (item.href !== "/admin/residents" ||
-                    permissions.includes("resident.view"))
+                    permissions.includes("resident.view")) &&
+                  (item.href !== "/admin/ownerships" ||
+                    permissions.includes("ownership.view")) &&
+                  (item.href !== "/admin/tenants" ||
+                    permissions.includes("tenant.view")) &&
+                  (item.href !== "/admin/family-members" ||
+                    permissions.includes("family_member.view")) &&
+                  (item.href !== "/admin/activity-history" ||
+                    permissions.includes("activity_history.view"))
               )
               .map((item) => {
               const isActive = pathname === item.href;
@@ -218,7 +262,15 @@ export default function DashboardSidebar({
                         ? t.properties
                         : item.href === "/admin/residents"
                           ? t.residents
-                          : t.permissions;
+                          : item.href === "/admin/ownerships"
+                            ? t.ownerships
+                            : item.href === "/admin/tenants"
+                              ? t.tenants
+                              : item.href === "/admin/family-members"
+                                ? t.familyMembers
+                                : item.href === "/admin/activity-history"
+                                  ? t.activityHistory
+                                  : t.permissions;
               return (
                 <Link
                   key={item.href}
@@ -255,41 +307,6 @@ export default function DashboardSidebar({
 
         </div>
 
-        <div className="border-t border-slate-800 px-3 py-4">
-          {!collapsed && (
-            <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              {t.account}
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            title={collapsed ? t.logout : undefined}
-            className={`mt-2 flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-400 transition-colors hover:bg-slate-800 hover:text-rose-300 disabled:opacity-60 ${
-              collapsed ? "md:justify-center" : ""
-            }`}
-          >
-            <svg
-              aria-hidden="true"
-              className="h-5 w-5 shrink-0"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={1.8}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-              />
-            </svg>
-            <span className={collapsed ? "md:hidden" : ""}>
-              {isLoggingOut ? t.loggingOut : t.logout}
-            </span>
-          </button>
-
-        </div>
       </aside>
     </>
   );

@@ -27,6 +27,8 @@ export interface PropertyFloor {
   display_order: number;
   created_at?: string;
   updated_at?: string;
+  status_updated_at?: string;
+  occupancy_updated_at?: string;
 }
 
 export interface PropertyFloorInput {
@@ -72,6 +74,8 @@ export interface SocietyPropertyFilters {
   property_status?: string;
   created_at?: string;
   updated_at?: string;
+  status_updated_at?: string;
+  occupancy_updated_at?: string;
   sort_by?: string;
   sort_order?: "ASC" | "DESC";
   page?: number;
@@ -120,6 +124,15 @@ export const societyPropertyApi = api.injectEndpoints({
         if (filters?.property_type) {
           params.set("property_type", filters.property_type);
         }
+        if (filters?.bhk_type) {
+          params.set("bhk_type", filters.bhk_type);
+        }
+        if (filters?.area !== undefined && filters.area !== "") {
+          params.set("area", String(filters.area));
+        }
+        if (filters?.area_unit) {
+          params.set("area_unit", filters.area_unit);
+        }
         if (filters?.structure_id !== undefined && filters.structure_id !== "") {
           params.set("structure_id", String(filters.structure_id));
         }
@@ -131,6 +144,8 @@ export const societyPropertyApi = api.injectEndpoints({
         }
         if (filters?.created_at) params.set("created_at", filters.created_at);
         if (filters?.updated_at) params.set("updated_at", filters.updated_at);
+        if (filters?.status_updated_at) params.set("status_updated_at", filters.status_updated_at);
+        if (filters?.occupancy_updated_at) params.set("occupancy_updated_at", filters.occupancy_updated_at);
         if (filters?.sort_by) params.set("sort_by", filters.sort_by);
         if (filters?.sort_order) params.set("sort_order", filters.sort_order);
         if (filters?.page) params.set("page", String(filters.page));

@@ -29,7 +29,7 @@ export const authApi = api.injectEndpoints({
     }),
     updateProfile: build.mutation<
       { success: boolean; message: string; user: User },
-      { name: string; email: string; mobile?: string | null; profile_image?: string | null }
+      FormData | { name: string; email: string; mobile?: string | null; profile_image?: string | null }
     >({
       query: (body) => ({
         url: "/auth/profile",

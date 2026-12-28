@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useLanguage, type Language } from "@/components/LanguageContext";
+import { formatDisplayDateTime } from "@/lib/dateFormat";
 import { useGetProfileQuery } from "@/store/api/auth.api";
 import AdminPageLayout, { type AdminTableColumn } from "@/components/AdminPageLayout";
 import AnimatedModal from "@/components/AnimatedModal";
@@ -258,6 +259,7 @@ export default function AdminSocietyStructurePage() {
   const initialDisplayOrder = searchParams.get("display_order") || "";
   const initialCreatedAt = searchParams.get("created_at") || "";
   const initialUpdatedAt = searchParams.get("updated_at") || "";
+  const initialStatusUpdatedAt = searchParams.get("status_updated_at") || "";
 
   const [filterOpen, setFilterOpen] = useState(
     Boolean(
@@ -281,6 +283,9 @@ export default function AdminSocietyStructurePage() {
   const [filterDisplayOrder, setFilterDisplayOrder] = useState(initialDisplayOrder);
   const [filterCreatedAt, setFilterCreatedAt] = useState(initialCreatedAt);
   const [filterUpdatedAt, setFilterUpdatedAt] = useState(initialUpdatedAt);
+  const [filterStatusUpdatedAt, setFilterStatusUpdatedAt] = useState(
+    initialStatusUpdatedAt
+  );
   const [appliedFilters, setAppliedFilters] = useState({
     society_id: initialSocietyId,
     society_code: initialSocietyCode,
@@ -291,6 +296,7 @@ export default function AdminSocietyStructurePage() {
     display_order: initialDisplayOrder,
     created_at: initialCreatedAt,
     updated_at: initialUpdatedAt,
+    status_updated_at: initialStatusUpdatedAt,
   });
 
   const [page, setPage] = useState(initialPage);
@@ -327,6 +333,8 @@ export default function AdminSocietyStructurePage() {
       params.set("display_order", nextFilters.display_order);
     if (nextFilters.created_at) params.set("created_at", nextFilters.created_at);
     if (nextFilters.updated_at) params.set("updated_at", nextFilters.updated_at);
+    if (nextFilters.status_updated_at)
+      params.set("status_updated_at", nextFilters.status_updated_at);
     router.replace(`?${params.toString()}`, { scroll: false });
   };
 
@@ -357,6 +365,7 @@ export default function AdminSocietyStructurePage() {
     display_order: appliedFilters.display_order || undefined,
     created_at: appliedFilters.created_at || undefined,
     updated_at: appliedFilters.updated_at || undefined,
+    status_updated_at: appliedFilters.status_updated_at || undefined,
   });
 
   const { data: societyOptionsRes } = useGetSocietyOptionsQuery();
@@ -549,13 +558,35 @@ export default function AdminSocietyStructurePage() {
     {
       key: "society",
       header: t.society,
-      render: (item) => (
-        <span className="text-slate-700">
-          {item.society_name ||
-            societyOptions.find((s) => s.id === item.society_id)?.name ||
-            t.none}
-        </span>
-      ),
+      render: (item) => {
+        const themeColor = (item as unknown as { society_theme_color?: string | null })
+          .society_theme_color;
+        const hexMap: Record<string, string> = {
+          emerald: "#059669",
+          blue: "#2563eb",
+          indigo: "#4f46e5",
+          purple: "#9333ea",
+          rose: "#e11d48",
+          amber: "#d97706",
+          teal: "#0d9488",
+          slate: "#475569",
+          maroon: "#800000",
+          crimson: "#dc143c",
+        };
+        const resolvedColor = themeColor
+          ? hexMap[themeColor.toLowerCase()] || themeColor
+          : undefined;
+        return (
+          <span
+            className="font-semibold text-slate-700"
+            style={resolvedColor ? { color: resolvedColor } : undefined}
+          >
+            {item.society_name ||
+              societyOptions.find((s) => s.id === item.society_id)?.name ||
+              t.none}
+          </span>
+        );
+      },
     },
     {
       key: "society_code",
@@ -639,6 +670,7 @@ export default function AdminSocietyStructurePage() {
           appliedFilters.display_order,
           appliedFilters.created_at,
           appliedFilters.updated_at,
+          appliedFilters.status_updated_at,
         ].filter(Boolean).length
       }
       filterOpen={filterOpen}
@@ -655,6 +687,7 @@ export default function AdminSocietyStructurePage() {
           display_order: filterDisplayOrder,
           created_at: filterCreatedAt,
           updated_at: filterUpdatedAt,
+          status_updated_at: filterStatusUpdatedAt,
         });
       }}
       onClearFilters={() => {
@@ -667,6 +700,7 @@ export default function AdminSocietyStructurePage() {
         setFilterDisplayOrder("");
         setFilterCreatedAt("");
         setFilterUpdatedAt("");
+        setFilterStatusUpdatedAt("");
         setAppliedFilters({
           society_id: "",
           society_code: "",
@@ -677,6 +711,7 @@ export default function AdminSocietyStructurePage() {
           display_order: "",
           created_at: "",
           updated_at: "",
+          status_updated_at: "",
         });
         setPage(1);
       }}
@@ -815,6 +850,21 @@ export default function AdminSocietyStructurePage() {
               type="date"
               value={filterUpdatedAt}
               onChange={(e) => setFilterUpdatedAt(e.target.value)}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === "hi"
+                ? "स्थिति अपडेट समय"
+                : lang === "gu"
+                  ? "સ્થિતિ અપડેટ સમય"
+                  : "Status Updated At"}
+            </label>
+            <input
+              type="date"
+              value={filterStatusUpdatedAt}
+              onChange={(e) => setFilterStatusUpdatedAt(e.target.value)}
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
             />
           </div>
@@ -1019,12 +1069,25 @@ export default function AdminSocietyStructurePage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi"
+                    ? "स्थिति अपडेट समय"
+                    : lang === "gu"
+                      ? "સ્થિતિ અપડેટ સમય"
+                      : "Status Updated At"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {formatDisplayDateTime(
+                    (viewTarget as unknown as { status_updated_at?: string | null })
+                      .status_updated_at
+                  )}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
                   {t.createdAt}
                 </p>
                 <p className="mt-0.5 text-slate-800">
-                  {viewTarget.created_at
-                    ? new Date(viewTarget.created_at).toLocaleString()
-                    : "—"}
+                  {formatDisplayDateTime(viewTarget.created_at)}
                 </p>
               </div>
               <div>
@@ -1032,9 +1095,7 @@ export default function AdminSocietyStructurePage() {
                   {t.updatedAt}
                 </p>
                 <p className="mt-0.5 text-slate-800">
-                  {viewTarget.updated_at
-                    ? new Date(viewTarget.updated_at).toLocaleString()
-                    : "—"}
+                  {formatDisplayDateTime(viewTarget.updated_at)}
                 </p>
               </div>
             </div>
@@ -1042,8 +1103,11 @@ export default function AdminSocietyStructurePage() {
               <button
                 type="button"
                 onClick={() => setViewTarget(null)}
-                className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
                 {t.close}
               </button>
             </div>
@@ -1254,8 +1318,11 @@ export default function AdminSocietyStructurePage() {
               <button
                 type="submit"
                 disabled={isReordering}
-                className="cursor-pointer rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
                 {isReordering ? t.saving : t.saveOrder}
               </button>
             </div>

@@ -10,6 +10,7 @@ import SearchableSelect from "@/components/SearchableSelect";
 import AnimatedModal from "@/components/AnimatedModal";
 import AdminPageLayout, { type AdminTableColumn } from "@/components/AdminPageLayout";
 import { useLanguage, type Language } from "@/components/LanguageContext";
+import { formatDisplayDateTime } from "@/lib/dateFormat";
 import { useGetProfileQuery } from "@/store/api/auth.api";
 import {
   type Society,
@@ -543,8 +544,7 @@ const societyPageTranslations: Record<
   },
 };
 
-const formatDate = (val?: string | null) =>
-  val ? new Date(val).toLocaleString("en-GB") : "—";
+const formatDate = (val?: string | null) => formatDisplayDateTime(val);
 
 const allCountries = Country.getAllCountries();
 const indianStates = State.getStatesOfCountry("IN");
@@ -823,6 +823,7 @@ export default function AdminSocietiesPage() {
         pincode: society.pincode || "",
         status: society.status,
         note: society.note || "",
+        theme_color: society.theme_color || "emerald",
       },
     });
     setModalOpen(true);
@@ -914,7 +915,16 @@ export default function AdminSocietiesPage() {
       header: t.name,
       render: (s) => (
         <div>
-          <p className="font-semibold text-slate-900">{s.name}</p>
+          <p
+            className="font-semibold text-slate-900"
+            style={{
+              color: /^#[0-9A-Fa-f]{6}$/.test(s.theme_color || "")
+                ? s.theme_color!
+                : getThemeColorMeta(s.theme_color).hex,
+            }}
+          >
+            {s.name}
+          </p>
           <p className="text-xs text-slate-500">/{s.slug}</p>
         </div>
       ),
@@ -941,14 +951,17 @@ export default function AdminSocietiesPage() {
       key: "theme_color",
       header: lang === "hi" ? "रंग" : lang === "gu" ? "રંગ" : "Color",
       render: (s) => {
+        const isHex = /^#[0-9A-Fa-f]{6}$/.test(s.theme_color || "");
         const meta = getThemeColorMeta(s.theme_color);
+        const colorHex = isHex ? s.theme_color! : meta.hex;
+        const colorText = isHex ? s.theme_color! : meta.labels[lang];
         return (
           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
             <span
-              className="h-3 w-3 rounded-full border border-slate-300"
-              style={{ backgroundColor: meta.hex }}
+              className="h-3.5 w-3.5 rounded-full border border-slate-300"
+              style={{ backgroundColor: colorHex }}
             />
-            {meta.labels[lang]}
+            <span className="font-mono">{colorText}</span>
           </span>
         );
       },
@@ -1117,21 +1130,36 @@ export default function AdminSocietiesPage() {
                     <label className="block text-xs font-semibold text-slate-700">
                       {lang === "hi" ? "रंग" : lang === "gu" ? "રંગ" : "Color"}
                     </label>
-                    <SearchableSelect
-                      searchable={true}
-                      value={filterDraft.theme_color || ""}
-                      placeholder={t.filters.all}
-                      options={[
-                        { label: t.filters.all, value: "" },
-                        ...SOCIETY_THEME_COLORS.map((c) => ({
-                          label: `${c.icon} ${c.labels[lang]}`,
-                          value: c.value,
-                        })),
-                      ]}
-                      onChange={(val) =>
-                        setFilterDraft({ ...filterDraft, theme_color: val })
-                      }
-                    />
+                    <div className="mt-1 flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={
+                          /^#[0-9A-Fa-f]{6}$/.test(filterDraft.theme_color || "")
+                            ? filterDraft.theme_color
+                            : "#059669"
+                        }
+                        onChange={(e) =>
+                          setFilterDraft({
+                            ...filterDraft,
+                            theme_color: e.target.value,
+                          })
+                        }
+                        className="h-9 w-11 cursor-pointer rounded-md border border-slate-300 bg-white p-0.5"
+                        title="Pick color to filter"
+                      />
+                      <input
+                        type="text"
+                        value={filterDraft.theme_color || ""}
+                        onChange={(e) =>
+                          setFilterDraft({
+                            ...filterDraft,
+                            theme_color: e.target.value,
+                          })
+                        }
+                        placeholder={t.filters.all}
+                        className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono outline-none focus:border-emerald-500"
+                      />
+                    </div>
                   </div>
 
                   <div>
@@ -1831,24 +1859,31 @@ export default function AdminSocietiesPage() {
               <div>
                 <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
                   <span>{lang === "hi" ? "रंग" : lang === "gu" ? "રંગ" : "Color"}</span>
-                  <span
-                    className="inline-block h-3 w-3 rounded-full border border-slate-300"
-                    style={{
-                      backgroundColor: getThemeColorMeta(
-                        formik.values.theme_color
-                      ).hex,
-                    }}
-                  />
                 </label>
-                <SearchableSelect
-                  searchable={true}
-                  value={formik.values.theme_color || "emerald"}
-                  options={SOCIETY_THEME_COLORS.map((c) => ({
-                    label: `${c.icon} ${c.labels[lang]}`,
-                    value: c.value,
-                  }))}
-                  onChange={(val) => formik.setFieldValue("theme_color", val)}
-                />
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={
+                      /^#[0-9A-Fa-f]{6}$/.test(formik.values.theme_color || "")
+                        ? formik.values.theme_color
+                        : getThemeColorMeta(formik.values.theme_color).hex
+                    }
+                    onChange={(e) =>
+                      formik.setFieldValue("theme_color", e.target.value)
+                    }
+                    className="h-9 w-12 cursor-pointer rounded-md border border-slate-300 bg-white p-0.5"
+                    title="Pick any custom color"
+                  />
+                  <input
+                    type="text"
+                    value={formik.values.theme_color || ""}
+                    onChange={(e) =>
+                      formik.setFieldValue("theme_color", e.target.value)
+                    }
+                    placeholder="#059669"
+                    className="w-36 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-mono outline-none focus:border-emerald-500"
+                  />
+                </div>
               </div>
 
               <div className="sm:col-span-2">
@@ -2170,6 +2205,26 @@ export default function AdminSocietiesPage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">
+                  Theme Color
+                </p>
+                {(() => {
+                  const isHex = /^#[0-9A-Fa-f]{6}$/.test(viewTarget.theme_color || "");
+                  const meta = getThemeColorMeta(viewTarget.theme_color);
+                  const colorHex = isHex ? viewTarget.theme_color! : meta.hex;
+                  const colorText = isHex ? viewTarget.theme_color! : meta.labels[lang];
+                  return (
+                    <span className="mt-1 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-800">
+                      <span
+                        className="h-3.5 w-3.5 rounded-full border border-slate-300"
+                        style={{ backgroundColor: colorHex }}
+                      />
+                      <span className="font-mono">{colorText}</span>
+                    </span>
+                  );
+                })()}
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
                   {t.viewDialog.contactPerson}
                 </p>
                 <p className="mt-0.5 text-slate-900">
@@ -2341,8 +2396,11 @@ export default function AdminSocietiesPage() {
               <button
                 type="button"
                 onClick={() => setViewTarget(null)}
-                className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
                 {t.viewDialog.close}
               </button>
             </div>

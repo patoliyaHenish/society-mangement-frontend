@@ -8,6 +8,8 @@ import AdminPageLayout, {
 } from "@/components/AdminPageLayout";
 import AnimatedModal from "@/components/AnimatedModal";
 import { useLanguage, type Language } from "@/components/LanguageContext";
+import { encodeId } from "@/lib/hashId";
+import { formatDisplayDate, formatDisplayDateTime } from "@/lib/dateFormat";
 import SearchableSelect from "@/components/SearchableSelect";
 import { useGetProfileQuery } from "@/store/api/auth.api";
 import {
@@ -15,11 +17,15 @@ import {
   type ResidentStatus,
   type ResidentType,
   useCreateResidentMutation,
+  useDeleteResidentMutation,
   useGetPropertyResidentsOptionsQuery,
   useGetResidentByIdQuery,
   useGetResidentsQuery,
   useUpdateResidentMutation,
   useUpdateResidentStatusMutation,
+  useArchiveResidentMutation,
+  useRestoreResidentMutation,
+  useImportResidentsMutation,
 } from "@/store/api/resident.api";
 import { useGetSocietyPropertiesQuery } from "@/store/api/societyProperty.api";
 import {
@@ -80,6 +86,14 @@ const residentTranslations: Record<
     empty: string;
     loading: string;
     searchPlaceholder: string;
+    showArchived: string;
+    showingArchived: string;
+    exportExcel: string;
+    exporting: string;
+    importCsv: string;
+    importing: string;
+    archive: string;
+    restore: string;
     statuses: Record<ResidentStatus, string>;
     toasts: {
       created: string;
@@ -122,6 +136,14 @@ const residentTranslations: Record<
     empty: "No residents found",
     loading: "Loading residents...",
     searchPlaceholder: "Search by name, mobile, email, or property number...",
+    showArchived: "Show Archived",
+    showingArchived: "Showing Archived",
+    exportExcel: "Export Excel",
+    exporting: "Exporting...",
+    importCsv: "Import CSV",
+    importing: "Importing...",
+    archive: "Archive",
+    restore: "Restore",
     statuses: { active: "Active", inactive: "Inactive" },
     toasts: {
       created: "Resident saved successfully",
@@ -164,6 +186,14 @@ const residentTranslations: Record<
     loading: "निवासी लोड हो रहे हैं...",
     searchPlaceholder: "नाम, मोबाइल, ईमेल या संपत्ति संख्या से खोजें...",
     statuses: { active: "सक्रिय", inactive: "निष्क्रिय" },
+    showArchived: "संग्रहीत दिखाएं",
+    showingArchived: "संग्रहीत दिख रहा है",
+    exportExcel: "Excel निर्यात करें",
+    exporting: "निर्यात हो रहा है...",
+    importCsv: "CSV आयात करें",
+    importing: "आयात हो रहा है...",
+    archive: "संग्रहित करें",
+    restore: "पुनर्स्थापित करें",
     toasts: {
       created: "निवासी सफलतापूर्वक सहेजा गया",
       updated: "निवासी सफलतापूर्वक अपडेट किया गया",
@@ -205,6 +235,14 @@ const residentTranslations: Record<
     loading: "રહેવાસીઓ લોડ થઈ રહ્યા છે...",
     searchPlaceholder: "નામ, મોબાઇલ, ઇમેઇલ અથવા મિલકત નંબરથી શોધો...",
     statuses: { active: "સક્રિય", inactive: "નિષ્ક્રિય" },
+    showArchived: "આર્કાઇવ કરેલ બતાવો",
+    showingArchived: "આર્કાઇવ કરેલ બતાવી રહ્યું છે",
+    exportExcel: "Excel નિકાસ કરો",
+    exporting: "નિકાસ થઈ રહ્યું છે...",
+    importCsv: "CSV આયાત કરો",
+    importing: "આયાત થઈ રહ્યું છે...",
+    archive: "આર્કાઇવ કરો",
+    restore: "પુનઃસ્થાપિત કરો",
     toasts: {
       created: "રહેવાસી સફળતાપૂર્વક સાચવ્યા",
       updated: "રહેવાસી સફળતાપૂર્વક અપડેટ થયા",
@@ -230,6 +268,10 @@ export default function ResidentsPage() {
   const canCreate = permissions.includes("resident.create");
   const canUpdate = permissions.includes("resident.update");
   const canChangeStatus = permissions.includes("resident.change_status");
+  const canArchive = false;
+  const canRestore = false;
+  const canImport = permissions.includes("resident.import");
+  const canExport = permissions.includes("resident.export");
   const canManageOwners = permissions.includes("property_owner.manage");
   const canManageTenants = permissions.includes("property_tenant.manage");
   const canManageFamily = permissions.includes("property_family_member.manage");
@@ -250,7 +292,33 @@ export default function ResidentsPage() {
   );
 
   // Search & 9 Filter states
+  const [filterOpen, setFilterOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const [filterFirstName, setFilterFirstName] = useState(
+    () => searchParams.get("first_name") || ""
+  );
+  const [filterLastName, setFilterLastName] = useState(
+    () => searchParams.get("last_name") || ""
+  );
+  const [filterResidentCode, setFilterResidentCode] = useState("");
+  const [filterEmail, setFilterEmail] = useState(
+    () => searchParams.get("email") || ""
+  );
+  const [filterMobile, setFilterMobile] = useState(
+    () => searchParams.get("mobile") || ""
+  );
+  const [filterCreatedAt, setFilterCreatedAt] = useState(
+    () => searchParams.get("created_at") || ""
+  );
+  const [filterUpdatedAt, setFilterUpdatedAt] = useState(
+    () => searchParams.get("updated_at") || ""
+  );
+  const [filterStatusUpdatedAt, setFilterStatusUpdatedAt] = useState(
+    () => searchParams.get("status_updated_at") || ""
+  );
+  const [filterMoveInDate, setFilterMoveInDate] = useState(
+    () => searchParams.get("move_in_date") || ""
+  );
   const [filterSocietyId, setFilterSocietyId] = useState("");
   const [filterResidentType, setFilterResidentType] = useState("");
   const [filterPropertyType, setFilterPropertyType] = useState("");
@@ -260,9 +328,16 @@ export default function ResidentsPage() {
   const [filterOccupancy, setFilterOccupancy] = useState("");
   const [filterOwnershipType, setFilterOwnershipType] = useState("");
   const [filterTenancyStatus, setFilterTenancyStatus] = useState("");
+  const [showArchived, setShowArchived] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const [appliedFilters, setAppliedFilters] = useState({
-    search: "",
+    search: searchParams.get("search") || "",
+    first_name: searchParams.get("first_name") || "",
+    last_name: searchParams.get("last_name") || "",
+    name: searchParams.get("name") || "",
+    email: searchParams.get("email") || "",
+    mobile: searchParams.get("mobile") || "",
     society_id: "",
     resident_type: "",
     property_type: "",
@@ -272,6 +347,10 @@ export default function ResidentsPage() {
     occupancy_status: "",
     ownership_type: "",
     tenancy_status: "",
+    created_at: searchParams.get("created_at") || "",
+    updated_at: searchParams.get("updated_at") || "",
+    status_updated_at: searchParams.get("status_updated_at") || "",
+    move_in_date: searchParams.get("move_in_date") || "",
   });
 
   const { data: societyOptionsRes } = useGetSocietyOptionsQuery(undefined, {
@@ -287,6 +366,11 @@ export default function ResidentsPage() {
   const { data: residentsRes, isLoading } = useGetResidentsQuery(
     {
       search: appliedFilters.search || undefined,
+      first_name: appliedFilters.first_name || undefined,
+      last_name: appliedFilters.last_name || undefined,
+      name: appliedFilters.name || undefined,
+      email: appliedFilters.email || undefined,
+      mobile: appliedFilters.mobile || undefined,
       society_id: appliedFilters.society_id || undefined,
       resident_type: appliedFilters.resident_type || undefined,
       property_type: appliedFilters.property_type || undefined,
@@ -296,6 +380,11 @@ export default function ResidentsPage() {
       occupancy_status: appliedFilters.occupancy_status || undefined,
       ownership_type: appliedFilters.ownership_type || undefined,
       tenancy_status: appliedFilters.tenancy_status || undefined,
+      created_at: appliedFilters.created_at || undefined,
+      updated_at: appliedFilters.updated_at || undefined,
+      status_updated_at: appliedFilters.status_updated_at || undefined,
+      move_in_date: appliedFilters.move_in_date || undefined,
+      archived: showArchived ? "true" : undefined,
       page,
       limit,
     },
@@ -316,13 +405,21 @@ export default function ResidentsPage() {
     useUpdateResidentMutation();
   const [updateResidentStatus, { isLoading: isUpdatingStatus }] =
     useUpdateResidentStatusMutation();
+  const [archiveResident, { isLoading: isArchiving }] = useArchiveResidentMutation();
+  const [archiveTarget, setArchiveTarget] = useState<Resident | null>(null);
+  const [restoreResident] = useRestoreResidentMutation();
+  const [importResidents, { isLoading: isImporting }] = useImportResidentsMutation();
+  const [deleteResident] = useDeleteResidentMutation();
 
   // Add / Edit Modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Resident | null>(null);
   const [existingResidentId, setExistingResidentId] = useState("");
+  const [hasSeparateAddress, setHasSeparateAddress] = useState(false);
   const [formState, setFormState] = useState({
     society_id: "",
+    first_name: "",
+    last_name: "",
     name: "",
     mobile: "",
     email: "",
@@ -372,6 +469,28 @@ export default function ResidentsPage() {
 
   const [statusTarget, setStatusTarget] = useState<Resident | null>(null);
   const [nextStatus, setNextStatus] = useState<ResidentStatus>("active");
+  const [deleteTarget, setDeleteTarget] = useState<Resident | null>(null);
+  const [permanentDelete, setPermanentDelete] = useState(false);
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      if (permanentDelete) {
+        await deleteResident(deleteTarget.id).unwrap();
+        toast.success("Resident deleted permanently");
+      } else {
+        await updateResidentStatus({
+          id: deleteTarget.id,
+          status: "inactive",
+        }).unwrap();
+        toast.success(t.toasts.statusUpdated);
+      }
+      setDeleteTarget(null);
+      setPermanentDelete(false);
+    } catch {
+      toast.error(t.toasts.statusFailed);
+    }
+  };
 
   const openCreateModal = (preselectedResident?: Resident) => {
     setEditingItem(null);
@@ -408,8 +527,11 @@ export default function ResidentsPage() {
   const openEditModal = (item: Resident) => {
     setEditingItem(item);
     setExistingResidentId("");
+    setHasSeparateAddress(Boolean(item.residential_address));
     setFormState({
       society_id: String(item.society_id),
+      first_name: item.first_name || item.name.split(/\s+/)[0] || "",
+      last_name: item.last_name ?? (item.name.split(/\s+/).slice(1).join(" ") || ""),
       name: item.name,
       mobile: item.mobile,
       email: item.email || "",
@@ -447,7 +569,9 @@ export default function ResidentsPage() {
         await updateResident({
           id: editingItem.id,
           body: {
-            name: formState.name.trim(),
+            first_name: formState.first_name.trim(),
+            last_name: formState.last_name.trim() || null,
+            name: `${formState.first_name.trim()} ${formState.last_name.trim()}`.trim(),
             mobile: formState.mobile.trim(),
             email: formState.email.trim() || null,
             profile_image: formState.profile_image.trim() || null,
@@ -456,6 +580,34 @@ export default function ResidentsPage() {
             notes: formState.notes.trim() || null,
           },
         }).unwrap();
+        if (
+          formState.property_id &&
+          Number(formState.property_id) !== (editingItem.property_id ?? 0)
+        ) {
+          await createResident({
+            ...(formState.society_id
+              ? { society_id: Number(formState.society_id) }
+              : {}),
+            existing_resident_id: editingItem.id,
+            name: formState.name.trim(),
+            mobile: formState.mobile.trim(),
+            property_id: Number(formState.property_id),
+            resident_type: formState.resident_type,
+            ownership_percentage: formState.ownership_percentage
+              ? Number(formState.ownership_percentage)
+              : 100,
+            start_date: formState.start_date || null,
+            end_date: formState.end_date || null,
+            monthly_rent: formState.monthly_rent
+              ? Number(formState.monthly_rent)
+              : null,
+            agreement_file: formState.agreement_file.trim() || null,
+            relationship: formState.relationship,
+            related_to_resident_id: formState.related_to_resident_id
+              ? Number(formState.related_to_resident_id)
+              : null,
+          }).unwrap();
+        }
         toast.success(t.toasts.updated);
       } else {
         await createResident({
@@ -524,8 +676,13 @@ export default function ResidentsPage() {
 
   const applyFilters = () => {
     setPage(1);
-    setAppliedFilters({
-      search: searchText,
+    const nextFilters = {
+      search: filterResidentCode || searchText,
+      first_name: filterFirstName,
+      last_name: filterLastName,
+      name: "",
+      email: filterEmail,
+      mobile: filterMobile,
       society_id: filterSocietyId,
       resident_type: filterResidentType,
       property_type: filterPropertyType,
@@ -535,12 +692,32 @@ export default function ResidentsPage() {
       occupancy_status: filterOccupancy,
       ownership_type: filterOwnershipType,
       tenancy_status: filterTenancyStatus,
+      created_at: filterCreatedAt,
+      updated_at: filterUpdatedAt,
+      status_updated_at: filterStatusUpdatedAt,
+      move_in_date: filterMoveInDate,
+    };
+    setAppliedFilters(nextFilters);
+    const params = new URLSearchParams();
+    Object.entries(nextFilters).forEach(([k, v]) => {
+      if (v) params.set(k, v);
     });
+    const qs = params.toString();
+    router.replace(qs ? `/admin/residents?${qs}` : "/admin/residents");
   };
 
   const clearFilters = () => {
     setPage(1);
     setSearchText("");
+    setFilterFirstName("");
+    setFilterLastName("");
+    setFilterResidentCode("");
+    setFilterEmail("");
+    setFilterMobile("");
+    setFilterCreatedAt("");
+    setFilterUpdatedAt("");
+    setFilterStatusUpdatedAt("");
+    setFilterMoveInDate("");
     setFilterSocietyId("");
     setFilterResidentType("");
     setFilterPropertyType("");
@@ -552,6 +729,11 @@ export default function ResidentsPage() {
     setFilterTenancyStatus("");
     setAppliedFilters({
       search: "",
+      first_name: "",
+      last_name: "",
+      name: "",
+      email: "",
+      mobile: "",
       society_id: "",
       resident_type: "",
       property_type: "",
@@ -561,7 +743,12 @@ export default function ResidentsPage() {
       occupancy_status: "",
       ownership_type: "",
       tenancy_status: "",
+      created_at: "",
+      updated_at: "",
+      status_updated_at: "",
+      move_in_date: "",
     });
+    router.replace("/admin/residents");
   };
 
   const columns: AdminTableColumn<Resident>[] = [
@@ -571,23 +758,22 @@ export default function ResidentsPage() {
       render: (_item, index) => (page - 1) * limit + index + 1,
     },
     {
+      key: "resident_code",
+      header: lang === "hi" ? "निवासी कोड" : lang === "gu" ? "રહેવાસી કોડ" : "Resident Code",
+      render: (item) =>
+        item.resident_code ? `${item.resident_code} (#${item.id})` : `RES-${item.id}`,
+    },
+    {
       key: "name",
       header: t.residentName,
       render: (item) => (
-        <div className="flex items-center gap-2">
-          {item.profile_image ? (
-            <img
-              src={item.profile_image}
-              alt={item.name}
-              className="h-7 w-7 rounded-full object-cover"
-            />
-          ) : (
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">
-              {item.name.charAt(0).toUpperCase()}
-            </span>
-          )}
-          <span className="font-semibold text-slate-800">{item.name}</span>
-        </div>
+        <button
+          type="button"
+          onClick={() => setViewTargetId(item.id)}
+          className="cursor-pointer font-semibold text-emerald-700 hover:underline"
+        >
+          {item.name}
+        </button>
       ),
     },
     {
@@ -596,45 +782,9 @@ export default function ResidentsPage() {
       render: (item) => item.mobile,
     },
     {
-      key: "society_name",
-      header: t.societyName,
-      render: (item) => item.society_name || "—",
-    },
-    {
-      key: "property_number",
-      header: t.propertyNumber,
-      render: (item) => item.property_number || "—",
-    },
-    {
-      key: "resident_type",
-      header: t.residentType,
-      render: (item) =>
-        item.resident_type ? (
-          <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">
-            {RESIDENT_TYPE_LABELS[item.resident_type] || item.resident_type}
-          </span>
-        ) : (
-          "—"
-        ),
-    },
-    {
-      key: "ownership_percentage",
-      header: t.ownershipShare,
-      render: (item) =>
-        item.resident_type === "primary_owner" ||
-        item.resident_type === "co_owner"
-          ? `${item.ownership_percentage ?? 100}%`
-          : "—",
-    },
-    {
-      key: "relationship",
-      header: t.relationship,
-      render: (item) =>
-        item.resident_type === "family_member" && item.relationship ? (
-          <span className="capitalize">{item.relationship}</span>
-        ) : (
-          "—"
-        ),
+      key: "email",
+      header: lang === "hi" ? "ईमेल" : lang === "gu" ? "ઇમેઇલ" : "Email",
+      render: (item) => item.email || "—",
     },
     {
       key: "status",
@@ -649,112 +799,6 @@ export default function ResidentsPage() {
         >
           {t.statuses[item.status]}
         </span>
-      ),
-    },
-    {
-      key: "actions",
-      header: t.actions,
-      render: (item) => (
-        <div className="flex flex-wrap items-center gap-1.5">
-          {canView && (
-            <button
-              type="button"
-              onClick={() => setViewTargetId(item.id)}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                />
-              </svg>
-              {t.view}
-            </button>
-          )}
-          {canUpdate && (
-            <button
-              type="button"
-              onClick={() => openEditModal(item)}
-              className="inline-flex items-center gap-1 rounded-md border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-medium text-sky-700 hover:bg-sky-100"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                />
-              </svg>
-              {t.edit}
-            </button>
-          )}
-          {canManageProperties && (
-            <button
-              type="button"
-              onClick={() => openCreateModal(item)}
-              className="inline-flex items-center gap-1 rounded-md border border-violet-200 bg-violet-50 px-2.5 py-1 text-xs font-medium text-violet-700 hover:bg-violet-100"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                />
-              </svg>
-              {t.manageProps}
-            </button>
-          )}
-          {canChangeStatus && (
-            <button
-              type="button"
-              onClick={() => {
-                setStatusTarget(item);
-                setNextStatus(
-                  item.status === "active" ? "inactive" : "active"
-                );
-              }}
-              className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 hover:bg-amber-100"
-            >
-              <svg
-                className="h-3.5 w-3.5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                />
-              </svg>
-              {t.statusBtn}
-            </button>
-          )}
-        </div>
       ),
     },
   ];
@@ -772,6 +816,90 @@ export default function ResidentsPage() {
         onAddClick={canCreate ? () => openCreateModal() : undefined}
         columns={columns}
         data={residents}
+        actionsHeader={t.actions}
+        renderActions={(item) => (
+          <div className="flex flex-nowrap items-center justify-end gap-1.5 whitespace-nowrap">
+            {canView && (
+              <button
+                type="button"
+                onClick={() => setViewTargetId(item.id)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-sky-200 bg-sky-50/40 px-2.5 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                {t.view}
+              </button>
+            )}
+            {canUpdate && (
+              <button
+                type="button"
+                onClick={() => openEditModal(item)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                {t.edit}
+              </button>
+            )}
+            {canChangeStatus && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusTarget(item);
+                  setNextStatus(item.status === "active" ? "inactive" : "active");
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-200 bg-amber-50/40 px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {t.statusBtn}
+              </button>
+            )}
+            {!showArchived && canArchive && (
+              <button
+                type="button"
+                onClick={() => setArchiveTarget(item)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                {t.archive}
+              </button>
+            )}
+            {showArchived && canRestore && (
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!confirm(`Restore resident "${item.name}"?`)) return;
+                  try {
+                    await restoreResident(item.id).unwrap();
+                    toast.success("Resident restored successfully");
+                  } catch (err: unknown) {
+                    const msg = (err as { data?: { message?: string } })?.data?.message || "Failed to restore resident";
+                    toast.error(msg);
+                  }
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+              >
+                {t.restore}
+              </button>
+            )}
+            {canChangeStatus && (
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(item)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-200 bg-rose-50/40 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                {lang === "hi" ? "हटाएं" : lang === "gu" ? "કાઢી નાખો" : "Delete"}
+              </button>
+            )}
+          </div>
+        )}
         rowKey={(item) => item.row_key || item.id}
         isLoading={isLoading}
         loadingText={t.loading}
@@ -784,25 +912,170 @@ export default function ResidentsPage() {
           setLimit(l);
           setPage(1);
         }}
+        activeFilterCount={
+          [
+            appliedFilters.search,
+            appliedFilters.society_id,
+            appliedFilters.resident_type,
+            appliedFilters.property_type,
+            appliedFilters.property_number,
+            appliedFilters.structure_id,
+            appliedFilters.status,
+            appliedFilters.occupancy_status,
+            appliedFilters.ownership_type,
+            appliedFilters.tenancy_status,
+          ].filter(Boolean).length
+        }
+        filterOpen={filterOpen}
+        onToggleFilter={() => setFilterOpen((prev) => !prev)}
+        onApplyFilters={applyFilters}
+        onClearFilters={clearFilters}
+        deleteModalOpen={!!deleteTarget}
+        deleteModalTitle="Delete Resident"
+        deleteModalMessage={
+          deleteTarget ? (
+            <div className="space-y-3">
+              <p>
+                Are you sure you want to{" "}
+                {permanentDelete ? "permanently delete" : "deactivate"}{" "}
+                <strong className="text-slate-900">{deleteTarget.name}</strong>?
+              </p>
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-rose-700">
+                <input
+                  type="checkbox"
+                  checked={permanentDelete}
+                  onChange={(e) => setPermanentDelete(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"
+                />
+                <span>Delete permanently</span>
+              </label>
+            </div>
+          ) : null
+        }
+        onCloseDeleteModal={() => {
+          setDeleteTarget(null);
+          setPermanentDelete(false);
+        }}
+        onConfirmDelete={handleDelete}
         filterContent={
           <div className="space-y-3">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-600">
-                  Search
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "निवासी कोड" : lang === "gu" ? "રહેવાસી કોડ" : "Resident Code"}
                 </label>
                 <input
                   type="text"
-                  value={searchText}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  placeholder={t.searchPlaceholder}
+                  value={filterResidentCode}
+                  onChange={(e) => setFilterResidentCode(e.target.value)}
+                  placeholder={lang === "hi" ? "निवासी कोड" : lang === "gu" ? "રહેવાસી કોડ" : "Resident Code"}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "पहला नाम" : lang === "gu" ? "પ્રથમ નામ" : "First Name"}
+                </label>
+                <input
+                  type="text"
+                  value={filterFirstName}
+                  onChange={(e) => setFilterFirstName(e.target.value)}
+                  placeholder={lang === "hi" ? "पहला नाम" : lang === "gu" ? "પ્રથમ નામ" : "First Name"}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "अंतिम नाम" : lang === "gu" ? "અટક" : "Last Name"}
+                </label>
+                <input
+                  type="text"
+                  value={filterLastName}
+                  onChange={(e) => setFilterLastName(e.target.value)}
+                  placeholder={lang === "hi" ? "अंतिम नाम" : lang === "gu" ? "અટક" : "Last Name"}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "ईमेल" : lang === "gu" ? "ઇમેઇલ" : "Email"}
+                </label>
+                <input
+                  type="text"
+                  value={filterEmail}
+                  onChange={(e) => setFilterEmail(e.target.value)}
+                  placeholder={lang === "hi" ? "ईमेल" : lang === "gu" ? "ઇમેઇલ" : "Email"}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t.mobile}
+                </label>
+                <input
+                  type="text"
+                  value={filterMobile}
+                  onChange={(e) => setFilterMobile(e.target.value)}
+                  placeholder={t.mobile}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "निर्माण तिथि" : lang === "gu" ? "બનાવ્યાની તારીખ" : "Created At"}
+                </label>
+                <input
+                  type="date"
+                  value={filterCreatedAt}
+                  onChange={(e) => setFilterCreatedAt(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "अद्यतन तिथि" : lang === "gu" ? "અપડેટ તારીખ" : "Updated At"}
+                </label>
+                <input
+                  type="date"
+                  value={filterUpdatedAt}
+                  onChange={(e) => setFilterUpdatedAt(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "स्थिति अपडेट समय" : lang === "gu" ? "સ્થિતિ અપડેટ સમય" : "Status Updated At"}
+                </label>
+                <input
+                  type="date"
+                  value={filterStatusUpdatedAt}
+                  onChange={(e) => setFilterStatusUpdatedAt(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "प्रवेश तिथि" : lang === "gu" ? "પ્રવેશ તારીખ" : "Move-in Date"}
+                </label>
+                <input
+                  type="date"
+                  value={filterMoveInDate}
+                  onChange={(e) => setFilterMoveInDate(e.target.value)}
                   className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
 
               {isSuperAdmin && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-600">
+                  <label className="block text-xs font-semibold text-slate-700">
                     {t.societyName}
                   </label>
                   <SearchableSelect
@@ -825,7 +1098,7 @@ export default function ResidentsPage() {
               )}
 
               <div>
-                <label className="block text-xs font-medium text-slate-600">
+                <label className="block text-xs font-semibold text-slate-700">
                   {t.residentType}
                 </label>
                 <SearchableSelect
@@ -834,18 +1107,18 @@ export default function ResidentsPage() {
                   placeholder={t.all}
                   options={[
                     { label: t.all, value: "" },
-                    { label: "Primary Owner", value: "primary_owner" },
-                    { label: "Co-owner", value: "co_owner" },
-                    { label: "Tenant", value: "tenant" },
-                    { label: "Family Member", value: "family_member" },
+                    { label: lang === "hi" ? "प्राथमिक मालिक" : lang === "gu" ? "પ્રાથમિક માલિક" : "Primary Owner", value: "primary_owner" },
+                    { label: lang === "hi" ? "सह-मालिक" : lang === "gu" ? "સહ-માલિક" : "Co-owner", value: "co_owner" },
+                    { label: lang === "hi" ? "किरायेदार" : lang === "gu" ? "ભાડૂઆત" : "Tenant", value: "tenant" },
+                    { label: lang === "hi" ? "परिवार का सदस्य" : lang === "gu" ? "પરિવારના સભ્ય" : "Family Member", value: "family_member" },
                   ]}
                   onChange={(val) => setFilterResidentType(val)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600">
-                  Property Type
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "संपत्ति प्रकार" : lang === "gu" ? "મિલકત પ્રકાર" : "Property Type"}
                 </label>
                 <SearchableSelect
                   searchable={false}
@@ -853,19 +1126,19 @@ export default function ResidentsPage() {
                   placeholder={t.all}
                   options={[
                     { label: t.all, value: "" },
-                    { label: "Flat", value: "flat" },
-                    { label: "Row House", value: "row_house" },
-                    { label: "Bungalow", value: "bungalow" },
-                    { label: "Shop", value: "shop" },
-                    { label: "Office", value: "office" },
-                    { label: "Other", value: "other" },
+                    { label: lang === "hi" ? "फ्लैट" : lang === "gu" ? "ફ્લેટ" : "Flat", value: "flat" },
+                    { label: lang === "hi" ? "रो हाउस" : lang === "gu" ? "રો હાઉસ" : "Row House", value: "row_house" },
+                    { label: lang === "hi" ? "बंगला" : lang === "gu" ? "બંગલો" : "Bungalow", value: "bungalow" },
+                    { label: lang === "hi" ? "दुकान" : lang === "gu" ? "દુકાન" : "Shop", value: "shop" },
+                    { label: lang === "hi" ? "कार्यालय" : lang === "gu" ? "ઓફિસ" : "Office", value: "office" },
+                    { label: lang === "hi" ? "अन्य" : lang === "gu" ? "અન્ય" : "Other", value: "other" },
                   ]}
                   onChange={(val) => setFilterPropertyType(val)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600">
+                <label className="block text-xs font-semibold text-slate-700">
                   {t.propertyNumber}
                 </label>
                 <input
@@ -877,8 +1150,8 @@ export default function ResidentsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600">
-                  Structure
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "संरचना" : lang === "gu" ? "માળખું" : "Structure"}
                 </label>
                 <SearchableSelect
                   searchable={true}
@@ -896,8 +1169,8 @@ export default function ResidentsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600">
-                  Resident Status
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "निवासी स्थिति" : lang === "gu" ? "રહેવાસી સ્થિતિ" : "Resident Status"}
                 </label>
                 <SearchableSelect
                   searchable={false}
@@ -913,8 +1186,8 @@ export default function ResidentsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600">
-                  Property Occupancy
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "संपत्ति अधिभोग" : lang === "gu" ? "મિલકત વપરાશ" : "Property Occupancy"}
                 </label>
                 <SearchableSelect
                   searchable={false}
@@ -922,16 +1195,16 @@ export default function ResidentsPage() {
                   placeholder={t.all}
                   options={[
                     { label: t.all, value: "" },
-                    { label: "Occupied", value: "occupied" },
-                    { label: "Vacant", value: "vacant" },
+                    { label: lang === "hi" ? "अधिकृत" : lang === "gu" ? "ભરેલું" : "Occupied", value: "occupied" },
+                    { label: lang === "hi" ? "खाली" : lang === "gu" ? "ખાલી" : "Vacant", value: "vacant" },
                   ]}
                   onChange={(val) => setFilterOccupancy(val)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600">
-                  Ownership Type
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "स्वामित्व प्रकार" : lang === "gu" ? "માલિકી પ્રકાર" : "Ownership Type"}
                 </label>
                 <SearchableSelect
                   searchable={false}
@@ -939,16 +1212,16 @@ export default function ResidentsPage() {
                   placeholder={t.all}
                   options={[
                     { label: t.all, value: "" },
-                    { label: "Primary", value: "primary" },
-                    { label: "Co-owner", value: "co_owner" },
+                    { label: lang === "hi" ? "प्राथमिक" : lang === "gu" ? "પ્રાથમિક" : "Primary", value: "primary" },
+                    { label: lang === "hi" ? "सह-मालिक" : lang === "gu" ? "સહ-માલિક" : "Co-owner", value: "co_owner" },
                   ]}
                   onChange={(val) => setFilterOwnershipType(val)}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600">
-                  Tenancy Status
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "किरायेदारी स्थिति" : lang === "gu" ? "ભાડૂઆત સ્થિતિ" : "Tenancy Status"}
                 </label>
                 <SearchableSelect
                   searchable={false}
@@ -956,31 +1229,144 @@ export default function ResidentsPage() {
                   placeholder={t.all}
                   options={[
                     { label: t.all, value: "" },
-                    { label: "Active", value: "active" },
-                    { label: "Inactive", value: "inactive" },
+                    { label: t.statuses.active, value: "active" },
+                    { label: t.statuses.inactive, value: "inactive" },
                   ]}
                   onChange={(val) => setFilterTenancyStatus(val)}
                 />
               </div>
             </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={applyFilters}
-                className="rounded-md bg-emerald-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700"
-              >
-                {t.apply}
-              </button>
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="rounded-md border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                {t.clear}
-              </button>
-            </div>
           </div>
+        }
+        filterActions={
+          <>
+            {canExport && (
+              <button
+                type="button"
+                disabled={isExporting}
+                onClick={async () => {
+                  if (isExporting) return;
+                  setIsExporting(true);
+                  try {
+                    const base =
+                      process.env.NEXT_PUBLIC_API_URL ||
+                      "http://localhost:5000/api";
+                    const params = new URLSearchParams();
+                    Object.entries(appliedFilters).forEach(([k, v]) => {
+                      if (v !== undefined && v !== null && v !== "") {
+                        params.append(k, String(v));
+                      }
+                    });
+                    const qs = params.toString();
+                    const url = `${base}/residents/export${qs ? `?${qs}` : ""}`;
+                    const res = await fetch(url, {
+                      method: "GET",
+                      credentials: "include",
+                    });
+                    if (!res.ok) {
+                      const errData = await res.json().catch(() => null);
+                      throw new Error(
+                        errData?.message || "Failed to export residents"
+                      );
+                    }
+                    const blob = await res.blob();
+                    const disposition =
+                      res.headers.get("Content-Disposition") || "";
+                    const match = disposition.match(/filename="?([^"]+)"?/i);
+                    const today = new Date().toISOString().slice(0, 10);
+                    const filename =
+                      match?.[1] || `Society360_Residents_${today}.xlsx`;
+                    const blobUrl = window.URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = blobUrl;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(blobUrl);
+                    toast.success("Residents exported successfully");
+                  } catch (err) {
+                    const message =
+                      err instanceof Error
+                        ? err.message
+                        : "Failed to export residents";
+                    toast.error(message);
+                  } finally {
+                    setIsExporting(false);
+                  }
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <svg
+                  className="h-3.5 w-3.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" x2="12" y1="15" y2="3" />
+                </svg>
+                {isExporting ? t.exporting : t.exportExcel}
+              </button>
+            )}
+            {canImport && (
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">
+                <svg
+                  className="h-3.5 w-3.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" x2="12" y1="3" y2="15" />
+                </svg>
+                {isImporting ? t.importing : t.importCsv}
+                <input
+                  type="file"
+                  accept=".csv"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const text = await file.text();
+                    const lines = text.split(/\r?\n/).filter((l) => l.trim());
+                    if (lines.length < 2) {
+                      toast.error("CSV must have a header row and at least one data row");
+                      return;
+                    }
+                    const headers = lines[0].split(",").map((h) => h.replace(/^"|"$/g, "").trim().toLowerCase());
+                    const rows = lines.slice(1).map((line) => {
+                      const cols = line.split(",").map((c) => c.replace(/^"|"$/g, "").trim());
+                      const obj: Record<string, string> = {};
+                      headers.forEach((h, idx) => {
+                        obj[h] = cols[idx] || "";
+                      });
+                      return obj;
+                    });
+                    try {
+                      const res = await importResidents({
+                        society_id: filterSocietyId ? Number(filterSocietyId) : undefined,
+                        rows,
+                      }).unwrap();
+                      toast.success(res.message);
+                    } catch (err: unknown) {
+                      const msg = (err as { data?: { message?: string } })?.data?.message || "Import failed";
+                      toast.error(msg);
+                    }
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            )}
+          </>
         }
       />
 
@@ -990,30 +1376,56 @@ export default function ResidentsPage() {
         onClose={() => setModalOpen(false)}
         maxWidthClass="max-w-2xl"
       >
-        <h2 className="mb-3 text-base font-bold text-slate-900">
-          {editingItem ? t.editTitle : t.addTitle}
-        </h2>
+        <div className="mb-4 flex items-center justify-between border-b border-slate-300 pb-3">
+          <h2 className="text-lg font-bold text-slate-900">
+            {editingItem ? t.editTitle : t.addTitle}
+          </h2>
+          <button
+            type="button"
+            onClick={() => setModalOpen(false)}
+            className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          >
+            ✕
+          </button>
+        </div>
         <form
           onSubmit={handleFormSubmit}
-          className="max-h-[75vh] space-y-4 overflow-y-auto pr-1"
+          className="space-y-4"
         >
-          {/* A. Personal Information */}
-          <div className="rounded-lg border border-slate-200 p-3">
-            <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-600">
-              A. Personal Information
-            </h3>
-            <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  Full Name *
+                  {lang === "hi" ? "पहला नाम *" : lang === "gu" ? "પ્રથમ નામ *" : "First Name *"}
                 </label>
                 <input
                   type="text"
                   required={!existingResidentId}
                   disabled={!!existingResidentId}
-                  value={formState.name}
+                  value={formState.first_name}
                   onChange={(e) =>
-                    setFormState((p) => ({ ...p, name: e.target.value }))
+                    setFormState((p) => ({
+                      ...p,
+                      first_name: e.target.value,
+                      name: `${e.target.value} ${p.last_name}`.trim(),
+                    }))
+                  }
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "अंतिम नाम" : lang === "gu" ? "અટક" : "Last Name"}
+                </label>
+                <input
+                  type="text"
+                  disabled={!!existingResidentId}
+                  value={formState.last_name}
+                  onChange={(e) =>
+                    setFormState((p) => ({
+                      ...p,
+                      last_name: e.target.value,
+                      name: `${p.first_name} ${e.target.value}`.trim(),
+                    }))
                   }
                   className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
                 />
@@ -1047,301 +1459,29 @@ export default function ResidentsPage() {
                   className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Profile Image URL
-                </label>
-                <input
-                  type="text"
-                  disabled={!!existingResidentId}
-                  value={formState.profile_image}
-                  onChange={(e) =>
-                    setFormState((p) => ({ ...p, profile_image: e.target.value }))
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Residential Address
-                </label>
-                <input
-                  type="text"
-                  disabled={!!existingResidentId}
-                  value={formState.residential_address}
-                  onChange={(e) =>
-                    setFormState((p) => ({
-                      ...p,
-                      residential_address: e.target.value,
-                    }))
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  Resident Status
-                </label>
-                <SearchableSelect
-                  searchable={false}
-                  value={formState.status}
-                  options={[
-                    { label: t.statuses.active, value: "active" },
-                    { label: t.statuses.inactive, value: "inactive" },
-                  ]}
-                  onChange={(val) =>
-                    setFormState((p) => ({
-                      ...p,
-                      status: val as ResidentStatus,
-                    }))
-                  }
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* B. Property Information (for Add / Manage Properties) */}
-          {!editingItem && (
-            <div className="rounded-lg border border-slate-200 p-3">
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-600">
-                B. Property Information
-              </h3>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {isSuperAdmin && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700">
-                      Society *
-                    </label>
-                    <SearchableSelect
-                      value={formState.society_id}
-                      placeholder="Select Society"
-                      options={societyOptions.map((s) => ({
-                        label: `${s.name} (${s.society_code})`,
-                        value: String(s.id),
-                      }))}
-                      onChange={(val) =>
-                        setFormState((p) => ({
-                          ...p,
-                          society_id: val,
-                          property_id: "",
-                        }))
-                      }
-                    />
-                  </div>
-                )}
-
+              {!editingItem && (
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">
-                    Property Number
+                    {lang === "hi" ? "निवासी स्थिति" : lang === "gu" ? "રહેવાસી સ્થિતિ" : "Resident Status"}
                   </label>
                   <SearchableSelect
-                    searchable={true}
-                    value={formState.property_id}
-                    placeholder="Select Property"
+                    searchable={false}
+                    value={formState.status}
                     options={[
-                      { label: "None", value: "" },
-                      ...formProperties.map((p) => ({
-                        label: `${p.property_number} (${p.property_type})`,
-                        value: String(p.id),
-                      })),
+                      { label: t.statuses.active, value: "active" },
+                      { label: t.statuses.inactive, value: "inactive" },
                     ]}
                     onChange={(val) =>
                       setFormState((p) => ({
                         ...p,
-                        property_id: val,
-                        related_to_resident_id: "",
+                        status: val as ResidentStatus,
                       }))
                     }
                   />
                 </div>
-
-                {formState.property_id && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700">
-                      Resident Type *
-                    </label>
-                    <SearchableSelect
-                      searchable={false}
-                      value={formState.resident_type}
-                      options={[
-                        { label: "Primary Owner", value: "primary_owner" },
-                        { label: "Co-owner", value: "co_owner" },
-                        { label: "Tenant", value: "tenant" },
-                        { label: "Family Member", value: "family_member" },
-                      ]}
-                      onChange={(val) =>
-                        setFormState((p) => ({
-                          ...p,
-                          resident_type: val as ResidentType,
-                        }))
-                      }
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* C. Conditional Fields */}
-              {formState.property_id &&
-                (formState.resident_type === "primary_owner" ||
-                  formState.resident_type === "co_owner") && (
-                  <div className="mt-3 grid gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Ownership Share (%)
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        max="100"
-                        step="0.01"
-                        value={formState.ownership_percentage}
-                        onChange={(e) =>
-                          setFormState((p) => ({
-                            ...p,
-                            ownership_percentage: e.target.value,
-                          }))
-                        }
-                        className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Ownership Start Date *
-                      </label>
-                      <input
-                        type="date"
-                        required
-                        value={formState.start_date}
-                        onChange={(e) =>
-                          setFormState((p) => ({
-                            ...p,
-                            start_date: e.target.value,
-                          }))
-                        }
-                        className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-                )}
-
-              {formState.property_id &&
-                formState.resident_type === "tenant" && (
-                  <div className="mt-3 grid gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Lease Start Date *
-                      </label>
-                      <input
-                        type="date"
-                        required
-                        value={formState.start_date}
-                        onChange={(e) =>
-                          setFormState((p) => ({
-                            ...p,
-                            start_date: e.target.value,
-                          }))
-                        }
-                        className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Lease End Date
-                      </label>
-                      <input
-                        type="date"
-                        value={formState.end_date}
-                        onChange={(e) =>
-                          setFormState((p) => ({
-                            ...p,
-                            end_date: e.target.value,
-                          }))
-                        }
-                        className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Monthly Rent Amount
-                      </label>
-                      <input
-                        type="number"
-                        min="0"
-                        value={formState.monthly_rent}
-                        onChange={(e) =>
-                          setFormState((p) => ({
-                            ...p,
-                            monthly_rent: e.target.value,
-                          }))
-                        }
-                        className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Rental Agreement Document (URL)
-                      </label>
-                      <input
-                        type="text"
-                        value={formState.agreement_file}
-                        onChange={(e) =>
-                          setFormState((p) => ({
-                            ...p,
-                            agreement_file: e.target.value,
-                          }))
-                        }
-                        className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-                )}
-
-              {formState.property_id &&
-                formState.resident_type === "family_member" && (
-                  <div className="mt-3 grid gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Relationship *
-                      </label>
-                      <SearchableSelect
-                        searchable={false}
-                        value={formState.relationship}
-                        options={RELATIONSHIP_OPTIONS}
-                        onChange={(val) =>
-                          setFormState((p) => ({ ...p, relationship: val }))
-                        }
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700">
-                        Related To *
-                      </label>
-                      <SearchableSelect
-                        searchable={true}
-                        value={formState.related_to_resident_id}
-                        placeholder="Select Resident"
-                        options={propertyResidents.map((r) => ({
-                          label: `${r.name} (${r.mobile})`,
-                          value: String(r.id),
-                        }))}
-                        onChange={(val) =>
-                          setFormState((p) => ({
-                            ...p,
-                            related_to_resident_id: val,
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
-                )}
+              )}
             </div>
-          )}
 
-          {/* D. Additional Information */}
-          <div className="rounded-lg border border-slate-200 p-3">
-            <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-600">
-              D. Additional Information
-            </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
@@ -1356,35 +1496,65 @@ export default function ResidentsPage() {
                   className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
-              <div>
+              {isSuperAdmin && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Society *
+                  </label>
+                  <SearchableSelect
+                    value={formState.society_id}
+                    placeholder="Select Society"
+                    options={societyOptions.map((s) => ({
+                      label: `${s.name} (${s.society_code})`,
+                      value: String(s.id),
+                    }))}
+                    onChange={(val) =>
+                      setFormState((p) => ({
+                        ...p,
+                        society_id: val,
+                        property_id: "",
+                      }))
+                    }
+                  />
+                </div>
+              )}
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700">
                   Notes
                 </label>
-                <input
-                  type="text"
+                <textarea
+                  rows={3}
                   value={formState.notes}
                   onChange={(e) =>
                     setFormState((p) => ({ ...p, notes: e.target.value }))
                   }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
-          </div>
 
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
               {t.cancel}
             </button>
             <button
               type="submit"
               disabled={isCreating || isUpdating}
-              className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
             >
+              {editingItem ? (
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+              ) : (
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+              )}
               {isCreating || isUpdating
                 ? t.saving
                 : editingItem
@@ -1400,44 +1570,169 @@ export default function ResidentsPage() {
         open={!!viewTargetId}
         onClose={() => setViewTargetId(null)}
       >
-        <h2 className="mb-3 text-base font-bold text-slate-900">
-          {t.detailsTitle}
-        </h2>
+        <div className="mb-4 flex items-center justify-between border-b border-slate-300 pb-3">
+          <h2 className="text-lg font-bold text-slate-900">
+            {t.detailsTitle}
+          </h2>
+          <button
+            type="button"
+            onClick={() => setViewTargetId(null)}
+            className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          >
+            ✕
+          </button>
+        </div>
         {viewLoading || !viewTarget ? (
           <p className="py-4 text-sm text-slate-500">{t.loading}</p>
         ) : (
-          <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-            <div>
-              <p className="text-xs font-semibold text-slate-500">
-                {t.residentName}
-              </p>
-              <p className="mt-0.5 text-slate-800">{viewTarget.name}</p>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 p-4 text-sm sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "पहला नाम" : lang === "gu" ? "પ્રથમ નામ" : "First Name"}
+                </p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {viewTarget.first_name || viewTarget.name?.split(/\s+/)[0] || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "अंतिम नाम" : lang === "gu" ? "અટક" : "Last Name"}
+                </p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {viewTarget.last_name || viewTarget.name?.split(/\s+/).slice(1).join(" ") || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">{t.mobile}</p>
+                <p className="mt-0.5 text-slate-800">{viewTarget.mobile}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "ईमेल" : lang === "gu" ? "ઇમેઇલ" : "Email"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {viewTarget.email || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">{t.status}</p>
+                <p className="mt-0.5 text-slate-800">
+                  {t.statuses[viewTarget.status]}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "प्रवेश तिथि" : lang === "gu" ? "પ્રવેશ તારીખ" : "Move-in Date"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {viewTarget.move_in_date
+                    ? new Date(viewTarget.move_in_date).toLocaleDateString()
+                    : "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi"
+                    ? "प्रभावी तिथि"
+                    : lang === "gu"
+                      ? "અસરકારક તારીખ"
+                      : "Effective Date"}
+                </p>
+                <p className="mt-0.5 text-slate-700">
+                  {(viewTarget as unknown as { effective_date?: string | null })
+                    .effective_date
+                    ? new Date(
+                        (viewTarget as unknown as { effective_date: string })
+                          .effective_date
+                      ).toLocaleDateString()
+                    : "—"}
+                </p>
+              </div>
+              <div className="sm:col-span-2">
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {viewTarget.notes || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi"
+                    ? "बनाया गया"
+                    : lang === "gu"
+                      ? "બનાવ્યા તારીખ"
+                      : "Created At"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {formatDisplayDateTime(viewTarget.created_at)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi"
+                    ? "स्थिति अपडेट समय"
+                    : lang === "gu"
+                      ? "સ્થિતિ અપડેટ સમય"
+                      : "Status Updated At"}
+                </p>
+                <p className="mt-0.5 text-slate-700">
+                  {(viewTarget as unknown as { status_updated_at?: string | null })
+                    .status_updated_at
+                    ? new Date(
+                        (viewTarget as unknown as { status_updated_at: string })
+                          .status_updated_at
+                      ).toLocaleString()
+                    : "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi"
+                    ? "प्रभावी तिथि"
+                    : lang === "gu"
+                      ? "અસરકારક તારીખ"
+                      : "Effective Date"}
+                </p>
+                <p className="mt-0.5 text-slate-700">
+                  {(viewTarget as unknown as { effective_date?: string | null })
+                    .effective_date
+                    ? new Date(
+                        (viewTarget as unknown as { effective_date: string })
+                          .effective_date
+                      ).toLocaleDateString()
+                    : "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi"
+                    ? "अपडेट किया गया"
+                    : lang === "gu"
+                      ? "અપડેટ તારીખ"
+                      : "Updated At"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {formatDisplayDateTime(viewTarget.updated_at)}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs font-semibold text-slate-500">{t.mobile}</p>
-              <p className="mt-0.5 text-slate-800">{viewTarget.mobile}</p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-slate-500">Email</p>
-              <p className="mt-0.5 text-slate-800">{viewTarget.email || "—"}</p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-slate-500">{t.status}</p>
-              <p className="mt-0.5 text-slate-800">
-                {t.statuses[viewTarget.status]}
-              </p>
-            </div>
-            <div className="sm:col-span-2">
-              <p className="text-xs font-semibold text-slate-500">
-                Residential Address
-              </p>
-              <p className="mt-0.5 text-slate-800">
-                {viewTarget.residential_address || "—"}
-              </p>
-            </div>
-            <div className="sm:col-span-2">
-              <p className="text-xs font-semibold text-slate-500">Notes</p>
-              <p className="mt-0.5 text-slate-800">{viewTarget.notes || "—"}</p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setViewTargetId(null)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                {lang === "hi"
+                  ? "बंद करें"
+                  : lang === "gu"
+                    ? "બંધ કરો"
+                    : "Close"}
+              </button>
             </div>
           </div>
         )}
@@ -1447,14 +1742,33 @@ export default function ResidentsPage() {
       <AnimatedModal
         open={!!statusTarget}
         onClose={() => setStatusTarget(null)}
+        maxWidthClass="max-w-sm"
+        overflowVisible
       >
-        <h2 className="mb-3 text-base font-bold text-slate-900">
-          {t.statusModalTitle}
-        </h2>
+        <div className="mb-4 flex items-center justify-between border-b border-slate-300 pb-3">
+          <h2 className="text-lg font-bold text-slate-900">
+            {t.statusModalTitle}
+          </h2>
+          <button
+            type="button"
+            onClick={() => setStatusTarget(null)}
+            className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          >
+            ✕
+          </button>
+        </div>
         <form onSubmit={handleStatusSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              {t.status}
+              Current Status
+            </label>
+            <div className="mt-1 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700">
+              {statusTarget ? t.statuses[statusTarget.status] : "—"}
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              New Status
             </label>
             <SearchableSelect
               searchable={false}
@@ -1464,6 +1778,41 @@ export default function ResidentsPage() {
                 { label: t.statuses.inactive, value: "inactive" },
               ]}
               onChange={(val) => setNextStatus(val as ResidentStatus)}
+            />
+          </div>
+          {nextStatus === "inactive" && (
+            <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+              Deactivating this resident will not delete or end their existing ownership, tenancy, or family relationships. All relationship history will be preserved.
+            </div>
+          )}
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Reason for Change
+            </label>
+            <input
+              type="text"
+              placeholder="Optional reason..."
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Effective Date
+            </label>
+            <input
+              type="date"
+              defaultValue={new Date().toISOString().split("T")[0]}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Notes
+            </label>
+            <textarea
+              rows={2}
+              placeholder="Optional notes..."
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2">
@@ -1477,12 +1826,63 @@ export default function ResidentsPage() {
             <button
               type="submit"
               disabled={isUpdatingStatus}
-              className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
             >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
               {isUpdatingStatus ? t.saving : t.confirm}
             </button>
           </div>
         </form>
+      </AnimatedModal>
+
+      {/* Archive Confirmation Modal */}
+      <AnimatedModal
+        open={!!archiveTarget}
+        onClose={() => setArchiveTarget(null)}
+        maxWidthClass="max-w-sm"
+      >
+        <div className="mb-4 flex items-center justify-between border-b border-slate-300 pb-3">
+          <h2 className="text-lg font-bold text-slate-900">Archive Resident</h2>
+          <button
+            type="button"
+            onClick={() => setArchiveTarget(null)}
+            className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          >
+            ✕
+          </button>
+        </div>
+        <p className="text-sm text-slate-600">
+          Are you sure you want to archive <span className="font-semibold text-slate-900">{archiveTarget?.name}</span>? Their historical ownership, tenancy, and family records will be preserved.
+        </p>
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setArchiveTarget(null)}
+            className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            {t.cancel}
+          </button>
+          <button
+            type="button"
+            disabled={isArchiving}
+            onClick={async () => {
+              if (!archiveTarget) return;
+              try {
+                await archiveResident(archiveTarget.id).unwrap();
+                toast.success("Resident archived successfully");
+                setArchiveTarget(null);
+              } catch (err: unknown) {
+                const msg = (err as { data?: { message?: string } })?.data?.message || "Failed to archive resident";
+                toast.error(msg);
+              }
+            }}
+            className="cursor-pointer rounded-md bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+          >
+            {isArchiving ? t.saving : "Archive"}
+          </button>
+        </div>
       </AnimatedModal>
     </>
   );

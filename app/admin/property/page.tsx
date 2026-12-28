@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import AdminPageLayout, { type AdminTableColumn } from "@/components/AdminPageLayout";
 import AnimatedModal from "@/components/AnimatedModal";
 import { useLanguage, type Language } from "@/components/LanguageContext";
+import { formatDisplayDateTime } from "@/lib/dateFormat";
 import SearchableSelect from "@/components/SearchableSelect";
 import { useGetProfileQuery } from "@/store/api/auth.api";
 import {
@@ -419,6 +420,8 @@ export default function AdminPropertyPage() {
   const [filterStatus, setFilterStatus] = useState(initialStatus);
   const [filterCreatedAt, setFilterCreatedAt] = useState(initialCreatedAt);
   const [filterUpdatedAt, setFilterUpdatedAt] = useState(initialUpdatedAt);
+  const [filterStatusUpdatedAt, setFilterStatusUpdatedAt] = useState("");
+  const [filterOccupancyUpdatedAt, setFilterOccupancyUpdatedAt] = useState("");
 
   const [appliedFilters, setAppliedFilters] = useState({
     society_id: initialSocietyId,
@@ -433,6 +436,8 @@ export default function AdminPropertyPage() {
     property_status: initialStatus,
     created_at: initialCreatedAt,
     updated_at: initialUpdatedAt,
+    status_updated_at: "",
+    occupancy_updated_at: "",
   });
 
   const [page, setPage] = useState(initialPage);
@@ -451,6 +456,15 @@ export default function AdminPropertyPage() {
     }
     if (appliedFilters.property_type) {
       params.set("property_type", appliedFilters.property_type);
+    }
+    if (appliedFilters.bhk_type) {
+      params.set("bhk_type", appliedFilters.bhk_type);
+    }
+    if (appliedFilters.area.trim()) {
+      params.set("area", appliedFilters.area.trim());
+    }
+    if (appliedFilters.area_unit) {
+      params.set("area_unit", appliedFilters.area_unit);
     }
     if (appliedFilters.structure_id) {
       params.set("structure_id", appliedFilters.structure_id);
@@ -482,6 +496,8 @@ export default function AdminPropertyPage() {
     property_status: appliedFilters.property_status || undefined,
     created_at: appliedFilters.created_at || undefined,
     updated_at: appliedFilters.updated_at || undefined,
+    status_updated_at: appliedFilters.status_updated_at || undefined,
+    occupancy_updated_at: appliedFilters.occupancy_updated_at || undefined,
   });
 
   const { data: societyOptionsRes } = useGetSocietyOptionsQuery();
@@ -815,9 +831,33 @@ export default function AdminPropertyPage() {
     {
       key: "society_name",
       header: t.societyName,
-      render: (item) => (
-        <span className="text-slate-700">{item.society_name || "—"}</span>
-      ),
+      render: (item) => {
+        const themeColor = (item as unknown as { society_theme_color?: string | null })
+          .society_theme_color;
+        const hexMap: Record<string, string> = {
+          emerald: "#059669",
+          blue: "#2563eb",
+          indigo: "#4f46e5",
+          purple: "#9333ea",
+          rose: "#e11d48",
+          amber: "#d97706",
+          teal: "#0d9488",
+          slate: "#475569",
+          maroon: "#800000",
+          crimson: "#dc143c",
+        };
+        const resolvedColor = themeColor
+          ? hexMap[themeColor.toLowerCase()] || themeColor
+          : undefined;
+        return (
+          <span
+            className="font-semibold text-slate-700"
+            style={resolvedColor ? { color: resolvedColor } : undefined}
+          >
+            {item.society_name || "—"}
+          </span>
+        );
+      },
     },
     {
       key: "society_code",
@@ -909,14 +949,42 @@ export default function AdminPropertyPage() {
           }
         };
 
+        const themeColorRaw = (
+          item as unknown as { society_theme_color?: string | null }
+        ).society_theme_color;
+        const hexMap: Record<string, string> = {
+          emerald: "#059669",
+          blue: "#2563eb",
+          indigo: "#4f46e5",
+          purple: "#9333ea",
+          rose: "#e11d48",
+          amber: "#d97706",
+          teal: "#0d9488",
+          slate: "#475569",
+          maroon: "#800000",
+          crimson: "#dc143c",
+        };
+        const themeHex = themeColorRaw
+          ? hexMap[themeColorRaw.toLowerCase()] || themeColorRaw
+          : "#059669";
+
         if (isIndividual) {
           return (
-            <div className="min-w-[155px] rounded-xl border border-dashed border-rose-300 bg-rose-50/40 p-2">
+            <div
+              className="min-w-[155px] rounded-xl border border-dashed p-2"
+              style={{
+                borderColor: `${themeHex}66`,
+                backgroundColor: `${themeHex}12`,
+              }}
+            >
               <div className="mb-1.5 flex flex-col items-center gap-0.5 text-center">
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                    badgeStyles[item.property_type] || badgeStyles.other
-                  }`}
+                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
+                  style={{
+                    borderColor: `${themeHex}55`,
+                    backgroundColor: `${themeHex}18`,
+                    color: themeHex,
+                  }}
                 >
                   {renderTypeIcon(item.property_type)}
                   <span>
@@ -951,9 +1019,12 @@ export default function AdminPropertyPage() {
 
         return (
           <div
-            className={`min-w-[140px] rounded-xl border p-2 text-center ${
-              badgeStyles[item.property_type] || badgeStyles.other
-            }`}
+            className="min-w-[140px] rounded-xl border p-2 text-center"
+            style={{
+              borderColor: `${themeHex}55`,
+              backgroundColor: `${themeHex}12`,
+              color: themeHex,
+            }}
           >
             <div className="flex flex-col items-center gap-1">
               <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold shadow-2xs">
@@ -1066,6 +1137,8 @@ export default function AdminPropertyPage() {
             property_status: filterStatus,
             created_at: filterCreatedAt,
             updated_at: filterUpdatedAt,
+            status_updated_at: filterStatusUpdatedAt,
+            occupancy_updated_at: filterOccupancyUpdatedAt,
           });
         }}
         onClearFilters={() => {
@@ -1081,6 +1154,8 @@ export default function AdminPropertyPage() {
           setFilterStatus("");
           setFilterCreatedAt("");
           setFilterUpdatedAt("");
+          setFilterStatusUpdatedAt("");
+          setFilterOccupancyUpdatedAt("");
           setAppliedFilters({
             society_id: "",
             society_code: "",
@@ -1094,6 +1169,8 @@ export default function AdminPropertyPage() {
             property_status: "",
             created_at: "",
             updated_at: "",
+            status_updated_at: "",
+            occupancy_updated_at: "",
           });
           setPage(1);
         }}
@@ -1194,7 +1271,11 @@ export default function AdminPropertyPage() {
                     value: opt,
                   })),
                 ]}
-                onChange={(val) => setFilterBhkType(val)}
+                onChange={(val) => {
+                  setFilterBhkType(val);
+                  setAppliedFilters((prev) => ({ ...prev, bhk_type: val }));
+                  setPage(1);
+                }}
               />
             </div>
 
@@ -1301,6 +1382,36 @@ export default function AdminPropertyPage() {
                 type="date"
                 value={filterUpdatedAt}
                 onChange={(e) => setFilterUpdatedAt(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi"
+                  ? "स्थिति अपडेट समय"
+                  : lang === "gu"
+                    ? "સ્થિતિ અપડેટ સમય"
+                    : "Status Updated At"}
+              </label>
+              <input
+                type="date"
+                value={filterStatusUpdatedAt}
+                onChange={(e) => setFilterStatusUpdatedAt(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi"
+                  ? "अधिभोग अपडेट समय"
+                  : lang === "gu"
+                    ? "વપરાશ અપડેટ સમય"
+                    : "Occupancy Updated At"}
+              </label>
+              <input
+                type="date"
+                value={filterOccupancyUpdatedAt}
+                onChange={(e) => setFilterOccupancyUpdatedAt(e.target.value)}
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
@@ -1638,9 +1749,18 @@ export default function AdminPropertyPage() {
                         },
                       ]);
                     }}
-                    className="rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
                   >
-                    {t.addFloor}
+                    <svg
+                      className="h-3.5 w-3.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2.5}
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                    </svg>
+                    {t.addFloor.replace(/^\+\s*/, "")}
                   </button>
                 </div>
 
@@ -1672,9 +1792,22 @@ export default function AdminPropertyPage() {
                           onClick={() =>
                             setFloors((prev) => prev.filter((_, i) => i !== idx))
                           }
-                          className="rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
                         >
-                    {t.removeFloor}
+                          <svg
+                            className="h-3.5 w-3.5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth={2}
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                            />
+                          </svg>
+                          {t.removeFloor}
                         </button>
                       </div>
                     ))}
@@ -1716,48 +1849,52 @@ export default function AdminPropertyPage() {
               />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.occupancy}
-              </label>
-              <SearchableSelect
-                searchable={false}
-                value={formState.occupancy_status}
-                options={[
-                  { label: t.occupancies.vacant, value: "vacant" },
-                  { label: t.occupancies.occupied, value: "occupied" },
-                ]}
-                onChange={(val) =>
-                  setFormState((p) => ({
-                    ...p,
-                    occupancy_status: val as OccupancyStatus,
-                  }))
-                }
-              />
-            </div>
+            {!editingItem && (
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t.occupancy}
+                </label>
+                <SearchableSelect
+                  searchable={false}
+                  value={formState.occupancy_status}
+                  options={[
+                    { label: t.occupancies.vacant, value: "vacant" },
+                    { label: t.occupancies.occupied, value: "occupied" },
+                  ]}
+                  onChange={(val) =>
+                    setFormState((p) => ({
+                      ...p,
+                      occupancy_status: val as OccupancyStatus,
+                    }))
+                  }
+                />
+              </div>
+            )}
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.status}
-              </label>
-              <SearchableSelect
-                searchable={false}
-                value={formState.property_status}
-                options={[
-                  { label: t.statuses.active, value: "active" },
-                  { label: t.statuses.on_hold, value: "on_hold" },
-                  { label: t.statuses.inactive, value: "inactive" },
-                ]}
-                onChange={(val) =>
-                  setFormState((p) => ({
-                    ...p,
-                    property_status: val as PropertyStatus,
-                  }))
-                }
-              />
-            </div>
+            {!editingItem && (
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t.status}
+                </label>
+                <SearchableSelect
+                  searchable={false}
+                  value={formState.property_status}
+                  options={[
+                    { label: t.statuses.active, value: "active" },
+                    { label: t.statuses.on_hold, value: "on_hold" },
+                    { label: t.statuses.inactive, value: "inactive" },
+                  ]}
+                  onChange={(val) =>
+                    setFormState((p) => ({
+                      ...p,
+                      property_status: val as PropertyStatus,
+                    }))
+                  }
+                />
+              </div>
+            )}
 
-            {formState.property_status === "on_hold" && (
+            {!editingItem && formState.property_status === "on_hold" && (
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700">
                   {t.holdReason} *
@@ -1779,12 +1916,12 @@ export default function AdminPropertyPage() {
                 {t.notes}
               </label>
               <textarea
-                rows={2}
+                rows={3}
                 value={formState.notes}
                 onChange={(e) =>
                   setFormState((p) => ({ ...p, notes: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                className="mt-1 w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
 
@@ -1956,10 +2093,40 @@ export default function AdminPropertyPage() {
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-slate-500">
+                      {lang === "hi"
+                        ? "स्थिति अपडेट समय"
+                        : lang === "gu"
+                          ? "સ્થિતિ અપડેટ સમય"
+                          : "Status Updated At"}
+                    </p>
+                    <p className="mt-0.5 text-slate-800">
+                      {formatDisplayDateTime(
+                        (viewTarget as unknown as { status_updated_at?: string | null })
+                          .status_updated_at
+                      )}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500">
+                      {lang === "hi"
+                        ? "अधिभोग अपडेट समय"
+                        : lang === "gu"
+                          ? "વપરાશ અપડેટ સમય"
+                          : "Occupancy Updated At"}
+                    </p>
+                    <p className="mt-0.5 text-slate-800">
+                      {formatDisplayDateTime(
+                        (viewTarget as unknown as { occupancy_updated_at?: string | null })
+                          .occupancy_updated_at
+                      )}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500">
                       {t.createdAt}
                     </p>
                     <p className="mt-0.5 text-slate-800">
-                      {new Date(viewTarget.created_at).toLocaleString()}
+                      {formatDisplayDateTime(viewTarget.created_at)}
                     </p>
                   </div>
                   <div>
@@ -1967,7 +2134,7 @@ export default function AdminPropertyPage() {
                       {t.updatedAt}
                     </p>
                     <p className="mt-0.5 text-slate-800">
-                      {new Date(viewTarget.updated_at).toLocaleString()}
+                      {formatDisplayDateTime(viewTarget.updated_at)}
                     </p>
                   </div>
                 </div>
@@ -1975,8 +2142,11 @@ export default function AdminPropertyPage() {
                   <button
                     type="button"
                     onClick={() => setViewTargetId(null)}
-                    className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                   >
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                     {t.close}
                   </button>
                 </div>
@@ -2039,11 +2209,11 @@ export default function AdminPropertyPage() {
                     {t.holdReason} *
                   </label>
                   <textarea
-                    rows={2}
+                    rows={3}
                     required
                     value={statusHoldReason}
                     onChange={(e) => setStatusHoldReason(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                    className="mt-1 w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
                   />
                 </div>
               )}
@@ -2058,8 +2228,11 @@ export default function AdminPropertyPage() {
                 <button
                   type="submit"
                   disabled={isUpdatingStatus}
-                  className="cursor-pointer rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
                   {isUpdatingStatus ? t.saving : t.confirm}
                 </button>
               </div>
@@ -2125,8 +2298,11 @@ export default function AdminPropertyPage() {
                 <button
                   type="submit"
                   disabled={isUpdatingOccupancy}
-                  className="cursor-pointer rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
                   {isUpdatingOccupancy ? t.saving : t.confirm}
                 </button>
               </div>
