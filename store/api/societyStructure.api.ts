@@ -34,6 +34,9 @@ export interface SocietyStructureFilters {
   created_at?: string;
   updated_at?: string;
   status_updated_at?: string;
+  deleted_at?: string;
+  deleted_by?: string;
+  show_deleted?: string;
   flat?: boolean;
   page?: number;
   limit?: number;
@@ -123,6 +126,9 @@ export const societyStructureApi = api.injectEndpoints({
         if (filters?.created_at) params.set("created_at", filters.created_at);
         if (filters?.updated_at) params.set("updated_at", filters.updated_at);
         if (filters?.status_updated_at) params.set("status_updated_at", filters.status_updated_at);
+        if (filters?.deleted_at) params.set("deleted_at", filters.deleted_at);
+        if (filters?.deleted_by) params.set("deleted_by", filters.deleted_by);
+        if (filters?.show_deleted) params.set("show_deleted", filters.show_deleted);
         if (filters?.flat !== undefined) params.set("flat", String(filters.flat));
         if (filters?.page) params.set("page", String(filters.page));
         if (filters?.limit) params.set("limit", String(filters.limit));
@@ -188,14 +194,28 @@ export const societyStructureApi = api.injectEndpoints({
       invalidatesTags: ["SocietyStructures" as never],
     }),
 
-    deleteSocietyStructure: build.mutation<
+    restoreSocietyStructure: build.mutation<
       { success: boolean; message: string },
       number
     >({
       query: (id) => ({
-        url: `/society-structures/${id}`,
-        method: "DELETE",
+        url: `/society-structures/${id}/restore`,
+        method: "PATCH",
       }),
+      invalidatesTags: ["SocietyStructures" as never],
+    }),
+    deleteSocietyStructure: build.mutation<
+      { success: boolean; message: string },
+      number | { id: number; permanent?: boolean }
+    >({
+      query: (arg) => {
+        const id = typeof arg === "number" ? arg : arg.id;
+        const permanent = typeof arg === "number" ? false : Boolean(arg.permanent);
+        return {
+          url: `/society-structures/${id}${permanent ? "?permanent=true" : ""}`,
+          method: "DELETE",
+        };
+      },
       invalidatesTags: ["SocietyStructures" as never],
     }),
   }),
@@ -210,5 +230,6 @@ export const {
   useUpdateSocietyStructureMutation,
   useUpdateSocietyStructureStatusMutation,
   useReorderSocietyStructuresMutation,
+  useRestoreSocietyStructureMutation,
   useDeleteSocietyStructureMutation,
 } = societyStructureApi;

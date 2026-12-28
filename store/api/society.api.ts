@@ -118,11 +118,24 @@ export const societyApi = api.injectEndpoints({
         body: data,
       }),
     }),
-    deleteSociety: build.mutation<{ success: boolean; message: string }, number>({
+    restoreSociety: build.mutation<{ success: boolean; message: string }, number>({
       query: (id) => ({
-        url: `/societies/${id}`,
-        method: "DELETE",
+        url: `/societies/${id}/restore`,
+        method: "PATCH",
       }),
+    }),
+    deleteSociety: build.mutation<
+      { success: boolean; message: string },
+      number | { id: number; permanent?: boolean }
+    >({
+      query: (arg) => {
+        const id = typeof arg === "number" ? arg : arg.id;
+        const permanent = typeof arg === "number" ? false : Boolean(arg.permanent);
+        return {
+          url: `/societies/${id}${permanent ? "?permanent=true" : ""}`,
+          method: "DELETE",
+        };
+      },
     }),
     createSocietyAdmin: build.mutation<
       { success: boolean; message: string },
@@ -167,6 +180,7 @@ export const {
   useGetSocietiesQuery,
   useCreateSocietyMutation,
   useUpdateSocietyMutation,
+  useRestoreSocietyMutation,
   useDeleteSocietyMutation,
   useCreateSocietyAdminMutation,
   useUpdateSocietyAdminMutation,

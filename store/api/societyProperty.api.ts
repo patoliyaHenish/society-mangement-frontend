@@ -29,6 +29,9 @@ export interface PropertyFloor {
   updated_at?: string;
   status_updated_at?: string;
   occupancy_updated_at?: string;
+  deleted_at?: string;
+  deleted_by?: string;
+  show_deleted?: string;
 }
 
 export interface PropertyFloorInput {
@@ -76,6 +79,9 @@ export interface SocietyPropertyFilters {
   updated_at?: string;
   status_updated_at?: string;
   occupancy_updated_at?: string;
+  deleted_at?: string;
+  deleted_by?: string;
+  show_deleted?: string;
   sort_by?: string;
   sort_order?: "ASC" | "DESC";
   page?: number;
@@ -146,6 +152,9 @@ export const societyPropertyApi = api.injectEndpoints({
         if (filters?.updated_at) params.set("updated_at", filters.updated_at);
         if (filters?.status_updated_at) params.set("status_updated_at", filters.status_updated_at);
         if (filters?.occupancy_updated_at) params.set("occupancy_updated_at", filters.occupancy_updated_at);
+        if (filters?.deleted_at) params.set("deleted_at", filters.deleted_at);
+        if (filters?.deleted_by) params.set("deleted_by", filters.deleted_by);
+        if (filters?.show_deleted) params.set("show_deleted", filters.show_deleted);
         if (filters?.sort_by) params.set("sort_by", filters.sort_by);
         if (filters?.sort_order) params.set("sort_order", filters.sort_order);
         if (filters?.page) params.set("page", String(filters.page));
@@ -212,14 +221,28 @@ export const societyPropertyApi = api.injectEndpoints({
       invalidatesTags: ["SocietyProperties" as never],
     }),
 
-    deleteSocietyProperty: build.mutation<
+    restoreSocietyProperty: build.mutation<
       { success: boolean; message: string },
       number
     >({
       query: (id) => ({
-        url: `/society-properties/${id}`,
-        method: "DELETE",
+        url: `/society-properties/${id}/restore`,
+        method: "PATCH",
       }),
+      invalidatesTags: ["SocietyProperties" as never],
+    }),
+    deleteSocietyProperty: build.mutation<
+      { success: boolean; message: string },
+      number | { id: number; permanent?: boolean }
+    >({
+      query: (arg) => {
+        const id = typeof arg === "number" ? arg : arg.id;
+        const permanent = typeof arg === "number" ? false : Boolean(arg.permanent);
+        return {
+          url: `/society-properties/${id}${permanent ? "?permanent=true" : ""}`,
+          method: "DELETE",
+        };
+      },
       invalidatesTags: ["SocietyProperties" as never],
     }),
   }),
@@ -232,5 +255,6 @@ export const {
   useUpdateSocietyPropertyMutation,
   useUpdateSocietyPropertyStatusMutation,
   useUpdateSocietyPropertyOccupancyMutation,
+  useRestoreSocietyPropertyMutation,
   useDeleteSocietyPropertyMutation,
 } = societyPropertyApi;

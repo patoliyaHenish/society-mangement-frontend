@@ -20,6 +20,7 @@ import {
   useCreateSocietyAdminMutation,
   useUpdateSocietyAdminMutation,
   useDeleteSocietyMutation,
+  useRestoreSocietyMutation,
   useGetSocietiesQuery,
   useUpdateSocietyMutation,
 } from "@/store/api/society.api";
@@ -658,6 +659,27 @@ export default function AdminSocietiesPage() {
     null
   );
   const [deleteTarget, setDeleteTarget] = useState<Society | null>(null);
+  const [restoreTarget, setRestoreTarget] = useState<Society | null>(null);
+  const [permanentDelete, setPermanentDelete] = useState(false);
+  const [showDeleted, setShowDeleted] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("show_deleted") === "true"
+  );
+  const [filterDeletedAt, setFilterDeletedAt] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("deleted_at")) ||
+      ""
+  );
+  const [filterDeletedBy, setFilterDeletedBy] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("deleted_by")) ||
+      ""
+  );
+  const [appliedDeletedAt, setAppliedDeletedAt] = useState(filterDeletedAt);
+  const [appliedDeletedBy, setAppliedDeletedBy] = useState(filterDeletedBy);
   const [viewTarget, setViewTarget] = useState<Society | null>(null);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -714,6 +736,15 @@ export default function AdminSocietiesPage() {
         params.set(key, String(val).trim());
       }
     }
+    if (showDeleted) {
+      params.set("show_deleted", "true");
+    }
+    if (filterDeletedAt) {
+      params.set("deleted_at", filterDeletedAt);
+    }
+    if (filterDeletedBy) {
+      params.set("deleted_by", filterDeletedBy);
+    }
     router.replace(`/admin/societies?${params.toString()}`, {
       scroll: false,
     });
@@ -729,6 +760,8 @@ export default function AdminSocietiesPage() {
     e.preventDefault();
     setPage(1);
     setAppliedFilters(filterDraft);
+    setAppliedDeletedAt(filterDeletedAt);
+    setAppliedDeletedBy(filterDeletedBy);
     syncUrl(1, limit, filterDraft);
   };
 
@@ -736,7 +769,15 @@ export default function AdminSocietiesPage() {
     setPage(1);
     setFilterDraft(emptyFilters);
     setAppliedFilters(emptyFilters);
-    syncUrl(1, limit, emptyFilters);
+    setShowDeleted(false);
+    setFilterDeletedAt("");
+    setFilterDeletedBy("");
+    setAppliedDeletedAt("");
+    setAppliedDeletedBy("");
+    const params = new URLSearchParams();
+    params.set("page", "1");
+    params.set("limit", String(limit));
+    router.replace(`/admin/societies?${params.toString()}`, { scroll: false });
   };
 
   const activeFilterCount = Object.values(appliedFilters).filter(Boolean).length;
@@ -755,6 +796,8 @@ export default function AdminSocietiesPage() {
   const canCreate = perms.includes("societies.create");
   const canUpdate = perms.includes("societies.update");
   const canDelete = perms.includes("societies.delete");
+  const canRestore = perms.includes("societies.restore");
+  const canPermanentDelete = perms.includes("societies.permanent_delete");
   const canCreateAdmin = perms.includes("societies.create_admin");
   const canUpdateAdmin = perms.includes("societies.update_admin");
 
@@ -762,11 +805,22 @@ export default function AdminSocietiesPage() {
     data: societiesData,
     isLoading: societiesLoading,
     refetch,
-  } = useGetSocietiesQuery({ page, limit, ...appliedFilters }, { skip: !canView || !urlHydrated });
+  } = useGetSocietiesQuery(
+    {
+      page,
+      limit,
+      ...appliedFilters,
+      deleted_at: showDeleted ? appliedDeletedAt || undefined : undefined,
+      deleted_by: showDeleted ? appliedDeletedBy || undefined : undefined,
+      show_deleted: showDeleted ? "true" : undefined,
+    },
+    { skip: !canView || !urlHydrated }
+  );
 
   const [createSociety, { isLoading: isCreating }] = useCreateSocietyMutation();
   const [updateSociety, { isLoading: isUpdating }] = useUpdateSocietyMutation();
   const [deleteSociety, { isLoading: isDeleting }] = useDeleteSocietyMutation();
+  const [restoreSociety] = useRestoreSocietyMutation();
   const [createSocietyAdmin, { isLoading: isCreatingAdmin }] =
     useCreateSocietyAdminMutation();
   const [updateSocietyAdmin, { isLoading: isUpdatingAdmin }] =
@@ -832,9 +886,13 @@ export default function AdminSocietiesPage() {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
-      await deleteSociety(deleteTarget.id).unwrap();
+      await deleteSociety({
+        id: deleteTarget.id,
+        permanent: permanentDelete,
+      }).unwrap();
       toast.success(t.toasts.deleted);
       setDeleteTarget(null);
+      setPermanentDelete(false);
       refetch();
     } catch (err: unknown) {
       const rawMsg = (err as { data?: { message?: string } })?.data?.message;
@@ -939,15 +997,6 @@ export default function AdminSocietiesPage() {
       ),
     },
     {
-      key: "cityState",
-      header: t.cityState,
-      render: (s) => (
-        <span className="text-slate-600">
-          {s.city}, {s.state}
-        </span>
-      ),
-    },
-    {
       key: "theme_color",
       header: lang === "hi" ? "रंग" : lang === "gu" ? "રંગ" : "Color",
       render: (s) => {
@@ -983,6 +1032,45 @@ export default function AdminSocietiesPage() {
         </span>
       ),
     },
+    ...(showDeleted
+      ? [
+          {
+            key: "deleted_at",
+            header: lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At",
+            render: (s: Society) => {
+              const d = (s as unknown as { deleted_at?: string | null }).deleted_at;
+              if (!d) return "—";
+              const dt = new Date(d);
+              if (Number.isNaN(dt.getTime())) return "—";
+              const day = dt.getDate();
+              const sfx =
+                day % 10 === 1 && day !== 11
+                  ? "st"
+                  : day % 10 === 2 && day !== 12
+                    ? "nd"
+                    : day % 10 === 3 && day !== 13
+                      ? "rd"
+                      : "th";
+              const month = dt.toLocaleString("en-US", { month: "long" });
+              const year = dt.getFullYear();
+              const time = dt.toLocaleString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true,
+              });
+              return `${day}${sfx} ${month} ${year}, ${time}`;
+            },
+          },
+          {
+            key: "deleted_by",
+            header: lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By",
+            render: (s: Society) => {
+              const r = s as unknown as { deleted_by_name?: string | null; deleted_by?: number | string | null };
+              return r.deleted_by_name || r.deleted_by || "—";
+            },
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -997,11 +1085,66 @@ export default function AdminSocietiesPage() {
         filterOpen={filterOpen}
         onToggleFilter={() => setFilterOpen((prev) => !prev)}
         onApplyFilters={handleApplyFilters}
+        filterActions={
+          <button
+            type="button"
+            onClick={() => {
+              const next = !showDeleted;
+              setShowDeleted(next);
+              setPage(1);
+              const url = new URL(window.location.href);
+              if (next) url.searchParams.set("show_deleted", "true");
+              else url.searchParams.delete("show_deleted");
+              window.history.replaceState({}, "", url.toString());
+            }}
+            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
+              showDeleted
+                ? "border-rose-600 bg-rose-600 text-white hover:bg-rose-700"
+                : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+            }`}
+          >
+            <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            {lang === "hi"
+              ? showDeleted ? "सक्रिय दिखाएं" : "हटाए गए दिखाएं"
+              : lang === "gu"
+                ? showDeleted ? "સક્રિય બતાવો" : "કાઢી નાખેલા બતાવો"
+                : showDeleted ? "Show Active" : "Show Deleted"}
+          </button>
+        }
         onClearFilters={handleClearFilters}
         applyLabel={t.filters.apply}
         clearLabel={t.filters.clear}
         filterContent={
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {showDeleted && (
+              <>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    {lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At"}
+                  </label>
+                  <input
+                    type="date"
+                    value={filterDeletedAt}
+                    onChange={(e) => setFilterDeletedAt(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    {lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By"}
+                  </label>
+                  <input
+                    type="text"
+                    value={filterDeletedBy}
+                    onChange={(e) => setFilterDeletedBy(e.target.value)}
+                    placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  />
+                </div>
+              </>
+            )}
                   <div>
                     <label className="block text-xs font-semibold text-slate-700">
                       {t.code}
@@ -1157,7 +1300,7 @@ export default function AdminSocietiesPage() {
                           })
                         }
                         placeholder={t.filters.all}
-                        className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono outline-none focus:border-emerald-500"
+                        className="h-9 w-full rounded-md border border-slate-300 bg-white px-3 text-sm font-mono outline-none focus:border-emerald-500"
                       />
                     </div>
                   </div>
@@ -1282,57 +1425,6 @@ export default function AdminSocietiesPage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700">
-                      {t.viewDialog.statusUpdatedAt}
-                    </label>
-                    <input
-                      type="date"
-                      value={filterDraft.status_updated_at || ""}
-                      onChange={(e) =>
-                        setFilterDraft({
-                          ...filterDraft,
-                          status_updated_at: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700">
-                      {t.viewDialog.createdAt}
-                    </label>
-                    <input
-                      type="date"
-                      value={filterDraft.created_at || ""}
-                      onChange={(e) =>
-                        setFilterDraft({
-                          ...filterDraft,
-                          created_at: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700">
-                      {t.viewDialog.updatedAt}
-                    </label>
-                    <input
-                      type="date"
-                      value={filterDraft.updated_at || ""}
-                      onChange={(e) =>
-                        setFilterDraft({
-                          ...filterDraft,
-                          updated_at: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700">
                       {t.filters.adminPrefix} {t.viewDialog.adminName}
                     </label>
                     <input
@@ -1404,6 +1496,57 @@ export default function AdminSocietiesPage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700">
+                      {t.viewDialog.statusUpdatedAt}
+                    </label>
+                    <input
+                      type="date"
+                      value={filterDraft.status_updated_at || ""}
+                      onChange={(e) =>
+                        setFilterDraft({
+                          ...filterDraft,
+                          status_updated_at: e.target.value,
+                        })
+                      }
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      {t.viewDialog.createdAt}
+                    </label>
+                    <input
+                      type="date"
+                      value={filterDraft.created_at || ""}
+                      onChange={(e) =>
+                        setFilterDraft({
+                          ...filterDraft,
+                          created_at: e.target.value,
+                        })
+                      }
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      {t.viewDialog.updatedAt}
+                    </label>
+                    <input
+                      type="date"
+                      value={filterDraft.updated_at || ""}
+                      onChange={(e) =>
+                        setFilterDraft({
+                          ...filterDraft,
+                          updated_at: e.target.value,
+                        })
+                      }
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
                       {t.filters.adminPrefix} {t.viewDialog.statusUpdatedAt}
                     </label>
                     <input
@@ -1461,7 +1604,49 @@ export default function AdminSocietiesPage() {
         loadingText="Loading societies..."
         emptyText='No societies found. Click "+ Add Society" to create one.'
         actionsHeader={t.actions}
-        renderActions={(s) => (
+        renderActions={(s) =>
+          showDeleted ? (
+            <div className="flex items-center justify-end gap-1.5">
+              <button
+                type="button"
+                onClick={() => setViewTarget(s)}
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                {t.view}
+              </button>
+              {canRestore && (
+                <button
+                  type="button"
+                  onClick={() => setRestoreTarget(s)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                >
+                  <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                  </svg>
+                  {lang === "hi" ? "पुनर्स्थापित करें" : lang === "gu" ? "પુનઃસ્થાપિત કરો" : "Restore"}
+                </button>
+              )}
+              {canPermanentDelete && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPermanentDelete(true);
+                    setDeleteTarget(s);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                >
+                  <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  {lang === "hi" ? "स्थायी हटाएं" : lang === "gu" ? "કાયમી કાઢી નાખો" : "Permanent Delete"}
+                </button>
+              )}
+            </div>
+          ) : (
           <>
             {canView && (
               <button
@@ -1932,8 +2117,23 @@ export default function AdminSocietiesPage() {
             </form>
         }
         deleteModalOpen={!!deleteTarget}
-        onCloseDeleteModal={() => setDeleteTarget(null)}
-        deleteModalTitle={t.deleteDialog.title}
+        onCloseDeleteModal={() => {
+          setDeleteTarget(null);
+          setPermanentDelete(false);
+        }}
+        permanentDelete={permanentDelete}
+        onPermanentDeleteChange={
+          showDeleted || !canPermanentDelete ? undefined : setPermanentDelete
+        }
+        deleteModalTitle={
+          permanentDelete
+            ? lang === "hi"
+              ? "सोसायटी स्थायी रूप से हटाएं"
+              : lang === "gu"
+                ? "સોસાયટી કાયમી કાઢી નાખો"
+                : "Permanent Delete Society"
+            : t.deleteDialog.title
+        }
         deleteModalMessage={
           deleteTarget && (
             <>
@@ -1946,6 +2146,37 @@ export default function AdminSocietiesPage() {
           )
         }
         onConfirmDelete={handleDelete}
+        restoreModalOpen={!!restoreTarget}
+        onCloseRestoreModal={() => setRestoreTarget(null)}
+        restoreModalTitle={lang === "hi" ? "पुनर्स्थापित करें" : lang === "gu" ? "પુનઃસ્થાપિત કરો" : "Confirm Restore"}
+        restoreModalMessage={
+          restoreTarget ? (
+            <span>
+              {lang === "hi"
+                ? `क्या आप वाकई "${restoreTarget.name}" को पुनर्स्थापित करना चाहते हैं?`
+                : lang === "gu"
+                  ? `શું તમે ખરેખર "${restoreTarget.name}" ને પુનઃસ્થાપિત કરવા માંગો છો?`
+                  : `Are you sure you want to restore "${restoreTarget.name}"?`}
+            </span>
+          ) : null
+        }
+        onConfirmRestore={async () => {
+          if (!restoreTarget) return;
+          try {
+            await restoreSociety(restoreTarget.id).unwrap();
+            toast.success(
+              lang === "hi"
+                ? "सोसायटी पुनर्स्थापित की गई"
+                : lang === "gu"
+                  ? "સોસાયટી પુનઃસ્થાપિત થઈ"
+                  : "Society restored successfully"
+            );
+            setRestoreTarget(null);
+            refetch();
+          } catch {
+            toast.error("Failed to restore society");
+          }
+        }}
         isDeleting={isDeleting}
         cancelLabel={t.form.cancel}
         deleteLabel={t.delete}
@@ -2205,7 +2436,7 @@ export default function AdminSocietiesPage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">
-                  Theme Color
+                  {lang === "hi" ? "थीम रंग" : lang === "gu" ? "થીમ રંગ" : "Theme Color"}
                 </p>
                 {(() => {
                   const isHex = /^#[0-9A-Fa-f]{6}$/.test(viewTarget.theme_color || "");

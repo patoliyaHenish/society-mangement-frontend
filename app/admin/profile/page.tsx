@@ -59,6 +59,7 @@ export default function AdminProfilePage() {
         email?: string;
         mobile?: string | null;
         profile_image?: string | null;
+        profileImage?: string | null;
         roleName?: string;
       }
     | undefined;
@@ -84,7 +85,7 @@ export default function AdminProfilePage() {
       setName(user.name || "");
       setEmail(user.email || "");
       setMobile(user.mobile || "");
-      setProfileImage(user.profile_image || "");
+      setProfileImage(user.profile_image || user.profileImage || "");
     }
   }, [user]);
 
@@ -216,9 +217,9 @@ export default function AdminProfilePage() {
               }}
               className="mt-1 block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
             />
-            {(previewUrl || profileImage || user?.profile_image) && (
+            {(previewUrl || profileImage || user?.profile_image || user?.profileImage) && (
               <div className="mt-3 flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                {(profileImage || user?.profile_image) && (
+                {(profileImage || user?.profile_image || user?.profileImage) && (
                   <div className="flex flex-col items-center gap-1">
                     <span className="text-[11px] font-semibold text-slate-500">
                       {lang === "hi"
@@ -228,7 +229,7 @@ export default function AdminProfilePage() {
                           : "Stored Image"}
                     </span>
                     <img
-                      src={profileImage || user?.profile_image || ""}
+                      src={profileImage || user?.profile_image || user?.profileImage || ""}
                       alt="Stored profile"
                       className="h-14 w-14 rounded-full border border-slate-200 object-cover"
                     />
@@ -267,8 +268,11 @@ export default function AdminProfilePage() {
             <button
               type="submit"
               disabled={isUpdating}
-              className="cursor-pointer rounded-md bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
             >
+              <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
               {isUpdating
                 ? lang === "hi"
                   ? "सहेजा जा रहा है..."

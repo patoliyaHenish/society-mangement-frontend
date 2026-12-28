@@ -218,14 +218,28 @@ export const residentApi = api.injectEndpoints({
       }),
       invalidatesTags: ["Residents"],
     }),
-    deleteResident: build.mutation<
+    restoreResident: build.mutation<
       { success: boolean; message: string },
       number
     >({
       query: (id) => ({
-        url: `/residents/${id}`,
-        method: "DELETE",
+        url: `/residents/${id}/restore`,
+        method: "PATCH",
       }),
+      invalidatesTags: ["Residents"],
+    }),
+    deleteResident: build.mutation<
+      { success: boolean; message: string },
+      number | { id: number; permanent?: boolean }
+    >({
+      query: (arg) => {
+        const id = typeof arg === "number" ? arg : arg.id;
+        const permanent = typeof arg === "number" ? false : Boolean(arg.permanent);
+        return {
+          url: `/residents/${id}${permanent ? "?permanent=true" : ""}`,
+          method: "DELETE",
+        };
+      },
       invalidatesTags: ["Residents"],
     }),
     archiveResident: build.mutation<
@@ -408,9 +422,9 @@ export const {
   useUpdateResidentStatusMutation,
   useTransferPropertyOwnershipMutation,
   useTenantActionMutation,
+  useRestoreResidentMutation,
   useDeleteResidentMutation,
   useArchiveResidentMutation,
-  useRestoreResidentMutation,
   useImportResidentsMutation,
   useLazySearchResidentsQuery,
   useLazyCheckDuplicateResidentQuery,

@@ -18,6 +18,7 @@ import {
   type SocietyProperty,
   useCreateSocietyPropertyMutation,
   useDeleteSocietyPropertyMutation,
+  useRestoreSocietyPropertyMutation,
   useGetSocietyPropertiesQuery,
   useGetSocietyPropertyByIdQuery,
   useUpdateSocietyPropertyMutation,
@@ -396,14 +397,14 @@ export default function AdminPropertyPage() {
   const [filterOpen, setFilterOpen] = useState(
     Boolean(
       initialSocietyId ||
-        initialSocietyCode ||
-        initialPropertyNumber ||
-        initialPropertyType ||
-        initialStructureId ||
-        initialOccupancy ||
-        initialStatus ||
-        initialCreatedAt ||
-        initialUpdatedAt
+      initialSocietyCode ||
+      initialPropertyNumber ||
+      initialPropertyType ||
+      initialStructureId ||
+      initialOccupancy ||
+      initialStatus ||
+      initialCreatedAt ||
+      initialUpdatedAt
     )
   );
   const [filterSocietyId, setFilterSocietyId] = useState(initialSocietyId);
@@ -481,9 +482,17 @@ export default function AdminPropertyPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, limit, appliedFilters]);
 
+  const [showDeleted, setShowDeleted] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("show_deleted") === "true"
+  );
   const { data: propertiesRes, isLoading } = useGetSocietyPropertiesQuery({
     page,
     limit,
+    deleted_at: showDeleted ? appliedDeletedAt || undefined : undefined,
+    deleted_by: showDeleted ? appliedDeletedBy || undefined : undefined,
+    show_deleted: showDeleted ? "true" : undefined,
     society_id: appliedFilters.society_id || undefined,
     society_code: appliedFilters.society_code || undefined,
     property_number: appliedFilters.property_number || undefined,
@@ -590,10 +599,10 @@ export default function AdminPropertyPage() {
   const formStructures =
     formState.property_type === "flat" && hasFloorStructures
       ? activeFormStructures.filter(
-          (s) =>
-            String(s.structure_type).toLowerCase() === "floor" ||
-            editingItem?.structure_id === s.id
-        )
+        (s) =>
+          String(s.structure_type).toLowerCase() === "floor" ||
+          editingItem?.structure_id === s.id
+      )
       : activeFormStructures;
 
   // View modal state
@@ -617,13 +626,31 @@ export default function AdminPropertyPage() {
 
   // Delete (deactivate / permanent) confirmation modal state
   const [deleteTarget, setDeleteTarget] = useState<SocietyProperty | null>(null);
+  const [restoreTarget, setRestoreTarget] = useState<SocietyProperty | null>(null);
   const [permanentDelete, setPermanentDelete] = useState(false);
+  const [filterDeletedAt, setFilterDeletedAt] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("deleted_at")) ||
+      ""
+  );
+  const [filterDeletedBy, setFilterDeletedBy] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("deleted_by")) ||
+      ""
+  );
+  const [appliedDeletedAt, setAppliedDeletedAt] = useState(filterDeletedAt);
+  const [appliedDeletedBy, setAppliedDeletedBy] = useState(filterDeletedBy);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
       if (permanentDelete) {
-        await deleteProperty(deleteTarget.id).unwrap();
+        await deleteProperty({
+          id: deleteTarget.id,
+          permanent: true,
+        }).unwrap();
         toast.success(
           lang === "hi"
             ? "संपत्ति स्थायी रूप से हटाई गई"
@@ -632,9 +659,9 @@ export default function AdminPropertyPage() {
               : "Property deleted permanently"
         );
       } else {
-        await updatePropertyStatus({
+        await deleteProperty({
           id: deleteTarget.id,
-          property_status: "inactive",
+          permanent: false,
         }).unwrap();
         toast.success(t.toasts.deactivated);
       }
@@ -744,7 +771,7 @@ export default function AdminPropertyPage() {
       property_type: formState.property_type,
       bhk_type:
         BHK_ELIGIBLE_TYPES.includes(formState.property_type) &&
-        formState.bhk_type
+          formState.bhk_type
           ? formState.bhk_type
           : null,
       structure_id: formState.structure_id ? Number(formState.structure_id) : null,
@@ -1069,11 +1096,10 @@ export default function AdminPropertyPage() {
       header: t.occupancy,
       render: (item) => (
         <span
-          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-            item.occupancy_status === "occupied"
-              ? "bg-sky-100 text-sky-700"
-              : "bg-slate-100 text-slate-600"
-          }`}
+          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${item.occupancy_status === "occupied"
+            ? "bg-sky-100 text-sky-700"
+            : "bg-slate-100 text-slate-600"
+            }`}
         >
           {OCCUPANCY_LABELS[item.occupancy_status]}
         </span>
@@ -1084,347 +1110,513 @@ export default function AdminPropertyPage() {
       header: t.status,
       render: (item) => (
         <span
-          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-            item.property_status === "active"
-              ? "bg-emerald-100 text-emerald-700"
-              : item.property_status === "on_hold"
-                ? "bg-amber-100 text-amber-700"
-                : "bg-slate-100 text-slate-600"
-          }`}
+          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${item.property_status === "active"
+            ? "bg-emerald-100 text-emerald-700"
+            : item.property_status === "on_hold"
+              ? "bg-amber-100 text-amber-700"
+              : "bg-slate-100 text-slate-600"
+            }`}
         >
           {PROPERTY_STATUS_LABELS[item.property_status]}
         </span>
       ),
     },
+    ...(showDeleted
+      ? [
+        {
+          key: "deleted_at",
+          header: lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At",
+          render: (item: SocietyProperty) => {
+            const d = (item as unknown as { deleted_at?: string | null }).deleted_at;
+            if (!d) return "—";
+            const dt = new Date(d);
+            if (Number.isNaN(dt.getTime())) return "—";
+            const day = dt.getDate();
+            const sfx =
+              day % 10 === 1 && day !== 11
+                ? "st"
+                : day % 10 === 2 && day !== 12
+                  ? "nd"
+                  : day % 10 === 3 && day !== 13
+                    ? "rd"
+                    : "th";
+            const month = dt.toLocaleString("en-US", { month: "long" });
+            const year = dt.getFullYear();
+            const time = dt.toLocaleString("en-US", {
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: true,
+            });
+            return `${day}${sfx} ${month} ${year}, ${time}`;
+          },
+        },
+        {
+          key: "deleted_by",
+          header: lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By",
+          render: (item: SocietyProperty) => {
+            const d = (item as unknown as { deleted_at?: string | null }).deleted_at;
+            if (!d) return "—";
+            const dt = new Date(d);
+            if (Number.isNaN(dt.getTime())) return "—";
+            const day = dt.getDate();
+            const sfx =
+              day % 10 === 1 && day !== 11
+                ? "st"
+                : day % 10 === 2 && day !== 12
+                  ? "nd"
+                  : day % 10 === 3 && day !== 13
+                    ? "rd"
+                    : "th";
+            const month = dt.toLocaleString("en-US", { month: "long" });
+            const year = dt.getFullYear();
+            const time = dt.toLocaleString("en-US", {
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: true,
+            });
+            return `${day}${sfx} ${month} ${year}, ${time}`;
+          },
+        },
+{
+  key: "deleted_by",
+    header: lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By",
+      render: (item: SocietyProperty) => {
+        const r = item as unknown as { deleted_by_name?: string | null; deleted_by?: number | string | null };
+        return r.deleted_by_name || r.deleted_by || "—";
+      },
+        },
+      ]
+      : []),
   ];
 
-  return (
-    <>
-      <AdminPageLayout
-        title={t.title}
-        totalCount={pagination.total}
-        addButtonLabel={t.addBtn}
-        onAddClick={openCreateModal}
-        canCreate={canCreate}
-        filtersTitle={t.filters}
-        activeFilterCount={
-          [
-            appliedFilters.society_id,
-            appliedFilters.society_code,
-            appliedFilters.property_number,
-            appliedFilters.property_type,
-            appliedFilters.structure_id,
-            appliedFilters.occupancy_status,
-            appliedFilters.property_status,
-            appliedFilters.created_at,
-            appliedFilters.updated_at,
-          ].filter(Boolean).length
-        }
-        filterOpen={filterOpen}
-        onToggleFilter={() => setFilterOpen((prev) => !prev)}
-        onApplyFilters={() => {
-          setPage(1);
-          setAppliedFilters({
-            society_id: filterSocietyId,
-            society_code: filterSocietyCode,
-            property_number: filterPropertyNumber,
-            property_type: filterPropertyType,
-            bhk_type: filterBhkType,
-            area: filterArea,
-            area_unit: filterAreaUnit,
-            structure_id: filterStructureId,
-            occupancy_status: filterOccupancy,
-            property_status: filterStatus,
-            created_at: filterCreatedAt,
-            updated_at: filterUpdatedAt,
-            status_updated_at: filterStatusUpdatedAt,
-            occupancy_updated_at: filterOccupancyUpdatedAt,
-          });
-        }}
-        onClearFilters={() => {
-          setFilterSocietyId("");
-          setFilterSocietyCode("");
-          setFilterPropertyNumber("");
-          setFilterPropertyType("");
-          setFilterBhkType("");
-          setFilterArea("");
-          setFilterAreaUnit("");
-          setFilterStructureId("");
-          setFilterOccupancy("");
-          setFilterStatus("");
-          setFilterCreatedAt("");
-          setFilterUpdatedAt("");
-          setFilterStatusUpdatedAt("");
-          setFilterOccupancyUpdatedAt("");
-          setAppliedFilters({
-            society_id: "",
-            society_code: "",
-            property_number: "",
-            property_type: "",
-            bhk_type: "",
-            area: "",
-            area_unit: "",
-            structure_id: "",
-            occupancy_status: "",
-            property_status: "",
-            created_at: "",
-            updated_at: "",
-            status_updated_at: "",
-            occupancy_updated_at: "",
-          });
-          setPage(1);
-        }}
-        applyLabel={t.apply}
-        clearLabel={t.clear}
-        filterContent={
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {(isSuperAdmin || societyOptions.length > 0) && (
+return (
+  <>
+    <AdminPageLayout
+      title={t.title}
+      totalCount={pagination.total}
+      addButtonLabel={t.addBtn}
+      onAddClick={openCreateModal}
+      canCreate={canCreate}
+      filtersTitle={t.filters}
+      activeFilterCount={
+        [
+          appliedFilters.society_id,
+          appliedFilters.society_code,
+          appliedFilters.property_number,
+          appliedFilters.property_type,
+          appliedFilters.structure_id,
+          appliedFilters.occupancy_status,
+          appliedFilters.property_status,
+          appliedFilters.created_at,
+          appliedFilters.updated_at,
+        ].filter(Boolean).length
+      }
+      filterOpen={filterOpen}
+      onToggleFilter={() => setFilterOpen((prev) => !prev)}
+      onApplyFilters={() => {
+        setPage(1);
+        setAppliedFilters({
+          society_id: filterSocietyId,
+          society_code: filterSocietyCode,
+          property_number: filterPropertyNumber,
+          property_type: filterPropertyType,
+          bhk_type: filterBhkType,
+          area: filterArea,
+          area_unit: filterAreaUnit,
+          structure_id: filterStructureId,
+          occupancy_status: filterOccupancy,
+          property_status: filterStatus,
+          created_at: filterCreatedAt,
+          updated_at: filterUpdatedAt,
+          status_updated_at: filterStatusUpdatedAt,
+          occupancy_updated_at: filterOccupancyUpdatedAt,
+        });
+        setAppliedDeletedAt(filterDeletedAt);
+        setAppliedDeletedBy(filterDeletedBy);
+        const url = new URL(window.location.href);
+        if (filterDeletedAt) url.searchParams.set("deleted_at", filterDeletedAt);
+        else url.searchParams.delete("deleted_at");
+        if (filterDeletedBy) url.searchParams.set("deleted_by", filterDeletedBy);
+        else url.searchParams.delete("deleted_by");
+        window.history.replaceState({}, "", url.toString());
+      }}
+      filterActions={
+        <button
+          type="button"
+          onClick={() => {
+            const next = !showDeleted;
+            setShowDeleted(next);
+            setPage(1);
+            const url = new URL(window.location.href);
+            if (next) url.searchParams.set("show_deleted", "true");
+            else url.searchParams.delete("show_deleted");
+            window.history.replaceState({}, "", url.toString());
+          }}
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${showDeleted
+            ? "border-rose-600 bg-rose-600 text-white hover:bg-rose-700"
+            : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+            }`}
+        >
+          <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          {lang === "hi"
+            ? showDeleted ? "सक्रिय दिखाएं" : "हटाए गए दिखाएं"
+            : lang === "gu"
+              ? showDeleted ? "સક્રિય બતાવો" : "કાઢી નાખેલા બતાવો"
+              : showDeleted ? "Show Active" : "Show Deleted"}
+        </button>
+      }
+      onClearFilters={() => {
+        setFilterSocietyId("");
+        setFilterSocietyCode("");
+        setFilterPropertyNumber("");
+        setFilterPropertyType("");
+        setFilterBhkType("");
+        setFilterArea("");
+        setFilterAreaUnit("");
+        setFilterStructureId("");
+        setFilterOccupancy("");
+        setFilterStatus("");
+        setFilterCreatedAt("");
+        setFilterUpdatedAt("");
+        setFilterStatusUpdatedAt("");
+        setFilterOccupancyUpdatedAt("");
+        setFilterDeletedAt("");
+        setFilterDeletedBy("");
+        setAppliedDeletedAt("");
+        setAppliedDeletedBy("");
+        const url = new URL(window.location.href);
+        url.searchParams.delete("deleted_at");
+        url.searchParams.delete("deleted_by");
+        window.history.replaceState({}, "", url.toString());
+        setAppliedFilters({
+          society_id: "",
+          society_code: "",
+          property_number: "",
+          property_type: "",
+          bhk_type: "",
+          area: "",
+          area_unit: "",
+          structure_id: "",
+          occupancy_status: "",
+          property_status: "",
+          created_at: "",
+          updated_at: "",
+          status_updated_at: "",
+          occupancy_updated_at: "",
+        });
+        setPage(1);
+      }}
+      applyLabel={t.apply}
+      clearLabel={t.clear}
+      filterContent={
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {showDeleted && (
+            <>
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  {t.societyName}
+                  {lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At"}
                 </label>
-                <SearchableSelect
-                  searchable={true}
-                  value={filterSocietyId}
-                  placeholder={t.all}
-                  options={[
-                    { label: t.all, value: "" },
-                    ...societyOptions.map((s) => ({
-                      label: `${s.name} (${s.society_code})`,
-                      value: String(s.id),
-                    })),
-                  ]}
-                  onChange={(val) => {
-                    setFilterSocietyId(val);
-                    setFilterStructureId("");
-                  }}
+                <input
+                  type="date"
+                  value={filterDeletedAt}
+                  onChange={(e) => setFilterDeletedAt(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
-            )}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By"}
+                </label>
+                <input
+                  type="text"
+                  value={filterDeletedBy}
+                  onChange={(e) => setFilterDeletedBy(e.target.value)}
+                  placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+            </>
+          )}
+          {(isSuperAdmin || societyOptions.length > 0) && (
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                {t.societyCode}
+                {t.societyName}
               </label>
               <SearchableSelect
                 searchable={true}
-                value={filterSocietyCode}
+                value={filterSocietyId}
                 placeholder={t.all}
                 options={[
                   { label: t.all, value: "" },
                   ...societyOptions.map((s) => ({
-                    label: s.society_code,
-                    value: s.society_code,
-                  })),
-                ]}
-                onChange={(val) => setFilterSocietyCode(val)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.propertyNumber}
-              </label>
-              <input
-                type="text"
-                value={filterPropertyNumber}
-                onChange={(e) => setFilterPropertyNumber(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.propertyType}
-              </label>
-              <SearchableSelect
-                searchable={false}
-                value={filterPropertyType}
-                placeholder={t.all}
-                options={[
-                  { label: t.all, value: "" },
-                  ...(Object.keys(PROPERTY_TYPE_LABELS) as PropertyType[]).map(
-                    (k) => ({
-                      label: PROPERTY_TYPE_LABELS[k],
-                      value: k,
-                    })
-                  ),
-                ]}
-                onChange={(val) => setFilterPropertyType(val)}
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {lang === "hi"
-                  ? "BHK कॉन्फ़िगरेशन"
-                  : lang === "gu"
-                    ? "BHK રૂપરેખાંકન"
-                    : "BHK Configuration"}
-              </label>
-              <SearchableSelect
-                searchable={false}
-                value={filterBhkType}
-                placeholder={t.all}
-                options={[
-                  { label: t.all, value: "" },
-                  { label: "None", value: "none" },
-                  ...BHK_OPTIONS.map((opt) => ({
-                    label: opt,
-                    value: opt,
-                  })),
-                ]}
-                onChange={(val) => {
-                  setFilterBhkType(val);
-                  setAppliedFilters((prev) => ({ ...prev, bhk_type: val }));
-                  setPage(1);
-                }}
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.area}
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                value={filterArea}
-                onChange={(e) => setFilterArea(e.target.value)}
-                placeholder="e.g. 1200"
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.area} Unit
-              </label>
-              <SearchableSelect
-                searchable={false}
-                value={filterAreaUnit}
-                placeholder={t.all}
-                options={[
-                  { label: t.all, value: "" },
-                  ...(Object.keys(AREA_UNIT_LABELS) as AreaUnit[]).map((k) => ({
-                    label: AREA_UNIT_LABELS[k],
-                    value: k,
-                  })),
-                ]}
-                onChange={(val) => setFilterAreaUnit(val)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.structure}
-              </label>
-              <SearchableSelect
-                searchable={true}
-                value={filterStructureId}
-                placeholder={t.all}
-                options={[
-                  { label: t.all, value: "" },
-                  ...filterStructures.map((s) => ({
-                    label: s.hierarchy_label || s.name,
+                    label: `${s.name} (${s.society_code})`,
                     value: String(s.id),
                   })),
                 ]}
-                onChange={(val) => setFilterStructureId(val)}
+                onChange={(val) => {
+                  setFilterSocietyId(val);
+                  setFilterStructureId("");
+                }}
               />
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.occupancy}
-              </label>
-              <SearchableSelect
-                searchable={false}
-                value={filterOccupancy}
-                placeholder={t.all}
-                options={[
-                  { label: t.all, value: "" },
-                  { label: t.occupancies.occupied, value: "occupied" },
-                  { label: t.occupancies.vacant, value: "vacant" },
-                ]}
-                onChange={(val) => setFilterOccupancy(val)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.status}
-              </label>
-              <SearchableSelect
-                searchable={false}
-                value={filterStatus}
-                placeholder={t.all}
-                options={[
-                  { label: t.all, value: "" },
-                  { label: t.statuses.active, value: "active" },
-                  { label: t.statuses.on_hold, value: "on_hold" },
-                  { label: t.statuses.inactive, value: "inactive" },
-                ]}
-                onChange={(val) => setFilterStatus(val)}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.createdAt}
-              </label>
-              <input
-                type="date"
-                value={filterCreatedAt}
-                onChange={(e) => setFilterCreatedAt(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.updatedAt}
-              </label>
-              <input
-                type="date"
-                value={filterUpdatedAt}
-                onChange={(e) => setFilterUpdatedAt(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {lang === "hi"
-                  ? "स्थिति अपडेट समय"
-                  : lang === "gu"
-                    ? "સ્થિતિ અપડેટ સમય"
-                    : "Status Updated At"}
-              </label>
-              <input
-                type="date"
-                value={filterStatusUpdatedAt}
-                onChange={(e) => setFilterStatusUpdatedAt(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {lang === "hi"
-                  ? "अधिभोग अपडेट समय"
-                  : lang === "gu"
-                    ? "વપરાશ અપડેટ સમય"
-                    : "Occupancy Updated At"}
-              </label>
-              <input
-                type="date"
-                value={filterOccupancyUpdatedAt}
-                onChange={(e) => setFilterOccupancyUpdatedAt(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-              />
-            </div>
+          )}
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.societyCode}
+            </label>
+            <SearchableSelect
+              searchable={true}
+              value={filterSocietyCode}
+              placeholder={t.all}
+              options={[
+                { label: t.all, value: "" },
+                ...societyOptions.map((s) => ({
+                  label: s.society_code,
+                  value: s.society_code,
+                })),
+              ]}
+              onChange={(val) => setFilterSocietyCode(val)}
+            />
           </div>
-        }
-        columns={columns}
-        data={properties}
-        rowKey={(item) => item.id}
-        isLoading={isLoading}
-        loadingText={t.loading}
-        emptyText={t.empty}
-        actionsHeader={t.actions}
-        renderActions={(item) => (
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.propertyNumber}
+            </label>
+            <input
+              type="text"
+              value={filterPropertyNumber}
+              onChange={(e) => setFilterPropertyNumber(e.target.value)}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.propertyType}
+            </label>
+            <SearchableSelect
+              searchable={false}
+              value={filterPropertyType}
+              placeholder={t.all}
+              options={[
+                { label: t.all, value: "" },
+                ...(Object.keys(PROPERTY_TYPE_LABELS) as PropertyType[]).map(
+                  (k) => ({
+                    label: PROPERTY_TYPE_LABELS[k],
+                    value: k,
+                  })
+                ),
+              ]}
+              onChange={(val) => setFilterPropertyType(val)}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === "hi"
+                ? "BHK कॉन्फ़िगरेशन"
+                : lang === "gu"
+                  ? "BHK રૂપરેખાંકન"
+                  : "BHK Configuration"}
+            </label>
+            <SearchableSelect
+              searchable={false}
+              value={filterBhkType}
+              placeholder={t.all}
+              options={[
+                { label: t.all, value: "" },
+                { label: "None", value: "none" },
+                ...BHK_OPTIONS.map((opt) => ({
+                  label: opt,
+                  value: opt,
+                })),
+              ]}
+              onChange={(val) => {
+                setFilterBhkType(val);
+                setAppliedFilters((prev) => ({ ...prev, bhk_type: val }));
+                setPage(1);
+              }}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.area}
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              value={filterArea}
+              onChange={(e) => setFilterArea(e.target.value)}
+              placeholder="e.g. 1200"
+              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.area} Unit
+            </label>
+            <SearchableSelect
+              searchable={false}
+              value={filterAreaUnit}
+              placeholder={t.all}
+              options={[
+                { label: t.all, value: "" },
+                ...(Object.keys(AREA_UNIT_LABELS) as AreaUnit[]).map((k) => ({
+                  label: AREA_UNIT_LABELS[k],
+                  value: k,
+                })),
+              ]}
+              onChange={(val) => setFilterAreaUnit(val)}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.structure}
+            </label>
+            <SearchableSelect
+              searchable={true}
+              value={filterStructureId}
+              placeholder={t.all}
+              options={[
+                { label: t.all, value: "" },
+                ...filterStructures.map((s) => ({
+                  label: s.hierarchy_label || s.name,
+                  value: String(s.id),
+                })),
+              ]}
+              onChange={(val) => setFilterStructureId(val)}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.occupancy}
+            </label>
+            <SearchableSelect
+              searchable={false}
+              value={filterOccupancy}
+              placeholder={t.all}
+              options={[
+                { label: t.all, value: "" },
+                { label: t.occupancies.occupied, value: "occupied" },
+                { label: t.occupancies.vacant, value: "vacant" },
+              ]}
+              onChange={(val) => setFilterOccupancy(val)}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.status}
+            </label>
+            <SearchableSelect
+              searchable={false}
+              value={filterStatus}
+              placeholder={t.all}
+              options={[
+                { label: t.all, value: "" },
+                { label: t.statuses.active, value: "active" },
+                { label: t.statuses.on_hold, value: "on_hold" },
+                { label: t.statuses.inactive, value: "inactive" },
+              ]}
+              onChange={(val) => setFilterStatus(val)}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.createdAt}
+            </label>
+            <input
+              type="date"
+              value={filterCreatedAt}
+              onChange={(e) => setFilterCreatedAt(e.target.value)}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.updatedAt}
+            </label>
+            <input
+              type="date"
+              value={filterUpdatedAt}
+              onChange={(e) => setFilterUpdatedAt(e.target.value)}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === "hi"
+                ? "स्थिति अपडेट समय"
+                : lang === "gu"
+                  ? "સ્થિતિ અપડેટ સમય"
+                  : "Status Updated At"}
+            </label>
+            <input
+              type="date"
+              value={filterStatusUpdatedAt}
+              onChange={(e) => setFilterStatusUpdatedAt(e.target.value)}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === "hi"
+                ? "अधिभोग अपडेट समय"
+                : lang === "gu"
+                  ? "વપરાશ અપડેટ સમય"
+                  : "Occupancy Updated At"}
+            </label>
+            <input
+              type="date"
+              value={filterOccupancyUpdatedAt}
+              onChange={(e) => setFilterOccupancyUpdatedAt(e.target.value)}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+        </div>
+      }
+      columns={columns}
+      data={properties}
+      rowKey={(item) => item.id}
+      isLoading={isLoading}
+      loadingText={t.loading}
+      emptyText={t.empty}
+      actionsHeader={t.actions}
+      renderActions={(item) =>
+        showDeleted ? (
+          <div className="flex items-center justify-end gap-1.5">
+            {canDelete && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setRestoreTarget(item)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                >
+                  <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                  </svg>
+                  {lang === "hi" ? "पुनर्स्थापित करें" : lang === "gu" ? "પુનઃસ્થાપિત કરો" : "Restore"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPermanentDelete(true);
+                    setDeleteTarget(item);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                >
+                  <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  {lang === "hi" ? "स्थायी हटाएं" : lang === "gu" ? "કાયમી કાઢી નાખો" : "Permanent Delete"}
+                </button>
+              </>
+            )}
+          </div>
+        ) : (
           <>
             {canView && (
               <button
@@ -1558,758 +1750,801 @@ export default function AdminPropertyPage() {
             )}
           </>
         )}
-        page={page}
-        limit={limit}
-        totalPages={pagination.totalPages}
-        onPageChange={(nextPage) => setPage(nextPage)}
-        onLimitChange={(nextLimit) => {
-          setLimit(nextLimit);
-          setPage(1);
-        }}
-        formModalOpen={modalOpen}
-        onCloseFormModal={() => setModalOpen(false)}
-        formModalTitle={editingItem ? t.editTitle : t.addTitle}
-        formModalMaxWidth="max-w-2xl"
-        deleteModalOpen={!!deleteTarget}
-        onCloseDeleteModal={() => {
-          setDeleteTarget(null);
-          setPermanentDelete(false);
-        }}
-        deleteModalTitle={t.deleteTitle}
-        deleteModalMessage={
-          deleteTarget && (
-            <div className="space-y-3">
-              <p>
+      page={page}
+      limit={limit}
+      totalPages={pagination.totalPages}
+      onPageChange={(nextPage) => setPage(nextPage)}
+      onLimitChange={(nextLimit) => {
+        setLimit(nextLimit);
+        setPage(1);
+      }}
+      formModalOpen={modalOpen}
+      onCloseFormModal={() => setModalOpen(false)}
+      formModalTitle={editingItem ? t.editTitle : t.addTitle}
+      formModalMaxWidth="max-w-2xl"
+      deleteModalOpen={!!deleteTarget}
+      onCloseDeleteModal={() => {
+        setDeleteTarget(null);
+        setPermanentDelete(false);
+      }}
+      permanentDelete={permanentDelete}
+      onPermanentDeleteChange={showDeleted ? undefined : setPermanentDelete}
+      deleteModalTitle={
+        permanentDelete
+          ? lang === "hi"
+            ? "संपत्ति स्थायी रूप से हटाएं"
+            : lang === "gu"
+              ? "મિલકત કાયમી કાઢી નાખો"
+              : "Permanent Delete Property"
+          : t.deleteTitle
+      }
+      deleteModalMessage={
+        deleteTarget && (
+          <p>
+            {permanentDelete ? (
+              <>
+                {lang === "hi"
+                  ? "क्या आप वाकई "
+                  : lang === "gu"
+                    ? "શું તમે ખરેખર "
+                    : "Are you sure you want to permanently delete "}
+                <span className="font-semibold text-slate-900">
+                  {deleteTarget.property_number}
+                </span>
+                {lang === "hi"
+                  ? " को स्थायी रूप से हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।"
+                  : lang === "gu"
+                    ? " ને કાયમી ધોરણે કાઢી નાખવા માંગો છો? આ ક્રિયા પૂર્વવત કરી શકાતી નથી."
+                    : "? This action cannot be undone."}
+              </>
+            ) : (
+              <>
                 {t.deletePrefix}
                 <span className="font-semibold text-slate-900">
                   {deleteTarget.property_number}
                 </span>
                 {t.deleteSuffix}
-              </p>
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-rose-600">
-                <input
-                  type="checkbox"
-                  checked={permanentDelete}
-                  onChange={(e) => setPermanentDelete(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"
-                />
-                <span>
-                  {lang === "hi"
-                    ? "स्थायी रूप से हटाएं"
-                    : lang === "gu"
-                      ? "કાયમ માટે કાઢી નાખો"
-                      : "Permanently delete"}
-                </span>
-              </label>
-            </div>
-          )
-        }
-        onConfirmDelete={handleDelete}
-        isDeleting={isUpdatingStatus || isDeletingProperty}
-        cancelLabel={t.cancel}
-        deleteLabel={t.delete}
-        formModalContent={
-          <form
-            onSubmit={handleFormSubmit}
-            className="grid gap-3 sm:grid-cols-2"
-          >
-            {(isSuperAdmin || societyOptions.length > 0) && (
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700">
-                  {t.societyName} *
-                </label>
-                <SearchableSelect
-                  value={formState.society_id}
-                  placeholder="Select Society"
-                  options={societyOptions.map((s) => ({
-                    label: `${s.name} (${s.society_code})`,
-                    value: String(s.id),
-                  }))}
-                  onChange={(val) =>
-                    setFormState((p) => ({
-                      ...p,
-                      society_id: val,
-                      structure_id: "",
-                    }))
-                  }
-                />
-              </div>
+              </>
             )}
-
-            <div>
+          </p>
+        )
+      }
+      onConfirmDelete={handleDelete}
+      restoreModalOpen={!!restoreTarget}
+      onCloseRestoreModal={() => setRestoreTarget(null)}
+      restoreModalTitle={lang === "hi" ? "पुनर्स्थापित करें" : lang === "gu" ? "પુનઃસ્થાપિત કરો" : "Confirm Restore"}
+      restoreModalMessage={
+        restoreTarget ? (
+          <span>
+            {lang === "hi"
+              ? `क्या आप वाकई "${restoreTarget.property_number}" को पुनर्स्थापित करना चाहते हैं?`
+              : lang === "gu"
+                ? `શું તમે ખરેખર "${restoreTarget.property_number}" ને પુનઃસ્થાપિત કરવા માંગો છો?`
+                : `Are you sure you want to restore "${restoreTarget.property_number}"?`}
+          </span>
+        ) : null
+      }
+      onConfirmRestore={async () => {
+        if (!restoreTarget) return;
+        try {
+          await restoreProperty(restoreTarget.id).unwrap();
+          toast.success(
+            lang === "hi"
+              ? "संपत्ति पुनर्स्थापित की गई"
+              : lang === "gu"
+                ? "મિલકત પુનઃસ્થાપિત થઈ"
+                : "Property restored successfully"
+          );
+          setRestoreTarget(null);
+        } catch {
+          toast.error("Failed to restore property");
+        }
+      }}
+      isDeleting={isUpdatingStatus || isDeletingProperty}
+      cancelLabel={t.cancel}
+      deleteLabel={t.delete}
+      formModalContent={
+        <form
+          onSubmit={handleFormSubmit}
+          className="grid gap-3 sm:grid-cols-2"
+        >
+          {(isSuperAdmin || societyOptions.length > 0) && (
+            <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-700">
-                {t.propertyNumber} *
+                {t.societyName} *
               </label>
-              <input
-                type="text"
-                required
-                value={formState.property_number}
-                onChange={(e) =>
-                  setFormState((p) => ({ ...p, property_number: e.target.value }))
+              <SearchableSelect
+                value={formState.society_id}
+                placeholder="Select Society"
+                options={societyOptions.map((s) => ({
+                  label: `${s.name} (${s.society_code})`,
+                  value: String(s.id),
+                }))}
+                onChange={(val) =>
+                  setFormState((p) => ({
+                    ...p,
+                    society_id: val,
+                    structure_id: "",
+                  }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
+          )}
 
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.propertyNumber} *
+            </label>
+            <input
+              type="text"
+              required
+              value={formState.property_number}
+              onChange={(e) =>
+                setFormState((p) => ({ ...p, property_number: e.target.value }))
+              }
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.propertyType} *
+            </label>
+            <SearchableSelect
+              searchable={false}
+              value={formState.property_type}
+              options={(Object.keys(t.types) as PropertyType[]).map(
+                (k) => ({
+                  label: t.types[k],
+                  value: k,
+                })
+              )}
+              onChange={(val) => {
+                const nextType = val as PropertyType;
+                setFormState((p) => ({
+                  ...p,
+                  property_type: nextType,
+                  bhk_type: BHK_ELIGIBLE_TYPES.includes(nextType)
+                    ? p.bhk_type
+                    : "",
+                }));
+              }}
+            />
+          </div>
+
+          {BHK_ELIGIBLE_TYPES.includes(formState.property_type) && (
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                {t.propertyType} *
+                {lang === "hi"
+                  ? "BHK कॉन्फ़िगरेशन"
+                  : lang === "gu"
+                    ? "BHK રૂપરેખાંકન"
+                    : "BHK Configuration"}
               </label>
               <SearchableSelect
                 searchable={false}
-                value={formState.property_type}
-                options={(Object.keys(t.types) as PropertyType[]).map(
-                  (k) => ({
-                    label: t.types[k],
-                    value: k,
-                  })
-                )}
-                onChange={(val) => {
-                  const nextType = val as PropertyType;
-                  setFormState((p) => ({
-                    ...p,
-                    property_type: nextType,
-                    bhk_type: BHK_ELIGIBLE_TYPES.includes(nextType)
-                      ? p.bhk_type
-                      : "",
-                  }));
-                }}
-              />
-            </div>
-
-            {BHK_ELIGIBLE_TYPES.includes(formState.property_type) && (
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi"
-                    ? "BHK कॉन्फ़िगरेशन"
-                    : lang === "gu"
-                      ? "BHK રૂપરેખાંકન"
-                      : "BHK Configuration"}
-                </label>
-                <SearchableSelect
-                  searchable={false}
-                  value={formState.bhk_type}
-                  placeholder="Select BHK"
-                  options={[
-                    { label: lang === "hi" ? "कोई नहीं" : lang === "gu" ? "કોઈ નહીં" : "None", value: "" },
-                    ...BHK_OPTIONS.map((opt) => ({
-                      label: opt,
-                      value: opt,
-                    })),
-                  ]}
-                  onChange={(val) =>
-                    setFormState((p) => ({ ...p, bhk_type: val }))
-                  }
-                />
-              </div>
-            )}
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.structure}
-              </label>
-              <SearchableSelect
-                searchable={true}
-                value={formState.structure_id}
-                placeholder="None"
+                value={formState.bhk_type}
+                placeholder="Select BHK"
                 options={[
                   { label: lang === "hi" ? "कोई नहीं" : lang === "gu" ? "કોઈ નહીં" : "None", value: "" },
-                  ...formStructures.map((s) => ({
-                    label: s.hierarchy_label || s.name,
-                    value: String(s.id),
+                  ...BHK_OPTIONS.map((opt) => ({
+                    label: opt,
+                    value: opt,
                   })),
                 ]}
                 onChange={(val) =>
-                  setFormState((p) => ({ ...p, structure_id: val }))
+                  setFormState((p) => ({ ...p, bhk_type: val }))
                 }
               />
             </div>
+          )}
 
-            {INDIVIDUAL_FLOOR_TYPES.includes(formState.property_type) && (
-              <div className="sm:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="mb-2 flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {t.floorConfig}
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const used = new Set(
-                        floors.map((f) => f.floor_name.trim().toLowerCase())
-                      );
-                      const nextDefault =
-                        DEFAULT_FLOOR_OPTIONS.find(
-                          (opt) => !used.has(opt.toLowerCase())
-                        ) || `Floor ${floors.length + 1}`;
-                      setFloors((prev) => [
-                        ...prev,
-                        {
-                          floor_name: nextDefault,
-                          display_order: prev.length,
-                        },
-                      ]);
-                    }}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.structure}
+            </label>
+            <SearchableSelect
+              searchable={true}
+              value={formState.structure_id}
+              placeholder="None"
+              options={[
+                { label: lang === "hi" ? "कोई नहीं" : lang === "gu" ? "કોઈ નહીં" : "None", value: "" },
+                ...formStructures.map((s) => ({
+                  label: s.hierarchy_label || s.name,
+                  value: String(s.id),
+                })),
+              ]}
+              onChange={(val) =>
+                setFormState((p) => ({ ...p, structure_id: val }))
+              }
+            />
+          </div>
+
+          {INDIVIDUAL_FLOOR_TYPES.includes(formState.property_type) && (
+            <div className="sm:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <div className="mb-2 flex items-center justify-between">
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t.floorConfig}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const used = new Set(
+                      floors.map((f) => f.floor_name.trim().toLowerCase())
+                    );
+                    const nextDefault =
+                      DEFAULT_FLOOR_OPTIONS.find(
+                        (opt) => !used.has(opt.toLowerCase())
+                      ) || `Floor ${floors.length + 1}`;
+                    setFloors((prev) => [
+                      ...prev,
+                      {
+                        floor_name: nextDefault,
+                        display_order: prev.length,
+                      },
+                    ]);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
+                >
+                  <svg
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2.5}
                   >
-                    <svg
-                      className="h-3.5 w-3.5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2.5}
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                    </svg>
-                    {t.addFloor.replace(/^\+\s*/, "")}
-                  </button>
-                </div>
-
-                {floors.length === 0 ? (
-                  <p className="text-xs text-slate-500">
-                    No floors added yet. Click &quot;+ Add Floor&quot; to configure
-                    floors for this property.
-                  </p>
-                ) : (
-                  <div className="space-y-2">
-                    {floors.map((floor, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={floor.floor_name}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setFloors((prev) =>
-                              prev.map((item, i) =>
-                                i === idx ? { ...item, floor_name: val } : item
-                              )
-                            );
-                          }}
-                          placeholder="Enter floor name"
-                          className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setFloors((prev) => prev.filter((_, i) => i !== idx))
-                          }
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
-                        >
-                          <svg
-                            className="h-3.5 w-3.5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth={2}
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                            />
-                          </svg>
-                          {t.removeFloor}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                  {t.addFloor.replace(/^\+\s*/, "")}
+                </button>
               </div>
-            )}
 
+              {floors.length === 0 ? (
+                <p className="text-xs text-slate-500">
+                  No floors added yet. Click &quot;+ Add Floor&quot; to configure
+                  floors for this property.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {floors.map((floor, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={floor.floor_name}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFloors((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, floor_name: val } : item
+                            )
+                          );
+                        }}
+                        placeholder="Enter floor name"
+                        className="w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFloors((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
+                      >
+                        <svg
+                          className="h-3.5 w-3.5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                          />
+                        </svg>
+                        {t.removeFloor}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.area}
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              min="0.01"
+              value={formState.area}
+              onChange={(e) =>
+                setFormState((p) => ({ ...p, area: e.target.value }))
+              }
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.area} Unit *
+            </label>
+            <SearchableSelect
+              searchable={false}
+              value={formState.area_unit}
+              options={[
+                { label: t.areaUnits.sq_ft, value: "sq_ft" },
+                { label: t.areaUnits.sq_m, value: "sq_m" },
+              ]}
+              onChange={(val) =>
+                setFormState((p) => ({ ...p, area_unit: val as AreaUnit }))
+              }
+            />
+          </div>
+
+          {!editingItem && (
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                {t.area}
+                {t.occupancy}
               </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0.01"
-                value={formState.area}
+              <SearchableSelect
+                searchable={false}
+                value={formState.occupancy_status}
+                options={[
+                  { label: t.occupancies.vacant, value: "vacant" },
+                  { label: t.occupancies.occupied, value: "occupied" },
+                ]}
+                onChange={(val) =>
+                  setFormState((p) => ({
+                    ...p,
+                    occupancy_status: val as OccupancyStatus,
+                  }))
+                }
+              />
+            </div>
+          )}
+
+          {!editingItem && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {t.status}
+              </label>
+              <SearchableSelect
+                searchable={false}
+                value={formState.property_status}
+                options={[
+                  { label: t.statuses.active, value: "active" },
+                  { label: t.statuses.on_hold, value: "on_hold" },
+                  { label: t.statuses.inactive, value: "inactive" },
+                ]}
+                onChange={(val) =>
+                  setFormState((p) => ({
+                    ...p,
+                    property_status: val as PropertyStatus,
+                  }))
+                }
+              />
+            </div>
+          )}
+
+          {!editingItem && formState.property_status === "on_hold" && (
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-slate-700">
+                {t.holdReason} *
+              </label>
+              <textarea
+                rows={2}
+                required
+                value={formState.hold_reason}
                 onChange={(e) =>
-                  setFormState((p) => ({ ...p, area: e.target.value }))
+                  setFormState((p) => ({ ...p, hold_reason: e.target.value }))
                 }
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
+          )}
 
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-slate-700">
+              {t.notes}
+            </label>
+            <textarea
+              rows={3}
+              value={formState.notes}
+              onChange={(e) =>
+                setFormState((p) => ({ ...p, notes: e.target.value }))
+              }
+              className="mt-1 w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              {t.cancel}
+            </button>
+            <button
+              type="submit"
+              disabled={isCreating || isUpdating}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              {editingItem ? (
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                  />
+                </svg>
+              ) : (
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+              )}
+              {isCreating || isUpdating
+                ? t.saving
+                : editingItem
+                  ? t.update
+                  : t.create}
+            </button>
+          </div>
+        </form>
+      }
+      viewModalOpen={!!viewTargetId}
+      onCloseViewModal={() => setViewTargetId(null)}
+      viewModalTitle={t.detailsTitle}
+      viewModalMaxWidth="max-w-lg"
+      viewModalContent={
+        viewLoading ? (
+          <div className="py-8 text-center text-sm text-slate-500">
+            Loading property details...
+          </div>
+        ) : (
+          viewTarget && (
+            <div className="space-y-4">
+              <div className="grid gap-3 rounded-md border border-slate-200 bg-slate-50/60 p-4 text-sm sm:grid-cols-2">
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t.societyName}
+                  </p>
+                  <p className="mt-0.5 font-semibold text-slate-900">
+                    {viewTarget.society_name || "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t.propertyNumber}
+                  </p>
+                  <p className="mt-0.5 font-semibold text-slate-900">
+                    {viewTarget.property_number}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t.propertyType}
+                  </p>
+                  <p className="mt-0.5 text-slate-800">
+                    {PROPERTY_TYPE_LABELS[viewTarget.property_type]}
+                    {viewTarget.bhk_type ? ` (${viewTarget.bhk_type})` : ""}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">Area</p>
+                  <p className="mt-0.5 text-slate-800">
+                    {viewTarget.area
+                      ? `${viewTarget.area} ${AREA_UNIT_LABELS[viewTarget.area_unit]}`
+                      : "—"}
+                  </p>
+                </div>
+                {INDIVIDUAL_FLOOR_TYPES.includes(viewTarget.property_type) ? (
+                  <div className="sm:col-span-2">
+                    <p className="text-xs font-semibold text-slate-500">
+                      {t.floorConfig}
+                    </p>
+                    {viewTarget.floors && viewTarget.floors.length > 0 ? (
+                      <ul className="mt-1 flex flex-wrap gap-1.5">
+                        {viewTarget.floors.map((f) => (
+                          <li
+                            key={f.id}
+                            className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+                          >
+                            {f.floor_name}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-0.5 text-slate-800">—</p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="sm:col-span-2">
+                    <p className="text-xs font-semibold text-slate-500">
+                      {t.structure}
+                    </p>
+                    <p className="mt-0.5 text-slate-800">
+                      {viewTarget.structure_hierarchy &&
+                        viewTarget.structure_hierarchy.length > 0
+                        ? viewTarget.structure_hierarchy
+                          .map((h) => h.name)
+                          .join(" > ")
+                        : viewTarget.structure_name || "—"}
+                    </p>
+                  </div>
+                )}
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t.occupancy}
+                  </p>
+                  <p className="mt-0.5 text-slate-800">
+                    {OCCUPANCY_LABELS[viewTarget.occupancy_status]}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t.status}
+                  </p>
+                  <p className="mt-0.5 text-slate-800">
+                    {PROPERTY_STATUS_LABELS[viewTarget.property_status]}
+                  </p>
+                </div>
+                {viewTarget.property_status === "on_hold" && (
+                  <div className="sm:col-span-2">
+                    <p className="text-xs font-semibold text-slate-500">
+                      Hold Reason
+                    </p>
+                    <p className="mt-0.5 text-slate-800">
+                      {viewTarget.hold_reason || "—"}
+                    </p>
+                  </div>
+                )}
+                <div className="sm:col-span-2">
+                  <p className="text-xs font-semibold text-slate-500">Notes</p>
+                  <p className="mt-0.5 text-slate-800">
+                    {viewTarget.notes || "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {lang === "hi"
+                      ? "स्थिति अपडेट समय"
+                      : lang === "gu"
+                        ? "સ્થિતિ અપડેટ સમય"
+                        : "Status Updated At"}
+                  </p>
+                  <p className="mt-0.5 text-slate-800">
+                    {formatDisplayDateTime(
+                      (viewTarget as unknown as { status_updated_at?: string | null })
+                        .status_updated_at
+                    )}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {lang === "hi"
+                      ? "अधिभोग अपडेट समय"
+                      : lang === "gu"
+                        ? "વપરાશ અપડેટ સમય"
+                        : "Occupancy Updated At"}
+                  </p>
+                  <p className="mt-0.5 text-slate-800">
+                    {formatDisplayDateTime(
+                      (viewTarget as unknown as { occupancy_updated_at?: string | null })
+                        .occupancy_updated_at
+                    )}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t.createdAt}
+                  </p>
+                  <p className="mt-0.5 text-slate-800">
+                    {formatDisplayDateTime(viewTarget.created_at)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {t.updatedAt}
+                  </p>
+                  <p className="mt-0.5 text-slate-800">
+                    {formatDisplayDateTime(viewTarget.updated_at)}
+                  </p>
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setViewTargetId(null)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                  {t.close}
+                </button>
+              </div>
+            </div>
+          )
+        )
+      }
+    />
+
+    {/* Change Status Modal */}
+    <AnimatedModal
+      open={!!statusTarget}
+      onClose={() => setStatusTarget(null)}
+      maxWidthClass="max-w-sm"
+      overflowVisible
+    >
+      {statusTarget && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-300 pb-3">
+            <h2 className="text-lg font-bold text-slate-900">
+              {t.statusModalTitle}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setStatusTarget(null)}
+              className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            >
+              ✕
+            </button>
+          </div>
+          <form onSubmit={handleStatusSubmit} className="space-y-3">
+            <p className="text-sm text-slate-600">
+              {lang === "hi"
+                ? "स्थिति अपडेट करें:"
+                : lang === "gu"
+                  ? "સ્થિતિ અપડેટ કરો:"
+                  : "Update status for"}{" "}
+              <span className="font-semibold text-slate-900">
+                {statusTarget.property_number}
+              </span>
+            </p>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                {t.area} Unit *
+                {t.status}
               </label>
               <SearchableSelect
                 searchable={false}
-                value={formState.area_unit}
+                value={nextStatus}
                 options={[
-                  { label: t.areaUnits.sq_ft, value: "sq_ft" },
-                  { label: t.areaUnits.sq_m, value: "sq_m" },
+                  { label: t.statuses.active, value: "active" },
+                  { label: t.statuses.on_hold, value: "on_hold" },
+                  { label: t.statuses.inactive, value: "inactive" },
                 ]}
-                onChange={(val) =>
-                  setFormState((p) => ({ ...p, area_unit: val as AreaUnit }))
-                }
+                onChange={(val) => setNextStatus(val as PropertyStatus)}
               />
             </div>
-
-            {!editingItem && (
+            {nextStatus === "on_hold" && (
               <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {t.occupancy}
-                </label>
-                <SearchableSelect
-                  searchable={false}
-                  value={formState.occupancy_status}
-                  options={[
-                    { label: t.occupancies.vacant, value: "vacant" },
-                    { label: t.occupancies.occupied, value: "occupied" },
-                  ]}
-                  onChange={(val) =>
-                    setFormState((p) => ({
-                      ...p,
-                      occupancy_status: val as OccupancyStatus,
-                    }))
-                  }
-                />
-              </div>
-            )}
-
-            {!editingItem && (
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {t.status}
-                </label>
-                <SearchableSelect
-                  searchable={false}
-                  value={formState.property_status}
-                  options={[
-                    { label: t.statuses.active, value: "active" },
-                    { label: t.statuses.on_hold, value: "on_hold" },
-                    { label: t.statuses.inactive, value: "inactive" },
-                  ]}
-                  onChange={(val) =>
-                    setFormState((p) => ({
-                      ...p,
-                      property_status: val as PropertyStatus,
-                    }))
-                  }
-                />
-              </div>
-            )}
-
-            {!editingItem && formState.property_status === "on_hold" && (
-              <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700">
                   {t.holdReason} *
                 </label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   required
-                  value={formState.hold_reason}
-                  onChange={(e) =>
-                    setFormState((p) => ({ ...p, hold_reason: e.target.value }))
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                  value={statusHoldReason}
+                  onChange={(e) => setStatusHoldReason(e.target.value)}
+                  className="mt-1 w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
             )}
-
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.notes}
-              </label>
-              <textarea
-                rows={3}
-                value={formState.notes}
-                onChange={(e) =>
-                  setFormState((p) => ({ ...p, notes: e.target.value }))
-                }
-                className="mt-1 w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            <div className="flex justify-end gap-2 pt-2 sm:col-span-2">
+            <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setModalOpen(false)}
+                onClick={() => setStatusTarget(null)}
                 className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
                 {t.cancel}
               </button>
               <button
                 type="submit"
-                disabled={isCreating || isUpdating}
+                disabled={isUpdatingStatus}
                 className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
               >
-                {editingItem ? (
-                  <svg
-                    aria-hidden="true"
-                    className="h-4 w-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                    />
-                  </svg>
-                ) : (
-                  <svg
-                    aria-hidden="true"
-                    className="h-4 w-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 4v16m8-8H4"
-                    />
-                  </svg>
-                )}
-                {isCreating || isUpdating
-                  ? t.saving
-                  : editingItem
-                    ? t.update
-                    : t.create}
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                {isUpdatingStatus ? t.saving : t.confirm}
               </button>
             </div>
           </form>
-        }
-        viewModalOpen={!!viewTargetId}
-        onCloseViewModal={() => setViewTargetId(null)}
-        viewModalTitle={t.detailsTitle}
-        viewModalMaxWidth="max-w-lg"
-        viewModalContent={
-          viewLoading ? (
-            <div className="py-8 text-center text-sm text-slate-500">
-              Loading property details...
-            </div>
-          ) : (
-            viewTarget && (
-              <div className="space-y-4">
-                <div className="grid gap-3 rounded-md border border-slate-200 bg-slate-50/60 p-4 text-sm sm:grid-cols-2">
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {t.societyName}
-                    </p>
-                    <p className="mt-0.5 font-semibold text-slate-900">
-                      {viewTarget.society_name || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {t.propertyNumber}
-                    </p>
-                    <p className="mt-0.5 font-semibold text-slate-900">
-                      {viewTarget.property_number}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {t.propertyType}
-                    </p>
-                    <p className="mt-0.5 text-slate-800">
-                      {PROPERTY_TYPE_LABELS[viewTarget.property_type]}
-                      {viewTarget.bhk_type ? ` (${viewTarget.bhk_type})` : ""}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">Area</p>
-                    <p className="mt-0.5 text-slate-800">
-                      {viewTarget.area
-                        ? `${viewTarget.area} ${AREA_UNIT_LABELS[viewTarget.area_unit]}`
-                        : "—"}
-                    </p>
-                  </div>
-                  {INDIVIDUAL_FLOOR_TYPES.includes(viewTarget.property_type) ? (
-                    <div className="sm:col-span-2">
-                      <p className="text-xs font-semibold text-slate-500">
-                        {t.floorConfig}
-                      </p>
-                      {viewTarget.floors && viewTarget.floors.length > 0 ? (
-                        <ul className="mt-1 flex flex-wrap gap-1.5">
-                          {viewTarget.floors.map((f) => (
-                            <li
-                              key={f.id}
-                              className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
-                            >
-                              {f.floor_name}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="mt-0.5 text-slate-800">—</p>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="sm:col-span-2">
-                      <p className="text-xs font-semibold text-slate-500">
-                        {t.structure}
-                      </p>
-                      <p className="mt-0.5 text-slate-800">
-                        {viewTarget.structure_hierarchy &&
-                        viewTarget.structure_hierarchy.length > 0
-                          ? viewTarget.structure_hierarchy
-                              .map((h) => h.name)
-                              .join(" > ")
-                          : viewTarget.structure_name || "—"}
-                      </p>
-                    </div>
-                  )}
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {t.occupancy}
-                    </p>
-                    <p className="mt-0.5 text-slate-800">
-                      {OCCUPANCY_LABELS[viewTarget.occupancy_status]}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {t.status}
-                    </p>
-                    <p className="mt-0.5 text-slate-800">
-                      {PROPERTY_STATUS_LABELS[viewTarget.property_status]}
-                    </p>
-                  </div>
-                  {viewTarget.property_status === "on_hold" && (
-                    <div className="sm:col-span-2">
-                      <p className="text-xs font-semibold text-slate-500">
-                        Hold Reason
-                      </p>
-                      <p className="mt-0.5 text-slate-800">
-                        {viewTarget.hold_reason || "—"}
-                      </p>
-                    </div>
-                  )}
-                  <div className="sm:col-span-2">
-                    <p className="text-xs font-semibold text-slate-500">Notes</p>
-                    <p className="mt-0.5 text-slate-800">
-                      {viewTarget.notes || "—"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {lang === "hi"
-                        ? "स्थिति अपडेट समय"
-                        : lang === "gu"
-                          ? "સ્થિતિ અપડેટ સમય"
-                          : "Status Updated At"}
-                    </p>
-                    <p className="mt-0.5 text-slate-800">
-                      {formatDisplayDateTime(
-                        (viewTarget as unknown as { status_updated_at?: string | null })
-                          .status_updated_at
-                      )}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {lang === "hi"
-                        ? "अधिभोग अपडेट समय"
-                        : lang === "gu"
-                          ? "વપરાશ અપડેટ સમય"
-                          : "Occupancy Updated At"}
-                    </p>
-                    <p className="mt-0.5 text-slate-800">
-                      {formatDisplayDateTime(
-                        (viewTarget as unknown as { occupancy_updated_at?: string | null })
-                          .occupancy_updated_at
-                      )}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {t.createdAt}
-                    </p>
-                    <p className="mt-0.5 text-slate-800">
-                      {formatDisplayDateTime(viewTarget.created_at)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-500">
-                      {t.updatedAt}
-                    </p>
-                    <p className="mt-0.5 text-slate-800">
-                      {formatDisplayDateTime(viewTarget.updated_at)}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setViewTargetId(null)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                    {t.close}
-                  </button>
-                </div>
-              </div>
-            )
-          )
-        }
-      />
+        </div>
+      )}
+    </AnimatedModal>
 
-      {/* Change Status Modal */}
-      <AnimatedModal
-        open={!!statusTarget}
-        onClose={() => setStatusTarget(null)}
-        maxWidthClass="max-w-sm"
-        overflowVisible
-      >
-        {statusTarget && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-300 pb-3">
-              <h2 className="text-lg font-bold text-slate-900">
-                {t.statusModalTitle}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setStatusTarget(null)}
-                className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              >
-                ✕
-              </button>
-            </div>
-            <form onSubmit={handleStatusSubmit} className="space-y-3">
-              <p className="text-sm text-slate-600">
-                {lang === "hi"
-                  ? "स्थिति अपडेट करें:"
-                  : lang === "gu"
-                    ? "સ્થિતિ અપડેટ કરો:"
-                    : "Update status for"}{" "}
-                <span className="font-semibold text-slate-900">
-                  {statusTarget.property_number}
-                </span>
-              </p>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {t.status}
-                </label>
-                <SearchableSelect
-                  searchable={false}
-                  value={nextStatus}
-                  options={[
-                    { label: t.statuses.active, value: "active" },
-                    { label: t.statuses.on_hold, value: "on_hold" },
-                    { label: t.statuses.inactive, value: "inactive" },
-                  ]}
-                  onChange={(val) => setNextStatus(val as PropertyStatus)}
-                />
-              </div>
-              {nextStatus === "on_hold" && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {t.holdReason} *
-                  </label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={statusHoldReason}
-                    onChange={(e) => setStatusHoldReason(e.target.value)}
-                    className="mt-1 w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                  />
-                </div>
-              )}
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setStatusTarget(null)}
-                  className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  {t.cancel}
-                </button>
-                <button
-                  type="submit"
-                  disabled={isUpdatingStatus}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-                >
-                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                  {isUpdatingStatus ? t.saving : t.confirm}
-                </button>
-              </div>
-            </form>
+    {/* Change Occupancy Modal */}
+    <AnimatedModal
+      open={!!occupancyTarget}
+      onClose={() => setOccupancyTarget(null)}
+      maxWidthClass="max-w-sm"
+      overflowVisible
+    >
+      {occupancyTarget && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-300 pb-3">
+            <h2 className="text-lg font-bold text-slate-900">
+              {t.occupancyModalTitle}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setOccupancyTarget(null)}
+              className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            >
+              ✕
+            </button>
           </div>
-        )}
-      </AnimatedModal>
-
-      {/* Change Occupancy Modal */}
-      <AnimatedModal
-        open={!!occupancyTarget}
-        onClose={() => setOccupancyTarget(null)}
-        maxWidthClass="max-w-sm"
-        overflowVisible
-      >
-        {occupancyTarget && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-300 pb-3">
-              <h2 className="text-lg font-bold text-slate-900">
-                {t.occupancyModalTitle}
-              </h2>
+          <form onSubmit={handleOccupancySubmit} className="space-y-3">
+            <p className="text-sm text-slate-600">
+              {lang === "hi"
+                ? "अधिभोग अपडेट करें:"
+                : lang === "gu"
+                  ? "વપરાશ અપડેટ કરો:"
+                  : "Update occupancy for"}{" "}
+              <span className="font-semibold text-slate-900">
+                {occupancyTarget.property_number}
+              </span>
+            </p>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {t.occupancy}
+              </label>
+              <SearchableSelect
+                searchable={false}
+                value={nextOccupancy}
+                options={[
+                  { label: t.occupancies.vacant, value: "vacant" },
+                  { label: t.occupancies.occupied, value: "occupied" },
+                ]}
+                onChange={(val) => setNextOccupancy(val as OccupancyStatus)}
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setOccupancyTarget(null)}
-                className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
-                ✕
+                {t.cancel}
+              </button>
+              <button
+                type="submit"
+                disabled={isUpdatingOccupancy}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                {isUpdatingOccupancy ? t.saving : t.confirm}
               </button>
             </div>
-            <form onSubmit={handleOccupancySubmit} className="space-y-3">
-              <p className="text-sm text-slate-600">
-                {lang === "hi"
-                  ? "अधिभोग अपडेट करें:"
-                  : lang === "gu"
-                    ? "વપરાશ અપડેટ કરો:"
-                    : "Update occupancy for"}{" "}
-                <span className="font-semibold text-slate-900">
-                  {occupancyTarget.property_number}
-                </span>
-              </p>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {t.occupancy}
-                </label>
-                <SearchableSelect
-                  searchable={false}
-                  value={nextOccupancy}
-                  options={[
-                    { label: t.occupancies.vacant, value: "vacant" },
-                    { label: t.occupancies.occupied, value: "occupied" },
-                  ]}
-                  onChange={(val) => setNextOccupancy(val as OccupancyStatus)}
-                />
-              </div>
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setOccupancyTarget(null)}
-                  className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  {t.cancel}
-                </button>
-                <button
-                  type="submit"
-                  disabled={isUpdatingOccupancy}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-                >
-                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                  {isUpdatingOccupancy ? t.saving : t.confirm}
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
-      </AnimatedModal>
-    </>
-  );
+          </form>
+        </div>
+      )}
+    </AnimatedModal>
+  </>
+);
 }

@@ -17,6 +17,8 @@ export const api = createApi({
     "Tenants",
     "FamilyMembers",
     "ActivityHistory",
+    "SocietyStructures",
+    "SocietyProperties",
   ],
   endpoints: () => ({}),
 });

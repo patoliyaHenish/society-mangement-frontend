@@ -15,6 +15,7 @@ import {
   type StructureType,
   useCreateSocietyStructureMutation,
   useDeleteSocietyStructureMutation,
+  useRestoreSocietyStructureMutation,
   useGetSocietyOptionsQuery,
   useGetSocietyStructuresQuery,
   useReorderSocietyStructuresMutation,
@@ -352,11 +353,35 @@ export default function AdminSocietyStructurePage() {
   const canUpdate = isSuperAdmin || userPermissions.includes("society_structure.update");
   const canReorder = isSuperAdmin || userPermissions.includes("society_structure.reorder");
   const canDelete = isSuperAdmin || userPermissions.includes("society_structure.delete");
+  const canRestore = isSuperAdmin || userPermissions.includes("society_structure.restore");
+  const canPermanentDelete = isSuperAdmin || userPermissions.includes("society_structure.permanent_delete");
 
+  const [showDeleted, setShowDeleted] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("show_deleted") === "true"
+  );
+  const [filterDeletedAt, setFilterDeletedAt] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("deleted_at")) ||
+      ""
+  );
+  const [filterDeletedBy, setFilterDeletedBy] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("deleted_by")) ||
+      ""
+  );
+  const [appliedDeletedAt, setAppliedDeletedAt] = useState(filterDeletedAt);
+  const [appliedDeletedBy, setAppliedDeletedBy] = useState(filterDeletedBy);
   const { data: structuresRes, isLoading } = useGetSocietyStructuresQuery({
     flat: true,
     page,
     limit,
+    deleted_at: showDeleted ? appliedDeletedAt || undefined : undefined,
+    deleted_by: showDeleted ? appliedDeletedBy || undefined : undefined,
+    show_deleted: showDeleted ? "true" : undefined,
     society_id: appliedFilters.society_id || undefined,
     society_code: appliedFilters.society_code || undefined,
     search: appliedFilters.name || undefined,
@@ -377,9 +402,14 @@ export default function AdminSocietyStructurePage() {
   const [updateStructureStatus] = useUpdateSocietyStructureStatusMutation();
   const [deleteStructure, { isLoading: isDeleting }] =
     useDeleteSocietyStructureMutation();
+  const [restoreStructure] = useRestoreSocietyStructureMutation();
   const [deleteTarget, setDeleteTarget] = useState<SocietyStructure | null>(
     null
   );
+  const [restoreTarget, setRestoreTarget] = useState<SocietyStructure | null>(
+    null
+  );
+  const [permanentDelete, setPermanentDelete] = useState(false);
   const [reorderStructures, { isLoading: isReordering }] =
     useReorderSocietyStructuresMutation();
 
@@ -486,7 +516,10 @@ export default function AdminSocietyStructurePage() {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
-      await deleteStructure(deleteTarget.id).unwrap();
+      await deleteStructure({
+        id: deleteTarget.id,
+        permanent: permanentDelete,
+      }).unwrap();
       toast.success(
         lang === "hi"
           ? "संरचना सफलतापूर्वक हटाई गई"
@@ -495,6 +528,7 @@ export default function AdminSocietyStructurePage() {
             : "Structure deleted successfully"
       );
       setDeleteTarget(null);
+      setPermanentDelete(false);
     } catch (err: unknown) {
       const rawMsg = (err as { data?: { message?: string } })?.data?.message;
       const lower = rawMsg?.toLowerCase() || "";
@@ -649,6 +683,45 @@ export default function AdminSocietyStructurePage() {
         </span>
       ),
     },
+    ...(showDeleted
+      ? [
+          {
+            key: "deleted_at",
+            header: lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At",
+            render: (item: SocietyStructure) => {
+              const d = (item as unknown as { deleted_at?: string | null }).deleted_at;
+              if (!d) return "—";
+              const dt = new Date(d);
+              if (Number.isNaN(dt.getTime())) return "—";
+              const day = dt.getDate();
+              const sfx =
+                day % 10 === 1 && day !== 11
+                  ? "st"
+                  : day % 10 === 2 && day !== 12
+                    ? "nd"
+                    : day % 10 === 3 && day !== 13
+                      ? "rd"
+                      : "th";
+              const month = dt.toLocaleString("en-US", { month: "long" });
+              const year = dt.getFullYear();
+              const time = dt.toLocaleString("en-US", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true,
+              });
+              return `${day}${sfx} ${month} ${year}, ${time}`;
+            },
+          },
+          {
+            key: "deleted_by",
+            header: lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By",
+            render: (item: SocietyStructure) => {
+              const r = item as unknown as { deleted_by_name?: string | null; deleted_by?: number | string | null };
+              return r.deleted_by_name || r.deleted_by || "—";
+            },
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -690,7 +763,43 @@ export default function AdminSocietyStructurePage() {
           updated_at: filterUpdatedAt,
           status_updated_at: filterStatusUpdatedAt,
         });
+        setAppliedDeletedAt(filterDeletedAt);
+        setAppliedDeletedBy(filterDeletedBy);
+        const url = new URL(window.location.href);
+        if (filterDeletedAt) url.searchParams.set("deleted_at", filterDeletedAt);
+        else url.searchParams.delete("deleted_at");
+        if (filterDeletedBy) url.searchParams.set("deleted_by", filterDeletedBy);
+        else url.searchParams.delete("deleted_by");
+        window.history.replaceState({}, "", url.toString());
       }}
+      filterActions={
+        <button
+          type="button"
+          onClick={() => {
+            const next = !showDeleted;
+            setShowDeleted(next);
+            setPage(1);
+            const url = new URL(window.location.href);
+            if (next) url.searchParams.set("show_deleted", "true");
+            else url.searchParams.delete("show_deleted");
+            window.history.replaceState({}, "", url.toString());
+          }}
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
+            showDeleted
+              ? "border-rose-600 bg-rose-600 text-white hover:bg-rose-700"
+              : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+          }`}
+        >
+          <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          {lang === "hi"
+            ? showDeleted ? "सक्रिय दिखाएं" : "हटाए गए दिखाएं"
+            : lang === "gu"
+              ? showDeleted ? "સક્રિય બતાવો" : "કાઢી નાખેલા બતાવો"
+              : showDeleted ? "Show Active" : "Show Deleted"}
+        </button>
+      }
       onClearFilters={() => {
         setFilterSocietyId("");
         setFilterSocietyCode("");
@@ -702,6 +811,16 @@ export default function AdminSocietyStructurePage() {
         setFilterCreatedAt("");
         setFilterUpdatedAt("");
         setFilterStatusUpdatedAt("");
+        setShowDeleted(false);
+        setFilterDeletedAt("");
+        setFilterDeletedBy("");
+        setAppliedDeletedAt("");
+        setAppliedDeletedBy("");
+        const url = new URL(window.location.href);
+        url.searchParams.delete("show_deleted");
+        url.searchParams.delete("deleted_at");
+        url.searchParams.delete("deleted_by");
+        window.history.replaceState({}, "", url.toString());
         setAppliedFilters({
           society_id: "",
           society_code: "",
@@ -720,6 +839,33 @@ export default function AdminSocietyStructurePage() {
       clearLabel={t.clear}
       filterContent={
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {showDeleted && (
+            <>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At"}
+                </label>
+                <input
+                  type="date"
+                  value={filterDeletedAt}
+                  onChange={(e) => setFilterDeletedAt(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By"}
+                </label>
+                <input
+                  type="text"
+                  value={filterDeletedBy}
+                  onChange={(e) => setFilterDeletedBy(e.target.value)}
+                  placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+            </>
+          )}
           <div>
             <label className="block text-xs font-semibold text-slate-700">
               {t.society}
@@ -877,7 +1023,49 @@ export default function AdminSocietyStructurePage() {
       isLoading={isLoading}
       emptyText={t.empty}
       actionsHeader={t.actions}
-      renderActions={(item) => (
+      renderActions={(item) =>
+        showDeleted ? (
+          <div className="flex items-center justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={() => setViewTarget(item)}
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              {t.view}
+            </button>
+            {canRestore && (
+              <button
+                type="button"
+                onClick={() => setRestoreTarget(item)}
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+              >
+                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                </svg>
+                {lang === "hi" ? "पुनर्स्थापित करें" : lang === "gu" ? "પુનઃસ્થાપિત કરો" : "Restore"}
+              </button>
+            )}
+            {canPermanentDelete && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPermanentDelete(true);
+                  setDeleteTarget(item);
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+              >
+                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                {lang === "hi" ? "स्थायी हटाएं" : lang === "gu" ? "કાયમી કાઢી નાખો" : "Permanent Delete"}
+              </button>
+            )}
+          </div>
+        ) : (
         <>
           {canView && (
             <button
@@ -998,8 +1186,23 @@ export default function AdminSocietyStructurePage() {
       formModalTitle={editingItem ? t.form.editTitle : t.form.addTitle}
       formModalMaxWidth="max-w-md"
       deleteModalOpen={!!deleteTarget}
-      onCloseDeleteModal={() => setDeleteTarget(null)}
-      deleteModalTitle={t.delete}
+      onCloseDeleteModal={() => {
+        setDeleteTarget(null);
+        setPermanentDelete(false);
+      }}
+      permanentDelete={permanentDelete}
+      onPermanentDeleteChange={
+        showDeleted || !canPermanentDelete ? undefined : setPermanentDelete
+      }
+      deleteModalTitle={
+        permanentDelete
+          ? lang === "hi"
+            ? "संरचना स्थायी रूप से हटाएं"
+            : lang === "gu"
+              ? "માળખું કાયમી કાઢી નાખો"
+              : "Permanent Delete Structure"
+          : t.delete
+      }
       deleteModalMessage={
         deleteTarget && (
           <>
@@ -1012,6 +1215,39 @@ export default function AdminSocietyStructurePage() {
         )
       }
       onConfirmDelete={handleDelete}
+      restoreModalOpen={!!restoreTarget}
+      onCloseRestoreModal={() => setRestoreTarget(null)}
+      restoreModalTitle={lang === "hi" ? "पुनर्स्थापित करें" : lang === "gu" ? "પુનઃસ્થાપિત કરો" : "Confirm Restore"}
+      restoreModalMessage={
+        restoreTarget ? (
+          <span>
+            {lang === "hi"
+              ? `क्या आप वाकई "${restoreTarget.name}" को पुनर्स्थापित करना चाहते हैं?`
+              : lang === "gu"
+                ? `શું તમે ખરેખર "${restoreTarget.name}" ને પુનઃસ્થાપિત કરવા માંગો છો?`
+                : `Are you sure you want to restore "${restoreTarget.name}"?`}
+          </span>
+        ) : null
+      }
+      onConfirmRestore={async () => {
+        if (!restoreTarget) return;
+        try {
+          await restoreStructure(restoreTarget.id).unwrap();
+          toast.success(
+            lang === "hi"
+              ? "संरचना पुनर्स्थापित की गई"
+              : lang === "gu"
+                ? "માળખું પુનઃસ્થાપિત થયું"
+                : "Structure restored successfully"
+          );
+          setRestoreTarget(null);
+        } catch (err: unknown) {
+          const msg =
+            (err as { data?: { message?: string } })?.data?.message ||
+            "Failed to restore structure";
+          toast.error(msg);
+        }
+      }}
       isDeleting={isDeleting}
       cancelLabel={t.form.cancel}
       deleteLabel={t.delete}
@@ -1099,6 +1335,31 @@ export default function AdminSocietyStructurePage() {
                   {formatDisplayDateTime(viewTarget.updated_at)}
                 </p>
               </div>
+              {(viewTarget as unknown as { deleted_at?: string | null }).deleted_at && (
+                <>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500">
+                      {lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At"}
+                    </p>
+                    <p className="mt-0.5 text-slate-800">
+                      {formatDisplayDateTime(
+                        (viewTarget as unknown as { deleted_at?: string | null }).deleted_at
+                      )}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-slate-500">
+                      {lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By"}
+                    </p>
+                    <p className="mt-0.5 text-slate-800">
+                      {(viewTarget as unknown as { deleted_by_name?: string | null; deleted_by?: number | string | null })
+                        .deleted_by_name ||
+                        (viewTarget as unknown as { deleted_by?: number | string | null }).deleted_by ||
+                        "—"}
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
             <div className="flex justify-end">
               <button

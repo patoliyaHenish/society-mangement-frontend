@@ -13,6 +13,7 @@ interface SearchableSelectProps {
   placeholder?: string;
   disabled?: boolean;
   searchable?: boolean;
+  menuPlacement?: "bottom" | "top";
   openUpwards?: boolean;
   onChange: (value: string) => void;
 }
@@ -23,6 +24,7 @@ export default function SearchableSelect({
   placeholder = "Select...",
   disabled = false,
   searchable = true,
+  menuPlacement = "bottom",
   openUpwards = false,
   onChange,
 }: SearchableSelectProps) {
@@ -80,7 +82,7 @@ export default function SearchableSelect({
       {open && (
         <div
           className={`absolute z-30 w-full overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg ${
-            openUpwards ? "bottom-full mb-1" : "mt-1"
+            openUpwards || menuPlacement === "top" ? "bottom-full mb-1" : "mt-1"
           }`}
         >
           {searchable && (
