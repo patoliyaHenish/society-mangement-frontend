@@ -651,9 +651,74 @@ export default function SocietyDirectory() {
 
                   {/* Flats Grid */}
                   <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 md:grid-cols-4">
-                    {streetFlats.map((flat) => {
+                    {streetFlats.map((flat, flatIndex) => {
                       const showFloatingTip =
                         showPayTooltip && flat.homeNo === firstUnpaidHomeNo;
+
+                      if (flat.floors && flat.floors.length > 0 && flatIndex < 4) {
+                        const isRowHouse = flat.type === "row_house";
+                        return flat.floors.map((floor) => {
+                          const floorStyle = statusStyles[floor.status];
+                          const isFloorPaid =
+                            floor.status === "paid" || floor.status === "advance";
+                          return (
+                            <div
+                              key={`${flat.homeNo}-floor-${floor.floorNo}`}
+                              onClick={() => {
+                                setSelectedFlat({
+                                  streetId: flat.streetId,
+                                  homeNo: flat.homeNo,
+                                  floorNo: floor.floorNo,
+                                  residentName: floor.residentName,
+                                  status: floor.status,
+                                  maintenanceAmount: floor.maintenanceAmount,
+                                });
+                              }}
+                              className={`relative flex min-h-[120px] flex-col items-center justify-center rounded-xl p-3 text-center transition-all ${
+                                isRowHouse ? "border-2 border-dashed" : "border"
+                              } ${floorStyle.card} ${
+                                isFloorPaid
+                                  ? "cursor-default"
+                                  : "cursor-pointer hover:scale-[1.02] hover:shadow-md"
+                              }`}
+                            >
+                              {isRowHouse && (
+                                <span className="mb-1 rounded-full bg-slate-800/10 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                                  Row House
+                                </span>
+                              )}
+                              <span className="mb-1 rounded-full bg-slate-900/5 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                                {floor.floorNo.replace(/^F/, `${t.floorPrefix} `)}
+                              </span>
+                              <div className="text-sm font-bold text-slate-800">
+                                {t.homeNoPrefix} {flat.homeNo}
+                              </div>
+                              <div className="mt-2 flex items-center justify-center gap-1">
+                                <span
+                                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${floorStyle.badge}`}
+                                >
+                                  {floorStyle.label}
+                                </span>
+                                {!isFloorPaid && (
+                                  <svg
+                                    className="h-3.5 w-3.5 text-slate-400"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth={2}
+                                      d="M9 5l7 7-7 7"
+                                    />
+                                  </svg>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        });
+                      }
 
                       if (flat.floors && flat.floors.length > 0) {
                         const isRowHouse = flat.type === "row_house";
