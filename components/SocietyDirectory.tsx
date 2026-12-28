@@ -674,17 +674,19 @@ export default function SocietyDirectory() {
                                   maintenanceAmount: floor.maintenanceAmount,
                                 });
                               }}
-                              className={`relative flex min-h-[120px] flex-col items-center justify-center rounded-xl p-3 text-center transition-all ${
-                                isRowHouse ? "border-2 border-dashed" : "border"
-                              } ${floorStyle.card} ${
-                                isFloorPaid
+                              className={`relative flex min-h-[120px] flex-col items-center justify-center rounded-xl p-3 text-center transition-all ${isRowHouse ? "border-2 border-dashed" : "border"
+                                } ${floorStyle.card} ${isFloorPaid
                                   ? "cursor-default"
                                   : "cursor-pointer hover:scale-[1.02] hover:shadow-md"
-                              }`}
+                                }`}
                             >
                               {isRowHouse && (
                                 <span className="mb-1 rounded-full bg-slate-800/10 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                                  Row House
+                                  {lang === "hi"
+                                    ? "रो हाउस"
+                                    : lang === "gu"
+                                      ? "રો હાઉસ"
+                                      : "Row House"}
                                 </span>
                               )}
                               <span className="mb-1 rounded-full bg-slate-900/5 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
@@ -697,7 +699,7 @@ export default function SocietyDirectory() {
                                 <span
                                   className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${floorStyle.badge}`}
                                 >
-                                  {floorStyle.label}
+                                  {t.status[floor.status]}
                                 </span>
                                 {!isFloorPaid && (
                                   <svg
