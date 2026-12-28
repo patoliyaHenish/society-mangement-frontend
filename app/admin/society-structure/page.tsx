@@ -317,6 +317,7 @@ export default function AdminSocietyStructurePage() {
       display_order: string;
       created_at: string;
       updated_at: string;
+      status_updated_at?: string;
     }
   ) => {
     const params = new URLSearchParams();

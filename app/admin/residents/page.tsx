@@ -503,6 +503,8 @@ export default function ResidentsPage() {
         : isSuperAdmin && societyOptions[0]
           ? String(societyOptions[0].id)
           : "",
+      first_name: preselectedResident?.first_name || preselectedResident?.name?.split(/\s+/)[0] || "",
+      last_name: preselectedResident?.last_name || preselectedResident?.name?.split(/\s+/).slice(1).join(" ") || "",
       name: preselectedResident?.name || "",
       mobile: preselectedResident?.mobile || "",
       email: preselectedResident?.email || "",

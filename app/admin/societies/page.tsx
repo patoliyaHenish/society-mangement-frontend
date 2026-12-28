@@ -1865,7 +1865,7 @@ export default function AdminSocietiesPage() {
                     type="color"
                     value={
                       /^#[0-9A-Fa-f]{6}$/.test(formik.values.theme_color || "")
-                        ? formik.values.theme_color
+                        ? (formik.values.theme_color || "#059669")
                         : getThemeColorMeta(formik.values.theme_color).hex
                     }
                     onChange={(e) =>
