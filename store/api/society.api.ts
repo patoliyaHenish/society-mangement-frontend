@@ -63,6 +63,9 @@ export interface SocietyFilters {
   admin_status_updated_at?: string;
   admin_created_at?: string;
   admin_updated_at?: string;
+  deleted_at?: string;
+  deleted_by?: string;
+  show_deleted?: string;
 }
 
 export type SocietyPayload = Partial<

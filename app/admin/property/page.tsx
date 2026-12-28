@@ -487,6 +487,20 @@ export default function AdminPropertyPage() {
       typeof window !== "undefined" &&
       new URLSearchParams(window.location.search).get("show_deleted") === "true"
   );
+  const [filterDeletedAt, setFilterDeletedAt] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("deleted_at")) ||
+      ""
+  );
+  const [filterDeletedBy, setFilterDeletedBy] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("deleted_by")) ||
+      ""
+  );
+  const [appliedDeletedAt, setAppliedDeletedAt] = useState(filterDeletedAt);
+  const [appliedDeletedBy, setAppliedDeletedBy] = useState(filterDeletedBy);
   const { data: propertiesRes, isLoading } = useGetSocietyPropertiesQuery({
     page,
     limit,
@@ -628,20 +642,7 @@ export default function AdminPropertyPage() {
   const [deleteTarget, setDeleteTarget] = useState<SocietyProperty | null>(null);
   const [restoreTarget, setRestoreTarget] = useState<SocietyProperty | null>(null);
   const [permanentDelete, setPermanentDelete] = useState(false);
-  const [filterDeletedAt, setFilterDeletedAt] = useState(
-    () =>
-      (typeof window !== "undefined" &&
-        new URLSearchParams(window.location.search).get("deleted_at")) ||
-      ""
-  );
-  const [filterDeletedBy, setFilterDeletedBy] = useState(
-    () =>
-      (typeof window !== "undefined" &&
-        new URLSearchParams(window.location.search).get("deleted_by")) ||
-      ""
-  );
-  const [appliedDeletedAt, setAppliedDeletedAt] = useState(filterDeletedAt);
-  const [appliedDeletedBy, setAppliedDeletedBy] = useState(filterDeletedBy);
+  const [restoreProperty] = useRestoreSocietyPropertyMutation();
 
   const handleDelete = async () => {
     if (!deleteTarget) return;

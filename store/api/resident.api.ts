@@ -59,6 +59,9 @@ export interface ResidentFilters {
   created_at?: string;
   updated_at?: string;
   status_updated_at?: string;
+  deleted_at?: string;
+  deleted_by?: string;
+  show_deleted?: string;
   move_in_date?: string;
   page?: number;
   limit?: number;
@@ -215,16 +218,6 @@ export const residentApi = api.injectEndpoints({
         url: `/residents/tenants/${id}/action`,
         method: "PATCH",
         body,
-      }),
-      invalidatesTags: ["Residents"],
-    }),
-    restoreResident: build.mutation<
-      { success: boolean; message: string },
-      number
-    >({
-      query: (id) => ({
-        url: `/residents/${id}/restore`,
-        method: "PATCH",
       }),
       invalidatesTags: ["Residents"],
     }),
