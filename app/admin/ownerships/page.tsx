@@ -561,7 +561,10 @@ export default function OwnershipsPage() {
       ownership_percentage: String(rec.ownership_percentage ?? "100"),
       start_date: toDateInputValue(rec.start_date),
       end_date: toDateInputValue(rec.end_date),
-      status: rec.status || "active",
+      status:
+        rec.status === "ended" || rec.status === "inactive"
+          ? rec.status
+          : "active",
       notes: rec.notes || "",
       document_number: rec.document_number || "",
       registration_date: toDateInputValue(rec.registration_date),
@@ -1055,7 +1058,7 @@ export default function OwnershipsPage() {
               type="button"
               onClick={() => {
                 setStatusTarget(rec);
-                setNextStatus(rec.status || "active");
+                setNextStatus(rec.status === "ended" ? "ended" : "active");
               }}
               className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100"
             >
