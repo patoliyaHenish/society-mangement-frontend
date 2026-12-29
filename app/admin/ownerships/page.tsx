@@ -365,10 +365,7 @@ export default function OwnershipsPage() {
   const userPermissions = profileData?.user?.permissions || [];
   const isSuperAdmin = profileData?.user?.roleName === "super_admin";
   const canCreate = isSuperAdmin || userPermissions.includes("ownership.create");
-  const canEdit =
-    isSuperAdmin ||
-    userPermissions.includes("ownership.edit") ||
-    userPermissions.includes("ownership.update");
+  const canEdit = isSuperAdmin || userPermissions.includes("ownership.update");
   const canChangeStatus =
     isSuperAdmin || userPermissions.includes("ownership.change_status");
   const canTransfer = isSuperAdmin || userPermissions.includes("ownership.transfer");
@@ -1044,29 +1041,33 @@ export default function OwnershipsPage() {
               </svg>
               {t.viewBtn}
             </button>
-            <button
-              type="button"
-              onClick={() => openEdit(rec)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
-              {t.editBtn}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStatusTarget(rec);
-                setNextStatus(rec.status === "ended" ? "ended" : "active");
-              }}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100"
-            >
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              {t.changeStatusBtn}
-            </button>
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => openEdit(rec)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                </svg>
+                {t.editBtn}
+              </button>
+            )}
+            {canChangeStatus && (
+              <button
+                type="button"
+                onClick={() => {
+                  setStatusTarget(rec);
+                  setNextStatus(rec.status === "ended" ? "active" : "ended");
+                }}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {t.changeStatusBtn}
+              </button>
+            )}
             {rec.status === "active" && (
               <>
                 {canTransfer && (

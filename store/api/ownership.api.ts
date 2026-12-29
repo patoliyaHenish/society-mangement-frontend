@@ -21,7 +21,7 @@ export interface OwnershipRecord {
   ownership_percentage?: number | string | null;
   start_date?: string | null;
   end_date?: string | null;
-  status: "active" | "inactive" | "transferred" | "ended";
+  status: "active" | "inactive" | "ended";
   document_number?: string | null;
   registration_date?: string | null;
   document_url?: string | null;
