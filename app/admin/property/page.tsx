@@ -649,7 +649,9 @@ export default function AdminPropertyPage() {
         (editDetailRes.data.floors ?? []).map((f, idx) => ({
           id: f.id,
           floor_name: f.floor_name,
+          floor_number: f.floor_number ?? null,
           display_order: f.display_order ?? idx,
+          status: f.status ?? "active",
         }))
       );
     }
@@ -657,11 +659,14 @@ export default function AdminPropertyPage() {
 
   const { data: formStructuresRes } = useGetStructureOptionsQuery(
     {
-      society_id: isSuperAdmin ? formState.society_id || undefined : undefined,
+      society_id: formState.society_id || undefined,
     },
-    { skip: !modalOpen }
+    { skip: !modalOpen || (isSuperAdmin && !formState.society_id) }
   );
   const activeFormStructures = (formStructuresRes?.data ?? []).filter((s) => {
+    if (formState.society_id && String(s.society_id) !== String(formState.society_id)) {
+      return false;
+    }
     if (s.status === "active") return true;
     return editingItem?.structure_id === s.id;
   });
@@ -819,7 +824,12 @@ export default function AdminPropertyPage() {
         cleanedFloors.push({
           ...(floors[i].id ? { id: floors[i].id } : {}),
           floor_name: name,
+          floor_number:
+            floors[i].floor_number !== undefined && floors[i].floor_number !== null
+              ? Number(floors[i].floor_number)
+              : null,
           display_order: i,
+          status: floors[i].status ?? "active",
         });
       }
     }

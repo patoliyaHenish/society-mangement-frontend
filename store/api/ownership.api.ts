@@ -16,6 +16,11 @@ export interface OwnershipStatusHistoryItem {
 export interface OwnershipRecord {
   id: number;
   property_id: number;
+  floor_id?: number | null;
+  floor_name?: string | null;
+  floor_number?: number | null;
+  floor_status?: "active" | "inactive" | null;
+  ownership_scope?: "whole_property" | "floor";
   resident_id: number;
   ownership_type: "primary" | "co_owner";
   ownership_percentage?: number | string | null;
@@ -48,6 +53,8 @@ export interface OwnershipFilters {
   society_id?: string | number;
   structure_id?: string | number;
   property_id?: string | number;
+  floor_id?: string | number;
+  ownership_scope?: string;
   ownership_type?: string;
   ownership_percentage?: string | number;
   status?: string;

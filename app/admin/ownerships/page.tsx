@@ -22,7 +22,10 @@ import {
   useGetSocietyOptionsQuery,
   useGetStructureOptionsQuery,
 } from "@/store/api/societyStructure.api";
-import { useGetSocietyPropertyOptionsQuery } from "@/store/api/societyProperty.api";
+import {
+  useGetPropertyFloorsQuery,
+  useGetSocietyPropertyOptionsQuery,
+} from "@/store/api/societyProperty.api";
 import { useGetProfileQuery } from "@/store/api/auth.api";
 import { useLanguage, type Language } from "@/components/LanguageContext";
 
@@ -479,6 +482,8 @@ export default function OwnershipsPage() {
   const [form, setForm] = useState({
     society_id: "",
     property_id: "",
+    ownership_scope: "whole_property" as "whole_property" | "floor",
+    floor_id: "",
     resident_mode: "existing" as "existing" | "new",
     resident_id: "",
     name: "",
@@ -520,11 +525,19 @@ export default function OwnershipsPage() {
 
   const activeFilterCount = Object.values(applied).filter(Boolean).length;
 
+  const { data: propertyFloorsData } = useGetPropertyFloorsQuery(
+    { propertyId: form.property_id, active_only: true },
+    { skip: !form.property_id }
+  );
+  const propertyFloors = propertyFloorsData?.data || [];
+
   const openAdd = () => {
     setEditingRecord(null);
     setForm({
       society_id: "",
       property_id: "",
+      ownership_scope: "whole_property",
+      floor_id: "",
       resident_mode: "existing",
       resident_id: "",
       name: "",
@@ -549,6 +562,8 @@ export default function OwnershipsPage() {
     setForm({
       society_id: rec.society_id ? String(rec.society_id) : "",
       property_id: String(rec.property_id),
+      ownership_scope: rec.floor_id ? "floor" : "whole_property",
+      floor_id: rec.floor_id ? String(rec.floor_id) : "",
       resident_mode: "existing",
       resident_id: String(rec.resident_id),
       name: rec.resident_name || "",
@@ -582,6 +597,19 @@ export default function OwnershipsPage() {
 
       if (editingRecord) {
         const formData = new FormData();
+        if (form.property_id) {
+          formData.append("property_id", String(form.property_id));
+        }
+        formData.append("ownership_scope", form.ownership_scope);
+        if (form.ownership_scope === "floor") {
+          if (!form.floor_id) {
+            toast.error("Please select a floor");
+            return;
+          }
+          formData.append("floor_id", String(form.floor_id));
+        } else {
+          formData.append("floor_id", "");
+        }
         formData.append("ownership_type", form.ownership_type);
         formData.append("ownership_percentage", String(pct));
         if (form.start_date) formData.append("start_date", form.start_date);
@@ -607,6 +635,14 @@ export default function OwnershipsPage() {
         const formData = new FormData();
         if (selectedProp?.society_id) formData.append("society_id", String(selectedProp.society_id));
         formData.append("property_id", String(form.property_id));
+        formData.append("ownership_scope", form.ownership_scope);
+        if (form.ownership_scope === "floor") {
+          if (!form.floor_id) {
+            toast.error("Please select a floor");
+            return;
+          }
+          formData.append("floor_id", String(form.floor_id));
+        }
         formData.append("ownership_type", form.ownership_type);
         formData.append("ownership_percentage", String(pct));
         formData.append("status", form.status);
@@ -674,14 +710,40 @@ export default function OwnershipsPage() {
       render: (_item, index) => (page - 1) * limit + index + 1,
     },
     {
-      key: "property_number",
-      header: t.property,
-      render: (rec) => <span className="font-medium text-slate-900">{rec.property_number || "—"}</span>,
+      key: "society_name",
+      header: "Society",
+      render: (rec) => <span className="font-medium text-slate-900">{rec.society_name || "—"}</span>,
     },
     {
       key: "structure_name",
       header: t.structure,
       render: (rec) => rec.structure_name || "—",
+    },
+    {
+      key: "property_number",
+      header: t.property,
+      render: (rec) => <span className="font-medium text-slate-900">{rec.property_number || "—"}</span>,
+    },
+    {
+      key: "ownership_scope",
+      header: "Ownership Scope",
+      render: (rec) => (
+        <span
+          className={`inline-flex rounded-md px-2 py-0.5 text-xs font-semibold ${
+            rec.floor_id
+              ? "bg-indigo-50 text-indigo-700"
+              : "bg-slate-100 text-slate-700"
+          }`}
+        >
+          {rec.floor_id
+            ? `Specific Floor${rec.floor_name ? ` – ${rec.floor_name}` : ""}${
+                rec.floor_number !== null && rec.floor_number !== undefined
+                  ? ` (#${rec.floor_number})`
+                  : ""
+              }`
+            : "Entire Property"}
+        </span>
+      ),
     },
     {
       key: "resident_name",
@@ -1166,9 +1228,62 @@ export default function OwnershipsPage() {
                     label: `${p.property_number} (${p.structure_name || "Structure"})`,
                     value: String(p.id),
                   }))}
-                onChange={(val) => setForm({ ...form, property_id: val })}
+                onChange={(val) => setForm({ ...form, property_id: val, floor_id: "" })}
               />
             </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Ownership Scope *
+              </label>
+              <div className="mt-1.5 flex gap-4 text-xs font-medium text-slate-700">
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="radio"
+                    name="ownership_scope"
+                    checked={form.ownership_scope === "whole_property"}
+                    onChange={() =>
+                      setForm({ ...form, ownership_scope: "whole_property", floor_id: "" })
+                    }
+                  />
+                  Entire Property
+                </label>
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="radio"
+                    name="ownership_scope"
+                    checked={form.ownership_scope === "floor"}
+                    onChange={() => setForm({ ...form, ownership_scope: "floor" })}
+                  />
+                  Specific Floor
+                </label>
+              </div>
+            </div>
+            {form.ownership_scope === "floor" && (
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Select Floor *
+                </label>
+                {propertyFloors.length === 0 ? (
+                  <p className="mt-1 text-xs text-amber-600">
+                    No active floors available for this property.
+                  </p>
+                ) : (
+                  <SearchableSelect
+                    value={form.floor_id}
+                    placeholder="Select Floor"
+                    options={propertyFloors.map((f) => ({
+                      label: `${f.floor_name}${
+                        f.floor_number !== null && f.floor_number !== undefined
+                          ? ` (Floor ${f.floor_number})`
+                          : ""
+                      }`,
+                      value: String(f.id),
+                    }))}
+                    onChange={(val) => setForm({ ...form, floor_id: val })}
+                  />
+                )}
+              </div>
+            )}
             <div>
               <label className="block text-xs font-semibold text-slate-700">
                 {t.ownerCol} *
@@ -1221,7 +1336,7 @@ export default function OwnershipsPage() {
                   setForm({ ...form, ownership_percentage: e.target.value })
                 }
                 required
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
             <div>
@@ -1254,7 +1369,7 @@ export default function OwnershipsPage() {
                 onChange={(e) =>
                   setForm({ ...form, start_date: e.target.value })
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
             <div>
@@ -1265,7 +1380,7 @@ export default function OwnershipsPage() {
                 type="date"
                 value={form.end_date}
                 onChange={(e) => setForm({ ...form, end_date: e.target.value })}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
             <div>
@@ -1277,7 +1392,7 @@ export default function OwnershipsPage() {
                 value={form.document_number}
                 onChange={(e) => setForm({ ...form, document_number: e.target.value })}
                 placeholder="e.g. DEED-2026-001"
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
             <div>
@@ -1288,7 +1403,7 @@ export default function OwnershipsPage() {
                 type="date"
                 value={form.registration_date}
                 onChange={(e) => setForm({ ...form, registration_date: e.target.value })}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
             <div className="sm:col-span-2">
@@ -1302,7 +1417,7 @@ export default function OwnershipsPage() {
                   setDocumentFile(e.target.files?.[0] || null);
                   if (e.target.files?.[0]) setRemoveDocument(false);
                 }}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none file:mr-3 file:rounded file:border-0 file:bg-emerald-50 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 focus:border-emerald-500"
+                className="mt-1 w-full cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm outline-none file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-emerald-50 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100 focus:border-emerald-500"
               />
               {documentFile && (
                 <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs">
@@ -1541,7 +1656,7 @@ export default function OwnershipsPage() {
                 onChange={(e) =>
                   setTransferForm({ ...transferForm, transfer_date: e.target.value })
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
             <div>
@@ -1560,7 +1675,7 @@ export default function OwnershipsPage() {
                     ownership_percentage: e.target.value,
                   })
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
             <div className="sm:col-span-2">

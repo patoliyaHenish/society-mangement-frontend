@@ -3,6 +3,11 @@ import { api } from "./baseApi";
 export interface TenantRecord {
   id: number;
   property_id: number;
+  floor_id?: number | null;
+  floor_name?: string | null;
+  floor_number?: number | null;
+  floor_status?: "active" | "inactive" | null;
+  occupancy_scope?: "whole_property" | "floor";
   resident_id: number;
   tenant_type: "primary" | "additional";
   monthly_rent?: number | string | null;
@@ -32,6 +37,8 @@ export interface TenantFilters {
   society_id?: string | number;
   structure_id?: string | number;
   property_id?: string | number;
+  floor_id?: string | number;
+  occupancy_scope?: string;
   tenancy_status?: string;
   tenant_type?: string;
   start_date?: string;

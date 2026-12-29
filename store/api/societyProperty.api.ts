@@ -24,7 +24,9 @@ export interface PropertyFloor {
   society_id: number;
   property_id: number;
   floor_name: string;
+  floor_number?: number | null;
   display_order: number;
+  status?: "active" | "inactive";
   created_at?: string;
   updated_at?: string;
   status_updated_at?: string;
@@ -40,7 +42,9 @@ export interface PropertyFloor {
 export interface PropertyFloorInput {
   id?: number;
   floor_name: string;
+  floor_number?: number | null;
   display_order?: number;
+  status?: "active" | "inactive";
 }
 
 export interface SocietyProperty {
@@ -211,6 +215,15 @@ export const societyPropertyApi = api.injectEndpoints({
       providesTags: ["SocietyProperties" as never],
     }),
 
+    getPropertyFloors: build.query<
+      { success: boolean; data: PropertyFloor[] },
+      { propertyId: number | string; active_only?: boolean }
+    >({
+      query: ({ propertyId, active_only }) =>
+        `/society-properties/${propertyId}/floors${active_only ? "?active_only=true" : ""}`,
+      providesTags: ["SocietyProperties" as never],
+    }),
+
     createSocietyProperty: build.mutation<
       { success: boolean; message: string; data: SocietyProperty },
       SocietyPropertyPayload
@@ -290,6 +303,7 @@ export const {
   useGetSocietyPropertiesQuery,
   useGetSocietyPropertyOptionsQuery,
   useGetSocietyPropertyByIdQuery,
+  useGetPropertyFloorsQuery,
   useCreateSocietyPropertyMutation,
   useUpdateSocietyPropertyMutation,
   useUpdateSocietyPropertyStatusMutation,

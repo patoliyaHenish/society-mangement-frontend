@@ -301,6 +301,12 @@ export default function ResidentsPage() {
     () => searchParams.get("last_name") || ""
   );
   const [filterResidentCode, setFilterResidentCode] = useState("");
+  const [filterSocietyName, setFilterSocietyName] = useState(
+    searchParams.get("society_name") || ""
+  );
+  const [filterSocietyCode, setFilterSocietyCode] = useState(
+    searchParams.get("society_code") || ""
+  );
   const [filterEmail, setFilterEmail] = useState(
     () => searchParams.get("email") || ""
   );
@@ -424,6 +430,8 @@ export default function ResidentsPage() {
       email: appliedFilters.email || undefined,
       mobile: appliedFilters.mobile || undefined,
       society_id: appliedFilters.society_id || undefined,
+      society_name: (appliedFilters as { society_name?: string }).society_name || undefined,
+      society_code: (appliedFilters as { society_code?: string }).society_code || undefined,
       resident_type: appliedFilters.resident_type || undefined,
       property_type: appliedFilters.property_type || undefined,
       property_number: appliedFilters.property_number || undefined,
@@ -785,6 +793,8 @@ export default function ResidentsPage() {
       email: filterEmail,
       mobile: filterMobile,
       society_id: filterSocietyId,
+      society_name: filterSocietyName.trim(),
+      society_code: filterSocietyCode.trim(),
       resident_type: filterResidentType,
       property_type: filterPropertyType,
       property_number: filterPropertyNumber,
@@ -840,6 +850,8 @@ export default function ResidentsPage() {
     setFilterFirstName("");
     setFilterLastName("");
     setFilterResidentCode("");
+    setFilterSocietyName("");
+    setFilterSocietyCode("");
     setFilterEmail("");
     setFilterMobile("");
     setFilterCreatedAt("");
@@ -900,6 +912,15 @@ export default function ResidentsPage() {
       render: (item) => (
         <span className="font-semibold text-slate-800">
           {(item as unknown as { society_name?: string | null }).society_name || "—"}
+        </span>
+      ),
+    },
+    {
+      key: "society_code",
+      header: lang === "hi" ? "सोसायटी कोड" : lang === "gu" ? "સોસાયટી કોડ" : "Society Code",
+      render: (item) => (
+        <span className="font-mono text-xs font-semibold text-slate-700">
+          {(item as unknown as { society_code?: string | null }).society_code || "—"}
         </span>
       ),
     },
@@ -1290,9 +1311,35 @@ export default function ResidentsPage() {
                   value={filterResidentCode}
                   onChange={(e) => setFilterResidentCode(e.target.value)}
                   placeholder={lang === "hi" ? "निवासी कोड" : lang === "gu" ? "રહેવાસી કોડ" : "Resident Code"}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
+
+              {isSuperAdmin && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    {lang === "hi" ? "सोसायटी" : lang === "gu" ? "સોસાયટી" : "Society"}
+                  </label>
+                  <SearchableSelect
+                    value={filterSocietyId}
+                    placeholder={
+                      lang === "hi" ? "सभी सोसायटी" : lang === "gu" ? "બધી સોસાયટી" : "All Societies"
+                    }
+                    options={[
+                      {
+                        label:
+                          lang === "hi" ? "सभी सोसायटी" : lang === "gu" ? "બધી સોસાયટી" : "All Societies",
+                        value: "",
+                      },
+                      ...societyOptions.map((s) => ({
+                        label: `${s.name} (${s.society_code})`,
+                        value: String(s.id),
+                      })),
+                    ]}
+                    onChange={(val) => setFilterSocietyId(val)}
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
@@ -1303,7 +1350,7 @@ export default function ResidentsPage() {
                   value={filterFirstName}
                   onChange={(e) => setFilterFirstName(e.target.value)}
                   placeholder={lang === "hi" ? "पहला नाम" : lang === "gu" ? "પ્રથમ નામ" : "First Name"}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1316,7 +1363,7 @@ export default function ResidentsPage() {
                   value={filterLastName}
                   onChange={(e) => setFilterLastName(e.target.value)}
                   placeholder={lang === "hi" ? "अंतिम नाम" : lang === "gu" ? "અટક" : "Last Name"}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1329,7 +1376,7 @@ export default function ResidentsPage() {
                   value={filterEmail}
                   onChange={(e) => setFilterEmail(e.target.value)}
                   placeholder={lang === "hi" ? "ईमेल" : lang === "gu" ? "ઇમેઇલ" : "Email"}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1342,7 +1389,7 @@ export default function ResidentsPage() {
                   value={filterMobile}
                   onChange={(e) => setFilterMobile(e.target.value)}
                   placeholder={t.mobile}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
               <div>
@@ -1354,7 +1401,7 @@ export default function ResidentsPage() {
                   value={filterWpNumber}
                   onChange={(e) => setFilterWpNumber(e.target.value)}
                   placeholder={lang === "hi" ? "व्हाट्सएप नंबर" : lang === "gu" ? "વોટ્સએપ નંબર" : "WhatsApp Number"}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1366,7 +1413,7 @@ export default function ResidentsPage() {
                   type="date"
                   value={filterCreatedAt}
                   onChange={(e) => setFilterCreatedAt(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1378,7 +1425,7 @@ export default function ResidentsPage() {
                   type="date"
                   value={filterUpdatedAt}
                   onChange={(e) => setFilterUpdatedAt(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1390,7 +1437,7 @@ export default function ResidentsPage() {
                   type="date"
                   value={filterStatusUpdatedAt}
                   onChange={(e) => setFilterStatusUpdatedAt(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1402,7 +1449,7 @@ export default function ResidentsPage() {
                   type="date"
                   value={filterMoveInDate}
                   onChange={(e) => setFilterMoveInDate(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1425,7 +1472,7 @@ export default function ResidentsPage() {
                         ? "કારણથી શોધો"
                         : "Search by reason"
                   }
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
 
@@ -1461,7 +1508,7 @@ export default function ResidentsPage() {
                         ? "નોંધથી શોધો"
                         : "Search by notes"
                   }
-                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
               {showDeleted && (
@@ -1690,7 +1737,7 @@ export default function ResidentsPage() {
                     name: `${e.target.value} ${p.last_name}`.trim(),
                   }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
               />
             </div>
             <div>
@@ -1708,7 +1755,7 @@ export default function ResidentsPage() {
                     name: `${p.first_name} ${e.target.value}`.trim(),
                   }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
               />
             </div>
             <div>
@@ -1723,7 +1770,7 @@ export default function ResidentsPage() {
                 onChange={(e) =>
                   setFormState((p) => ({ ...p, mobile: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
               />
             </div>
             <div>
@@ -1737,7 +1784,7 @@ export default function ResidentsPage() {
                 onChange={(e) =>
                   setFormState((p) => ({ ...p, wp_number: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
               />
             </div>
             <div>
@@ -1751,7 +1798,7 @@ export default function ResidentsPage() {
                 onChange={(e) =>
                   setFormState((p) => ({ ...p, email: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
               />
             </div>
             {!editingItem && (
@@ -1788,7 +1835,7 @@ export default function ResidentsPage() {
                 onChange={(e) =>
                   setFormState((p) => ({ ...p, move_in_date: e.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
             {isSuperAdmin && (
@@ -1882,6 +1929,30 @@ export default function ResidentsPage() {
         ) : (
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 p-4 text-sm sm:grid-cols-2">
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "निवासी कोड" : lang === "gu" ? "રહેવાસી કોડ" : "Resident Code"}
+                </p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {(viewTarget as unknown as { resident_code?: string | null }).resident_code || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "सोसायटी कोड" : lang === "gu" ? "સોસાયટી કોડ" : "Society Code"}
+                </p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {(viewTarget as unknown as { society_code?: string | null }).society_code || "—"}
+                </p>
+              </div>
+              <div className="sm:col-span-2">
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "सोसायटी का नाम" : lang === "gu" ? "સોસાયટીનું નામ" : "Society Name"}
+                </p>
+                <p className="mt-0.5 font-semibold text-slate-900">
+                  {(viewTarget as unknown as { society_name?: string | null }).society_name || "—"}
+                </p>
+              </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">
                   {lang === "hi" ? "पहला नाम" : lang === "gu" ? "પ્રથમ નામ" : "First Name"}

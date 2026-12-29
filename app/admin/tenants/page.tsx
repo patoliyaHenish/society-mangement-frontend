@@ -14,7 +14,10 @@ import {
 } from "@/store/api/tenant.api";
 import { useGetResidentsQuery } from "@/store/api/resident.api";
 import { useGetSocietyStructuresQuery } from "@/store/api/societyStructure.api";
-import { useGetSocietyPropertiesQuery } from "@/store/api/societyProperty.api";
+import {
+  useGetPropertyFloorsQuery,
+  useGetSocietyPropertiesQuery,
+} from "@/store/api/societyProperty.api";
 
 import { formatDisplayDate } from "@/lib/dateFormat";
 
@@ -78,6 +81,8 @@ export default function TenantsPage() {
 
   const [form, setForm] = useState({
     property_id: "",
+    occupancy_scope: "whole_property" as "whole_property" | "floor",
+    floor_id: "",
     resident_mode: "existing" as "existing" | "new",
     resident_id: "",
     name: "",
@@ -100,10 +105,18 @@ export default function TenantsPage() {
   const residents = residentsData?.data || [];
   const activeFilterCount = Object.values(applied).filter(Boolean).length;
 
+  const { data: propertyFloorsData } = useGetPropertyFloorsQuery(
+    { propertyId: form.property_id, active_only: true },
+    { skip: !form.property_id }
+  );
+  const propertyFloors = propertyFloorsData?.data || [];
+
   const openAdd = () => {
     setEditingRecord(null);
     setForm({
       property_id: "",
+      occupancy_scope: "whole_property",
+      floor_id: "",
       resident_mode: "existing",
       resident_id: "",
       name: "",
@@ -125,6 +138,8 @@ export default function TenantsPage() {
     setEditingRecord(rec);
     setForm({
       property_id: String(rec.property_id),
+      occupancy_scope: rec.floor_id ? "floor" : "whole_property",
+      floor_id: rec.floor_id ? String(rec.floor_id) : "",
       resident_mode: "existing",
       resident_id: String(rec.resident_id),
       name: rec.tenant_name || "",
@@ -169,10 +184,16 @@ export default function TenantsPage() {
           toast.error("Please select a property");
           return;
         }
+        if (form.occupancy_scope === "floor" && !form.floor_id) {
+          toast.error("Please select a floor");
+          return;
+        }
         const selectedProp = properties.find((p) => p.id === Number(form.property_id));
         const payload: Record<string, unknown> = {
           society_id: selectedProp?.society_id,
           property_id: Number(form.property_id),
+          occupancy_scope: form.occupancy_scope,
+          floor_id: form.occupancy_scope === "floor" ? Number(form.floor_id) : null,
           tenant_type: form.tenant_type,
           monthly_rent: form.monthly_rent ? Number(form.monthly_rent) : null,
           security_deposit: form.security_deposit ? Number(form.security_deposit) : null,
@@ -250,8 +271,22 @@ export default function TenantsPage() {
     },
     {
       key: "property_number",
-      header: "Property",
-      render: (rec) => <span className="font-medium text-slate-900">{rec.property_number || "—"}</span>,
+      header: "Property / Scope",
+      render: (rec) => {
+        const scopeLabel = rec.floor_id
+          ? rec.floor_name || `Floor #${rec.floor_id}`
+          : "Entire Property";
+        return (
+          <div>
+            <div className="font-medium text-slate-900">
+              {scopeLabel} – {rec.property_number || "—"}
+            </div>
+            <div className="text-xs text-slate-500">
+              {rec.floor_id ? "Specific Floor" : "Whole Property"}
+            </div>
+          </div>
+        );
+      },
     },
     {
       key: "tenant_name",
@@ -486,7 +521,9 @@ export default function TenantsPage() {
                 </label>
                 <select
                   value={form.property_id}
-                  onChange={(e) => setForm({ ...form, property_id: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, property_id: e.target.value, floor_id: "" })
+                  }
                   required
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
                 >
@@ -498,6 +535,62 @@ export default function TenantsPage() {
                   ))}
                 </select>
               </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Occupancy Scope *
+                </label>
+                <div className="mt-1.5 flex gap-4 text-xs font-medium text-slate-700">
+                  <label className="flex items-center gap-1.5">
+                    <input
+                      type="radio"
+                      name="occupancy_scope"
+                      checked={form.occupancy_scope === "whole_property"}
+                      onChange={() =>
+                        setForm({ ...form, occupancy_scope: "whole_property", floor_id: "" })
+                      }
+                    />
+                    Entire Property
+                  </label>
+                  <label className="flex items-center gap-1.5">
+                    <input
+                      type="radio"
+                      name="occupancy_scope"
+                      checked={form.occupancy_scope === "floor"}
+                      onChange={() => setForm({ ...form, occupancy_scope: "floor" })}
+                    />
+                    Specific Floor
+                  </label>
+                </div>
+              </div>
+              {form.occupancy_scope === "floor" && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Select Floor *
+                  </label>
+                  {propertyFloors.length === 0 ? (
+                    <p className="mt-1 text-xs text-amber-600">
+                      No active floors available for this property.
+                    </p>
+                  ) : (
+                    <select
+                      value={form.floor_id}
+                      onChange={(e) => setForm({ ...form, floor_id: e.target.value })}
+                      required
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                    >
+                      <option value="">Select Floor</option>
+                      {propertyFloors.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.floor_name}
+                          {f.floor_number !== null && f.floor_number !== undefined
+                            ? ` (Floor ${f.floor_number})`
+                            : ""}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              )}
               <div className="flex gap-4 text-xs font-medium">
                 <label className="flex items-center gap-1.5">
                   <input
