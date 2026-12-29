@@ -34,6 +34,7 @@ export interface SocietyStructureFilters {
   created_at?: string;
   updated_at?: string;
   status_updated_at?: string;
+  status_updated_by?: string;
   deleted_at?: string;
   deleted_by?: string;
   show_deleted?: string;
@@ -126,6 +127,7 @@ export const societyStructureApi = api.injectEndpoints({
         if (filters?.created_at) params.set("created_at", filters.created_at);
         if (filters?.updated_at) params.set("updated_at", filters.updated_at);
         if (filters?.status_updated_at) params.set("status_updated_at", filters.status_updated_at);
+        if (filters?.status_updated_by) params.set("status_updated_by", filters.status_updated_by);
         if (filters?.deleted_at) params.set("deleted_at", filters.deleted_at);
         if (filters?.deleted_by) params.set("deleted_by", filters.deleted_by);
         if (filters?.show_deleted) params.set("show_deleted", filters.show_deleted);

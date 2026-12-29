@@ -53,6 +53,7 @@ export interface SocietyFilters {
   state?: string;
   country?: string;
   pincode?: string;
+  note?: string;
   status_updated_at?: string;
   created_at?: string;
   updated_at?: string;
@@ -63,6 +64,7 @@ export interface SocietyFilters {
   admin_status_updated_at?: string;
   admin_created_at?: string;
   admin_updated_at?: string;
+  status_updated_by?: string;
   deleted_at?: string;
   deleted_by?: string;
   show_deleted?: string;

@@ -18,6 +18,7 @@ export interface Resident {
   last_name?: string | null;
   name: string;
   mobile: string;
+  wp_number?: string | null;
   email?: string | null;
   profile_image?: string | null;
   residential_address?: string | null;
@@ -56,9 +57,12 @@ export interface ResidentFilters {
   name?: string;
   email?: string;
   mobile?: string;
+  wp_number?: string;
   created_at?: string;
   updated_at?: string;
   status_updated_at?: string;
+  status_reason?: string;
+  notes?: string;
   deleted_at?: string;
   deleted_by?: string;
   show_deleted?: string;
@@ -74,6 +78,7 @@ export interface ResidentPayload {
   last_name?: string | null;
   name: string;
   mobile: string;
+  wp_number?: string | null;
   email?: string | null;
   profile_image?: string | null;
   residential_address?: string | null;
@@ -175,12 +180,18 @@ export const residentApi = api.injectEndpoints({
     }),
     updateResidentStatus: build.mutation<
       { success: boolean; message: string; data: Resident },
-      { id: number; status: ResidentStatus }
+      {
+        id: number;
+        status: ResidentStatus;
+        status_reason?: string | null;
+        effective_date?: string | null;
+        status_notes?: string | null;
+      }
     >({
-      query: ({ id, status }) => ({
+      query: ({ id, status, status_reason, effective_date, status_notes }) => ({
         url: `/residents/${id}/status`,
         method: "PATCH",
-        body: { status },
+        body: { status, status_reason, effective_date, status_notes },
       }),
       invalidatesTags: ["Residents"],
     }),
@@ -288,6 +299,7 @@ export const residentApi = api.injectEndpoints({
           resident_code?: string | null;
           name: string;
           mobile: string;
+  wp_number?: string | null;
           email?: string | null;
           status: ResidentStatus;
         }[];

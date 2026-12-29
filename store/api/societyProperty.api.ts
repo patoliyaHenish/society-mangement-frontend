@@ -28,7 +28,10 @@ export interface PropertyFloor {
   created_at?: string;
   updated_at?: string;
   status_updated_at?: string;
+  status_updated_by?: string;
   occupancy_updated_at?: string;
+  occupancy_updated_by?: string;
+  notes?: string;
   deleted_at?: string;
   deleted_by?: string;
   show_deleted?: string;
@@ -70,6 +73,7 @@ export interface SocietyPropertyFilters {
   property_number?: string;
   property_type?: string;
   bhk_type?: string;
+  floor_name?: string;
   area?: string | number;
   area_unit?: string;
   structure_id?: string | number;
@@ -78,7 +82,10 @@ export interface SocietyPropertyFilters {
   created_at?: string;
   updated_at?: string;
   status_updated_at?: string;
+  status_updated_by?: string;
   occupancy_updated_at?: string;
+  occupancy_updated_by?: string;
+  notes?: string;
   deleted_at?: string;
   deleted_by?: string;
   show_deleted?: string;
@@ -133,6 +140,9 @@ export const societyPropertyApi = api.injectEndpoints({
         if (filters?.bhk_type) {
           params.set("bhk_type", filters.bhk_type);
         }
+        if (filters?.floor_name) {
+          params.set("floor_name", filters.floor_name);
+        }
         if (filters?.area !== undefined && filters.area !== "") {
           params.set("area", String(filters.area));
         }
@@ -151,7 +161,10 @@ export const societyPropertyApi = api.injectEndpoints({
         if (filters?.created_at) params.set("created_at", filters.created_at);
         if (filters?.updated_at) params.set("updated_at", filters.updated_at);
         if (filters?.status_updated_at) params.set("status_updated_at", filters.status_updated_at);
+        if (filters?.status_updated_by) params.set("status_updated_by", filters.status_updated_by);
         if (filters?.occupancy_updated_at) params.set("occupancy_updated_at", filters.occupancy_updated_at);
+        if (filters?.occupancy_updated_by) params.set("occupancy_updated_by", filters.occupancy_updated_by);
+        if (filters?.notes) params.set("notes", filters.notes);
         if (filters?.deleted_at) params.set("deleted_at", filters.deleted_at);
         if (filters?.deleted_by) params.set("deleted_by", filters.deleted_by);
         if (filters?.show_deleted) params.set("show_deleted", filters.show_deleted);

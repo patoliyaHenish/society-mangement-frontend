@@ -591,12 +591,15 @@ const emptyFilters: SocietyFilters = {
   name: "",
   slug: "",
   society_type: "",
+  theme_color: "",
+  country: "",
   status: "",
   contact_person: "",
   contact_mobile: "",
   city: "",
   state: "",
   pincode: "",
+  note: "",
   status_updated_at: "",
   created_at: "",
   updated_at: "",
@@ -607,6 +610,7 @@ const emptyFilters: SocietyFilters = {
   admin_status_updated_at: "",
   admin_created_at: "",
   admin_updated_at: "",
+  status_updated_by: "",
 };
 
 const SOCIETY_THEME_COLORS = [
@@ -640,9 +644,9 @@ const emptyForm: SocietyPayload = {
   state: "",
   country: "India",
   pincode: "",
+  note: "",
   status: "active",
   theme_color: "emerald",
-  note: "",
 };
 
 export default function AdminSocietiesPage() {
@@ -795,9 +799,12 @@ export default function AdminSocietiesPage() {
   const canView = perms.includes("societies.view");
   const canCreate = perms.includes("societies.create");
   const canUpdate = perms.includes("societies.update");
-  const canDelete = perms.includes("societies.delete");
-  const canRestore = perms.includes("societies.restore");
-  const canPermanentDelete = perms.includes("societies.permanent_delete");
+  const isSuperAdmin =
+    String(profileData?.user?.roleName || "").toLowerCase() === "super_admin";
+  const canDelete = isSuperAdmin || perms.includes("societies.delete");
+  const canRestore = isSuperAdmin || perms.includes("societies.restore");
+  const canPermanentDelete =
+    isSuperAdmin || perms.includes("societies.permanent_delete");
   const canCreateAdmin = perms.includes("societies.create_admin");
   const canUpdateAdmin = perms.includes("societies.update_admin");
 
@@ -1118,33 +1125,6 @@ export default function AdminSocietiesPage() {
         clearLabel={t.filters.clear}
         filterContent={
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {showDeleted && (
-              <>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At"}
-                  </label>
-                  <input
-                    type="date"
-                    value={filterDeletedAt}
-                    onChange={(e) => setFilterDeletedAt(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By"}
-                  </label>
-                  <input
-                    type="text"
-                    value={filterDeletedBy}
-                    onChange={(e) => setFilterDeletedBy(e.target.value)}
-                    placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
-                    className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                  />
-                </div>
-              </>
-            )}
                   <div>
                     <label className="block text-xs font-semibold text-slate-700">
                       {t.code}
@@ -1513,6 +1493,24 @@ export default function AdminSocietiesPage() {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-700">
+                      {lang === "hi" ? "स्थिति अपडेट कर्ता" : lang === "gu" ? "સ્થિતિ અપડેટ કરનાર" : "Status Updated By"}
+                    </label>
+                    <input
+                      type="text"
+                      value={filterDraft.status_updated_by || ""}
+                      onChange={(e) =>
+                        setFilterDraft({
+                          ...filterDraft,
+                          status_updated_by: e.target.value,
+                        })
+                      }
+                      placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
                       {t.viewDialog.createdAt}
                     </label>
                     <input
@@ -1595,6 +1593,53 @@ export default function AdminSocietiesPage() {
                       className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
                     />
                   </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
+                    </label>
+                    <input
+                      type="text"
+                      value={filterDraft.note || ""}
+                      onChange={(e) =>
+                        setFilterDraft({ ...filterDraft, note: e.target.value })
+                      }
+                      placeholder={
+                        lang === "hi"
+                          ? "नोट्स से खोजें"
+                          : lang === "gu"
+                            ? "નોંધથી શોધો"
+                            : "Search by notes"
+                      }
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                    />
+                  </div>
+                  {showDeleted && (
+                    <>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700">
+                          {lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At"}
+                        </label>
+                        <input
+                          type="date"
+                          value={filterDeletedAt}
+                          onChange={(e) => setFilterDeletedAt(e.target.value)}
+                          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-700">
+                          {lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By"}
+                        </label>
+                        <input
+                          type="text"
+                          value={filterDeletedBy}
+                          onChange={(e) => setFilterDeletedBy(e.target.value)}
+                          placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
         }
         columns={columns}
@@ -1698,7 +1743,10 @@ export default function AdminSocietiesPage() {
             {canDelete && (
               <button
                 type="button"
-                onClick={() => setDeleteTarget(s)}
+                onClick={() => {
+                  setPermanentDelete(false);
+                  setDeleteTarget(s);
+                }}
                 className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
               >
                 <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -2530,6 +2578,17 @@ export default function AdminSocietiesPage() {
                 </p>
                 <p className="mt-0.5 text-slate-900">
                   {formatDate(viewTarget.status_updated_at)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "स्थिति अपडेट कर्ता" : lang === "gu" ? "સ્થિતિ અપડેટ કરનાર" : "Status Updated By"}
+                </p>
+                <p className="mt-0.5 text-slate-900">
+                  {(viewTarget as unknown as { status_updated_by_name?: string | null; status_updated_by?: number | string | null })
+                    .status_updated_by_name ||
+                    (viewTarget as unknown as { status_updated_by?: number | string | null }).status_updated_by ||
+                    "—"}
                 </p>
               </div>
               <div>

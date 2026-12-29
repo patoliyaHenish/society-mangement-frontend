@@ -381,6 +381,10 @@ export default function AdminPropertyPage() {
     isSuperAdmin || userPermissions.includes("society_property.change_occupancy");
   const canDelete =
     isSuperAdmin || userPermissions.includes("society_property.delete");
+  const canRestore =
+    isSuperAdmin || userPermissions.includes("society_property.restore");
+  const canPermanentDelete =
+    isSuperAdmin || userPermissions.includes("society_property.permanent_delete");
 
   const initialPage = Math.max(1, Number(searchParams.get("page")) || 1);
   const initialLimit = Math.max(1, Number(searchParams.get("limit")) || 10);
@@ -388,11 +392,17 @@ export default function AdminPropertyPage() {
   const initialSocietyCode = searchParams.get("society_code") || "";
   const initialPropertyNumber = searchParams.get("property_number") || "";
   const initialPropertyType = searchParams.get("property_type") || "";
+  const initialBhkType = searchParams.get("bhk_type") || "";
+  const initialFloorName = searchParams.get("floor_name") || "";
   const initialStructureId = searchParams.get("structure_id") || "";
   const initialOccupancy = searchParams.get("occupancy_status") || "";
   const initialStatus = searchParams.get("property_status") || "";
   const initialCreatedAt = searchParams.get("created_at") || "";
   const initialUpdatedAt = searchParams.get("updated_at") || "";
+  const initialArea = searchParams.get("area") || "";
+  const initialAreaUnit = searchParams.get("area_unit") || "";
+  const initialStatusUpdatedAt = searchParams.get("status_updated_at") || "";
+  const initialOccupancyUpdatedAt = searchParams.get("occupancy_updated_at") || "";
 
   const [filterOpen, setFilterOpen] = useState(
     Boolean(
@@ -413,32 +423,34 @@ export default function AdminPropertyPage() {
     initialPropertyNumber
   );
   const [filterPropertyType, setFilterPropertyType] = useState(initialPropertyType);
-  const [filterBhkType, setFilterBhkType] = useState("");
-  const [filterArea, setFilterArea] = useState("");
-  const [filterAreaUnit, setFilterAreaUnit] = useState("");
+  const [filterBhkType, setFilterBhkType] = useState(initialBhkType);
+  const [filterFloorName, setFilterFloorName] = useState(initialFloorName);
+  const [filterArea, setFilterArea] = useState(initialArea);
+  const [filterAreaUnit, setFilterAreaUnit] = useState(initialAreaUnit);
   const [filterStructureId, setFilterStructureId] = useState(initialStructureId);
   const [filterOccupancy, setFilterOccupancy] = useState(initialOccupancy);
   const [filterStatus, setFilterStatus] = useState(initialStatus);
   const [filterCreatedAt, setFilterCreatedAt] = useState(initialCreatedAt);
   const [filterUpdatedAt, setFilterUpdatedAt] = useState(initialUpdatedAt);
-  const [filterStatusUpdatedAt, setFilterStatusUpdatedAt] = useState("");
-  const [filterOccupancyUpdatedAt, setFilterOccupancyUpdatedAt] = useState("");
+  const [filterStatusUpdatedAt, setFilterStatusUpdatedAt] = useState(initialStatusUpdatedAt);
+  const [filterOccupancyUpdatedAt, setFilterOccupancyUpdatedAt] = useState(initialOccupancyUpdatedAt);
 
   const [appliedFilters, setAppliedFilters] = useState({
     society_id: initialSocietyId,
     society_code: initialSocietyCode,
     property_number: initialPropertyNumber,
     property_type: initialPropertyType,
-    bhk_type: "",
-    area: "",
-    area_unit: "",
+    bhk_type: initialBhkType,
+    floor_name: initialFloorName,
+    area: initialArea,
+    area_unit: initialAreaUnit,
     structure_id: initialStructureId,
     occupancy_status: initialOccupancy,
     property_status: initialStatus,
     created_at: initialCreatedAt,
     updated_at: initialUpdatedAt,
-    status_updated_at: "",
-    occupancy_updated_at: "",
+    status_updated_at: initialStatusUpdatedAt,
+    occupancy_updated_at: initialOccupancyUpdatedAt,
   });
 
   const [page, setPage] = useState(initialPage);
@@ -461,6 +473,9 @@ export default function AdminPropertyPage() {
     if (appliedFilters.bhk_type) {
       params.set("bhk_type", appliedFilters.bhk_type);
     }
+    if (appliedFilters.floor_name) {
+      params.set("floor_name", appliedFilters.floor_name);
+    }
     if (appliedFilters.area.trim()) {
       params.set("area", appliedFilters.area.trim());
     }
@@ -478,6 +493,23 @@ export default function AdminPropertyPage() {
     }
     if (appliedFilters.created_at) params.set("created_at", appliedFilters.created_at);
     if (appliedFilters.updated_at) params.set("updated_at", appliedFilters.updated_at);
+    if (appliedFilters.status_updated_at) params.set("status_updated_at", appliedFilters.status_updated_at);
+    if (appliedFilters.occupancy_updated_at) params.set("occupancy_updated_at", appliedFilters.occupancy_updated_at);
+    if (typeof window !== "undefined") {
+      const current = new URLSearchParams(window.location.search);
+      if (current.get("show_deleted") === "true")
+        params.set("show_deleted", "true");
+      const dAt = current.get("deleted_at");
+      if (dAt) params.set("deleted_at", dAt);
+      const dBy = current.get("deleted_by");
+      if (dBy) params.set("deleted_by", dBy);
+      const suBy = current.get("status_updated_by");
+      if (suBy) params.set("status_updated_by", suBy);
+      const ouBy = current.get("occupancy_updated_by");
+      if (ouBy) params.set("occupancy_updated_by", ouBy);
+      const nVal = current.get("notes");
+      if (nVal) params.set("notes", nVal);
+    }
     router.replace(`?${params.toString()}`, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, limit, appliedFilters]);
@@ -501,9 +533,36 @@ export default function AdminPropertyPage() {
   );
   const [appliedDeletedAt, setAppliedDeletedAt] = useState(filterDeletedAt);
   const [appliedDeletedBy, setAppliedDeletedBy] = useState(filterDeletedBy);
+  const [filterStatusUpdatedBy, setFilterStatusUpdatedBy] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("status_updated_by")) ||
+      ""
+  );
+  const [appliedStatusUpdatedBy, setAppliedStatusUpdatedBy] = useState(
+    filterStatusUpdatedBy
+  );
+  const [filterOccupancyUpdatedBy, setFilterOccupancyUpdatedBy] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get(
+          "occupancy_updated_by"
+        )) ||
+      ""
+  );
+  const [appliedOccupancyUpdatedBy, setAppliedOccupancyUpdatedBy] = useState(
+    filterOccupancyUpdatedBy
+  );
+  const [filterNotes, setFilterNotes] = useState(
+    () => searchParams.get("notes") || ""
+  );
+  const [appliedNotes, setAppliedNotes] = useState(filterNotes);
   const { data: propertiesRes, isLoading } = useGetSocietyPropertiesQuery({
     page,
     limit,
+    status_updated_by: appliedStatusUpdatedBy || undefined,
+    occupancy_updated_by: appliedOccupancyUpdatedBy || undefined,
+    notes: appliedNotes || undefined,
     deleted_at: showDeleted ? appliedDeletedAt || undefined : undefined,
     deleted_by: showDeleted ? appliedDeletedBy || undefined : undefined,
     show_deleted: showDeleted ? "true" : undefined,
@@ -512,6 +571,7 @@ export default function AdminPropertyPage() {
     property_number: appliedFilters.property_number || undefined,
     property_type: appliedFilters.property_type || undefined,
     bhk_type: appliedFilters.bhk_type || undefined,
+    floor_name: appliedFilters.floor_name || undefined,
     area: appliedFilters.area || undefined,
     area_unit: appliedFilters.area_unit || undefined,
     structure_id: appliedFilters.structure_id || undefined,
@@ -1155,36 +1215,9 @@ export default function AdminPropertyPage() {
           key: "deleted_by",
           header: lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By",
           render: (item: SocietyProperty) => {
-            const d = (item as unknown as { deleted_at?: string | null }).deleted_at;
-            if (!d) return "—";
-            const dt = new Date(d);
-            if (Number.isNaN(dt.getTime())) return "—";
-            const day = dt.getDate();
-            const sfx =
-              day % 10 === 1 && day !== 11
-                ? "st"
-                : day % 10 === 2 && day !== 12
-                  ? "nd"
-                  : day % 10 === 3 && day !== 13
-                    ? "rd"
-                    : "th";
-            const month = dt.toLocaleString("en-US", { month: "long" });
-            const year = dt.getFullYear();
-            const time = dt.toLocaleString("en-US", {
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: true,
-            });
-            return `${day}${sfx} ${month} ${year}, ${time}`;
+            const r = item as unknown as { deleted_by_name?: string | null; deleted_by?: number | string | null };
+            return r.deleted_by_name || r.deleted_by || "—";
           },
-        },
-{
-  key: "deleted_by",
-    header: lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By",
-      render: (item: SocietyProperty) => {
-        const r = item as unknown as { deleted_by_name?: string | null; deleted_by?: number | string | null };
-        return r.deleted_by_name || r.deleted_by || "—";
-      },
         },
       ]
       : []),
@@ -1222,6 +1255,7 @@ return (
           property_number: filterPropertyNumber,
           property_type: filterPropertyType,
           bhk_type: filterBhkType,
+          floor_name: filterFloorName,
           area: filterArea,
           area_unit: filterAreaUnit,
           structure_id: filterStructureId,
@@ -1234,11 +1268,25 @@ return (
         });
         setAppliedDeletedAt(filterDeletedAt);
         setAppliedDeletedBy(filterDeletedBy);
+        setAppliedStatusUpdatedBy(filterStatusUpdatedBy);
+        setAppliedOccupancyUpdatedBy(filterOccupancyUpdatedBy);
+        setAppliedNotes(filterNotes);
         const url = new URL(window.location.href);
         if (filterDeletedAt) url.searchParams.set("deleted_at", filterDeletedAt);
         else url.searchParams.delete("deleted_at");
         if (filterDeletedBy) url.searchParams.set("deleted_by", filterDeletedBy);
         else url.searchParams.delete("deleted_by");
+        if (filterStatusUpdatedBy)
+          url.searchParams.set("status_updated_by", filterStatusUpdatedBy);
+        else url.searchParams.delete("status_updated_by");
+        if (filterOccupancyUpdatedBy)
+          url.searchParams.set(
+            "occupancy_updated_by",
+            filterOccupancyUpdatedBy
+          );
+        else url.searchParams.delete("occupancy_updated_by");
+        if (filterNotes) url.searchParams.set("notes", filterNotes);
+        else url.searchParams.delete("notes");
         window.history.replaceState({}, "", url.toString());
       }}
       filterActions={
@@ -1274,6 +1322,7 @@ return (
         setFilterPropertyNumber("");
         setFilterPropertyType("");
         setFilterBhkType("");
+        setFilterFloorName("");
         setFilterArea("");
         setFilterAreaUnit("");
         setFilterStructureId("");
@@ -1287,9 +1336,19 @@ return (
         setFilterDeletedBy("");
         setAppliedDeletedAt("");
         setAppliedDeletedBy("");
+        setFilterStatusUpdatedBy("");
+        setAppliedStatusUpdatedBy("");
+        setFilterOccupancyUpdatedBy("");
+        setAppliedOccupancyUpdatedBy("");
+        setFilterNotes("");
+        setAppliedNotes("");
         const url = new URL(window.location.href);
+        url.searchParams.delete("show_deleted");
         url.searchParams.delete("deleted_at");
         url.searchParams.delete("deleted_by");
+        url.searchParams.delete("status_updated_by");
+        url.searchParams.delete("occupancy_updated_by");
+        url.searchParams.delete("notes");
         window.history.replaceState({}, "", url.toString());
         setAppliedFilters({
           society_id: "",
@@ -1297,6 +1356,7 @@ return (
           property_number: "",
           property_type: "",
           bhk_type: "",
+          floor_name: "",
           area: "",
           area_unit: "",
           structure_id: "",
@@ -1313,33 +1373,6 @@ return (
       clearLabel={t.clear}
       filterContent={
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {showDeleted && (
-            <>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At"}
-                </label>
-                <input
-                  type="date"
-                  value={filterDeletedAt}
-                  onChange={(e) => setFilterDeletedAt(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By"}
-                </label>
-                <input
-                  type="text"
-                  value={filterDeletedBy}
-                  onChange={(e) => setFilterDeletedBy(e.target.value)}
-                  placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                />
-              </div>
-            </>
-          )}
           {(isSuperAdmin || societyOptions.length > 0) && (
             <div>
               <label className="block text-xs font-semibold text-slate-700">
@@ -1433,11 +1466,30 @@ return (
                   value: opt,
                 })),
               ]}
-              onChange={(val) => {
-                setFilterBhkType(val);
-                setAppliedFilters((prev) => ({ ...prev, bhk_type: val }));
-                setPage(1);
-              }}
+              onChange={(val) => setFilterBhkType(val)}
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === "hi"
+                ? "फ़्लोर कॉन्फ़िगरेशन"
+                : lang === "gu"
+                  ? "ફ્લોર રૂપરેખાંકન"
+                  : "Floor Configuration"}
+            </label>
+            <input
+              type="text"
+              value={filterFloorName}
+              onChange={(e) => setFilterFloorName(e.target.value)}
+              placeholder={
+                lang === "hi"
+                  ? "जैसे: Ground, First"
+                  : lang === "gu"
+                    ? "દા.ત.: Ground, First"
+                    : "e.g. Ground, First"
+              }
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
             />
           </div>
 
@@ -1565,6 +1617,28 @@ return (
           <div>
             <label className="block text-xs font-semibold text-slate-700">
               {lang === "hi"
+                ? "स्थिति अपडेट कर्ता"
+                : lang === "gu"
+                  ? "સ્થિતિ અપડેટ કરનાર"
+                  : "Status Updated By"}
+            </label>
+            <input
+              type="text"
+              value={filterStatusUpdatedBy}
+              onChange={(e) => setFilterStatusUpdatedBy(e.target.value)}
+              placeholder={
+                lang === "hi"
+                  ? "नाम से खोजें"
+                  : lang === "gu"
+                    ? "નામથી શોધો"
+                    : "Search by name"
+              }
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === "hi"
                 ? "अधिभोग अपडेट समय"
                 : lang === "gu"
                   ? "વપરાશ અપડેટ સમય"
@@ -1577,6 +1651,73 @@ return (
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
             />
           </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === "hi"
+                ? "अधिभोग अपडेट कर्ता"
+                : lang === "gu"
+                  ? "વપરાશ અપડેટ કરનાર"
+                  : "Occupancy Updated By"}
+            </label>
+            <input
+              type="text"
+              value={filterOccupancyUpdatedBy}
+              onChange={(e) => setFilterOccupancyUpdatedBy(e.target.value)}
+              placeholder={
+                lang === "hi"
+                  ? "नाम से खोजें"
+                  : lang === "gu"
+                    ? "નામથી શોધો"
+                    : "Search by name"
+              }
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
+            </label>
+            <input
+              type="text"
+              value={filterNotes}
+              onChange={(e) => setFilterNotes(e.target.value)}
+              placeholder={
+                lang === "hi"
+                  ? "नोट्स से खोजें"
+                  : lang === "gu"
+                    ? "નોંધથી શોધો"
+                    : "Search by notes"
+              }
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+          {showDeleted && (
+            <>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At"}
+                </label>
+                <input
+                  type="date"
+                  value={filterDeletedAt}
+                  onChange={(e) => setFilterDeletedAt(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By"}
+                </label>
+                <input
+                  type="text"
+                  value={filterDeletedBy}
+                  onChange={(e) => setFilterDeletedBy(e.target.value)}
+                  placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+            </>
+          )}
         </div>
       }
       columns={columns}
@@ -1589,32 +1730,43 @@ return (
       renderActions={(item) =>
         showDeleted ? (
           <div className="flex items-center justify-end gap-1.5">
-            {canDelete && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setRestoreTarget(item)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
-                >
-                  <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-                  </svg>
-                  {lang === "hi" ? "पुनर्स्थापित करें" : lang === "gu" ? "પુનઃસ્થાપિત કરો" : "Restore"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPermanentDelete(true);
-                    setDeleteTarget(item);
-                  }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                >
-                  <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                  {lang === "hi" ? "स्थायी हटाएं" : lang === "gu" ? "કાયમી કાઢી નાખો" : "Permanent Delete"}
-                </button>
-              </>
+            <button
+              type="button"
+              onClick={() => setViewTargetId(item.id)}
+              className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            >
+              <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              {t.view}
+            </button>
+            {canRestore && (
+              <button
+                type="button"
+                onClick={() => setRestoreTarget(item)}
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+              >
+                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                </svg>
+                {lang === "hi" ? "पुनर्स्थापित करें" : lang === "gu" ? "પુનઃસ્થાપિત કરો" : "Restore"}
+              </button>
+            )}
+            {canPermanentDelete && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPermanentDelete(true);
+                  setDeleteTarget(item);
+                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+              >
+                <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                {lang === "hi" ? "स्थायी हटाएं" : lang === "gu" ? "કાયમી કાઢી નાખો" : "Permanent Delete"}
+              </button>
             )}
           </div>
         ) : (
@@ -1769,7 +1921,9 @@ return (
         setPermanentDelete(false);
       }}
       permanentDelete={permanentDelete}
-      onPermanentDeleteChange={showDeleted ? undefined : setPermanentDelete}
+      onPermanentDeleteChange={
+        showDeleted || !canPermanentDelete ? undefined : setPermanentDelete
+      }
       deleteModalTitle={
         permanentDelete
           ? lang === "hi"
@@ -2345,6 +2499,21 @@ return (
                 <div>
                   <p className="text-xs font-semibold text-slate-500">
                     {lang === "hi"
+                      ? "स्थिति अपडेट कर्ता"
+                      : lang === "gu"
+                        ? "સ્થિતિ અપડેટ કરનાર"
+                        : "Status Updated By"}
+                  </p>
+                  <p className="mt-0.5 text-slate-800">
+                    {(viewTarget as unknown as { status_updated_by_name?: string | null; status_updated_by?: number | string | null })
+                      .status_updated_by_name ||
+                      (viewTarget as unknown as { status_updated_by?: number | string | null }).status_updated_by ||
+                      "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {lang === "hi"
                       ? "अधिभोग अपडेट समय"
                       : lang === "gu"
                         ? "વપરાશ અપડેટ સમય"
@@ -2355,6 +2524,21 @@ return (
                       (viewTarget as unknown as { occupancy_updated_at?: string | null })
                         .occupancy_updated_at
                     )}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {lang === "hi"
+                      ? "अधिभोग अपडेट कर्ता"
+                      : lang === "gu"
+                        ? "વપરાશ અપડેટ કરનાર"
+                        : "Occupancy Updated By"}
+                  </p>
+                  <p className="mt-0.5 text-slate-800">
+                    {(viewTarget as unknown as { occupancy_updated_by_name?: string | null; occupancy_updated_by?: number | string | null })
+                      .occupancy_updated_by_name ||
+                      (viewTarget as unknown as { occupancy_updated_by?: number | string | null }).occupancy_updated_by ||
+                      "—"}
                   </p>
                 </div>
                 <div>

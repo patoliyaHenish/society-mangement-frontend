@@ -337,6 +337,17 @@ export default function AdminSocietyStructurePage() {
     if (nextFilters.updated_at) params.set("updated_at", nextFilters.updated_at);
     if (nextFilters.status_updated_at)
       params.set("status_updated_at", nextFilters.status_updated_at);
+    if (typeof window !== "undefined") {
+      const current = new URLSearchParams(window.location.search);
+      if (current.get("show_deleted") === "true")
+        params.set("show_deleted", "true");
+      const dAt = current.get("deleted_at");
+      if (dAt) params.set("deleted_at", dAt);
+      const dBy = current.get("deleted_by");
+      if (dBy) params.set("deleted_by", dBy);
+      const suBy = current.get("status_updated_by");
+      if (suBy) params.set("status_updated_by", suBy);
+    }
     router.replace(`?${params.toString()}`, { scroll: false });
   };
 
@@ -375,10 +386,20 @@ export default function AdminSocietyStructurePage() {
   );
   const [appliedDeletedAt, setAppliedDeletedAt] = useState(filterDeletedAt);
   const [appliedDeletedBy, setAppliedDeletedBy] = useState(filterDeletedBy);
+  const [filterStatusUpdatedBy, setFilterStatusUpdatedBy] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("status_updated_by")) ||
+      ""
+  );
+  const [appliedStatusUpdatedBy, setAppliedStatusUpdatedBy] = useState(
+    filterStatusUpdatedBy
+  );
   const { data: structuresRes, isLoading } = useGetSocietyStructuresQuery({
     flat: true,
     page,
     limit,
+    status_updated_by: appliedStatusUpdatedBy || undefined,
     deleted_at: showDeleted ? appliedDeletedAt || undefined : undefined,
     deleted_by: showDeleted ? appliedDeletedBy || undefined : undefined,
     show_deleted: showDeleted ? "true" : undefined,
@@ -765,11 +786,14 @@ export default function AdminSocietyStructurePage() {
         });
         setAppliedDeletedAt(filterDeletedAt);
         setAppliedDeletedBy(filterDeletedBy);
+        setAppliedStatusUpdatedBy(filterStatusUpdatedBy);
         const url = new URL(window.location.href);
         if (filterDeletedAt) url.searchParams.set("deleted_at", filterDeletedAt);
         else url.searchParams.delete("deleted_at");
         if (filterDeletedBy) url.searchParams.set("deleted_by", filterDeletedBy);
         else url.searchParams.delete("deleted_by");
+        if (filterStatusUpdatedBy) url.searchParams.set("status_updated_by", filterStatusUpdatedBy);
+        else url.searchParams.delete("status_updated_by");
         window.history.replaceState({}, "", url.toString());
       }}
       filterActions={
@@ -811,6 +835,8 @@ export default function AdminSocietyStructurePage() {
         setFilterCreatedAt("");
         setFilterUpdatedAt("");
         setFilterStatusUpdatedAt("");
+        setFilterStatusUpdatedBy("");
+        setAppliedStatusUpdatedBy("");
         setShowDeleted(false);
         setFilterDeletedAt("");
         setFilterDeletedBy("");
@@ -820,6 +846,7 @@ export default function AdminSocietyStructurePage() {
         url.searchParams.delete("show_deleted");
         url.searchParams.delete("deleted_at");
         url.searchParams.delete("deleted_by");
+        url.searchParams.delete("status_updated_by");
         window.history.replaceState({}, "", url.toString());
         setAppliedFilters({
           society_id: "",
@@ -839,33 +866,6 @@ export default function AdminSocietyStructurePage() {
       clearLabel={t.clear}
       filterContent={
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {showDeleted && (
-            <>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At"}
-                </label>
-                <input
-                  type="date"
-                  value={filterDeletedAt}
-                  onChange={(e) => setFilterDeletedAt(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By"}
-                </label>
-                <input
-                  type="text"
-                  value={filterDeletedBy}
-                  onChange={(e) => setFilterDeletedBy(e.target.value)}
-                  placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                />
-              </div>
-            </>
-          )}
           <div>
             <label className="block text-xs font-semibold text-slate-700">
               {t.society}
@@ -1015,6 +1015,45 @@ export default function AdminSocietyStructurePage() {
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
             />
           </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === "hi" ? "स्थिति अपडेट कर्ता" : lang === "gu" ? "સ્થિતિ અપડેટ કરનાર" : "Status Updated By"}
+            </label>
+            <input
+              type="text"
+              value={filterStatusUpdatedBy}
+              onChange={(e) => setFilterStatusUpdatedBy(e.target.value)}
+              placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+          {showDeleted && (
+            <>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At"}
+                </label>
+                <input
+                  type="date"
+                  value={filterDeletedAt}
+                  onChange={(e) => setFilterDeletedAt(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By"}
+                </label>
+                <input
+                  type="text"
+                  value={filterDeletedBy}
+                  onChange={(e) => setFilterDeletedBy(e.target.value)}
+                  placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+            </>
+          )}
         </div>
       }
       columns={columns}
@@ -1333,6 +1372,17 @@ export default function AdminSocietyStructurePage() {
                 </p>
                 <p className="mt-0.5 text-slate-800">
                   {formatDisplayDateTime(viewTarget.updated_at)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "स्थिति अपडेट कर्ता" : lang === "gu" ? "સ્થિતિ અપડેટ કરનાર" : "Status Updated By"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {(viewTarget as unknown as { status_updated_by_name?: string | null; status_updated_by?: number | string | null })
+                    .status_updated_by_name ||
+                    (viewTarget as unknown as { status_updated_by?: number | string | null }).status_updated_by ||
+                    "—"}
                 </p>
               </div>
               {(viewTarget as unknown as { deleted_at?: string | null }).deleted_at && (

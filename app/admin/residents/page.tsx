@@ -332,21 +332,54 @@ export default function ResidentsPage() {
   );
   const [appliedDeletedAt, setAppliedDeletedAt] = useState(filterDeletedAt);
   const [appliedDeletedBy, setAppliedDeletedBy] = useState(filterDeletedBy);
+  const [filterWpNumber, setFilterWpNumber] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("wp_number")) ||
+      ""
+  );
+  const [appliedWpNumber, setAppliedWpNumber] = useState(filterWpNumber);
+  const [filterStatusReason, setFilterStatusReason] = useState(
+    () => searchParams.get("status_reason") || ""
+  );
+  const [appliedStatusReason, setAppliedStatusReason] = useState(filterStatusReason);
+  const [filterNotes, setFilterNotes] = useState(
+    () => searchParams.get("notes") || ""
+  );
+  const [appliedNotes, setAppliedNotes] = useState(filterNotes);
   const [filterStatusUpdatedAt, setFilterStatusUpdatedAt] = useState(
     () => searchParams.get("status_updated_at") || ""
   );
   const [filterMoveInDate, setFilterMoveInDate] = useState(
     () => searchParams.get("move_in_date") || ""
   );
-  const [filterSocietyId, setFilterSocietyId] = useState("");
-  const [filterResidentType, setFilterResidentType] = useState("");
-  const [filterPropertyType, setFilterPropertyType] = useState("");
-  const [filterPropertyNumber, setFilterPropertyNumber] = useState("");
-  const [filterStructureId, setFilterStructureId] = useState("");
-  const [filterStatus, setFilterStatus] = useState("");
-  const [filterOccupancy, setFilterOccupancy] = useState("");
-  const [filterOwnershipType, setFilterOwnershipType] = useState("");
-  const [filterTenancyStatus, setFilterTenancyStatus] = useState("");
+  const [filterSocietyId, setFilterSocietyId] = useState(
+    () => searchParams.get("society_id") || ""
+  );
+  const [filterResidentType, setFilterResidentType] = useState(
+    () => searchParams.get("resident_type") || ""
+  );
+  const [filterPropertyType, setFilterPropertyType] = useState(
+    () => searchParams.get("property_type") || ""
+  );
+  const [filterPropertyNumber, setFilterPropertyNumber] = useState(
+    () => searchParams.get("property_number") || ""
+  );
+  const [filterStructureId, setFilterStructureId] = useState(
+    () => searchParams.get("structure_id") || ""
+  );
+  const [filterStatus, setFilterStatus] = useState(
+    () => searchParams.get("status") || ""
+  );
+  const [filterOccupancy, setFilterOccupancy] = useState(
+    () => searchParams.get("occupancy_status") || ""
+  );
+  const [filterOwnershipType, setFilterOwnershipType] = useState(
+    () => searchParams.get("ownership_type") || ""
+  );
+  const [filterTenancyStatus, setFilterTenancyStatus] = useState(
+    () => searchParams.get("tenancy_status") || ""
+  );
   const [showArchived, setShowArchived] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -357,15 +390,15 @@ export default function ResidentsPage() {
     name: searchParams.get("name") || "",
     email: searchParams.get("email") || "",
     mobile: searchParams.get("mobile") || "",
-    society_id: "",
-    resident_type: "",
-    property_type: "",
-    property_number: "",
-    structure_id: "",
-    status: "",
-    occupancy_status: "",
-    ownership_type: "",
-    tenancy_status: "",
+    society_id: searchParams.get("society_id") || "",
+    resident_type: searchParams.get("resident_type") || "",
+    property_type: searchParams.get("property_type") || "",
+    property_number: searchParams.get("property_number") || "",
+    structure_id: searchParams.get("structure_id") || "",
+    status: searchParams.get("status") || "",
+    occupancy_status: searchParams.get("occupancy_status") || "",
+    ownership_type: searchParams.get("ownership_type") || "",
+    tenancy_status: searchParams.get("tenancy_status") || "",
     created_at: searchParams.get("created_at") || "",
     updated_at: searchParams.get("updated_at") || "",
     status_updated_at: searchParams.get("status_updated_at") || "",
@@ -404,6 +437,9 @@ export default function ResidentsPage() {
       status_updated_at: appliedFilters.status_updated_at || undefined,
       deleted_at: showDeleted ? appliedDeletedAt || undefined : undefined,
       deleted_by: showDeleted ? appliedDeletedBy || undefined : undefined,
+      wp_number: appliedWpNumber || undefined,
+      status_reason: appliedStatusReason || undefined,
+      notes: appliedNotes || undefined,
       show_deleted: showDeleted ? "true" : undefined,
       move_in_date: appliedFilters.move_in_date || undefined,
       archived: showArchived ? "true" : undefined,
@@ -444,6 +480,7 @@ export default function ResidentsPage() {
     last_name: "",
     name: "",
     mobile: "",
+    wp_number: "",
     email: "",
     profile_image: "",
     residential_address: "",
@@ -491,6 +528,11 @@ export default function ResidentsPage() {
 
   const [statusTarget, setStatusTarget] = useState<Resident | null>(null);
   const [nextStatus, setNextStatus] = useState<ResidentStatus>("active");
+  const [statusReason, setStatusReason] = useState("");
+  const [statusEffectiveDate, setStatusEffectiveDate] = useState(
+    () => new Date().toISOString().split("T")[0]
+  );
+  const [statusNotes, setStatusNotes] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Resident | null>(null);
   const [restoreTarget, setRestoreTarget] = useState<Resident | null>(null);
   const [permanentDelete, setPermanentDelete] = useState(false);
@@ -531,8 +573,11 @@ export default function ResidentsPage() {
       }
       setDeleteTarget(null);
       setPermanentDelete(false);
-    } catch {
-      toast.error(t.toasts.statusFailed);
+    } catch (err: unknown) {
+      const msg =
+        (err as { data?: { message?: string } })?.data?.message ||
+        t.toasts.statusFailed;
+      toast.error(msg);
     }
   };
 
@@ -551,6 +596,7 @@ export default function ResidentsPage() {
       last_name: preselectedResident?.last_name || preselectedResident?.name?.split(/\s+/).slice(1).join(" ") || "",
       name: preselectedResident?.name || "",
       mobile: preselectedResident?.mobile || "",
+      wp_number: "",
       email: preselectedResident?.email || "",
       profile_image: preselectedResident?.profile_image || "",
       residential_address: preselectedResident?.residential_address || "",
@@ -580,6 +626,7 @@ export default function ResidentsPage() {
       last_name: item.last_name ?? (item.name.split(/\s+/).slice(1).join(" ") || ""),
       name: item.name,
       mobile: item.mobile,
+      wp_number: (item as unknown as { wp_number?: string | null }).wp_number || "",
       email: item.email || "",
       profile_image: item.profile_image || "",
       residential_address: item.residential_address || "",
@@ -619,6 +666,7 @@ export default function ResidentsPage() {
             last_name: formState.last_name.trim() || null,
             name: `${formState.first_name.trim()} ${formState.last_name.trim()}`.trim(),
             mobile: formState.mobile.trim(),
+            wp_number: formState.wp_number.trim() || null,
             email: formState.email.trim() || null,
             profile_image: formState.profile_image.trim() || null,
             residential_address: formState.residential_address.trim() || null,
@@ -665,6 +713,7 @@ export default function ResidentsPage() {
             : null,
           name: formState.name.trim(),
           mobile: formState.mobile.trim(),
+          wp_number: formState.wp_number.trim() || null,
           email: formState.email.trim() || null,
           profile_image: formState.profile_image.trim() || null,
           residential_address: formState.residential_address.trim() || null,
@@ -709,9 +758,15 @@ export default function ResidentsPage() {
       await updateResidentStatus({
         id: statusTarget.id,
         status: nextStatus,
+        status_reason: statusReason.trim() || null,
+        effective_date: statusEffectiveDate || null,
+        status_notes: statusNotes.trim() || null,
       }).unwrap();
       toast.success(t.toasts.statusUpdated);
       setStatusTarget(null);
+      setStatusReason("");
+      setStatusEffectiveDate(new Date().toISOString().split("T")[0]);
+      setStatusNotes("");
     } catch (err: unknown) {
       const msg =
         (err as { data?: { message?: string } })?.data?.message ||
@@ -745,12 +800,39 @@ export default function ResidentsPage() {
     };
     setAppliedFilters(nextFilters);
     const params = new URLSearchParams();
+    params.set("page", "1");
+    params.set("limit", String(limit));
     Object.entries(nextFilters).forEach(([k, v]) => {
       if (v) params.set(k, v);
     });
+    if (showDeleted) params.set("show_deleted", "true");
+    if (filterDeletedAt) params.set("deleted_at", filterDeletedAt);
+    if (filterDeletedBy) params.set("deleted_by", filterDeletedBy);
+    if (filterWpNumber) params.set("wp_number", filterWpNumber);
+    if (filterStatusReason) params.set("status_reason", filterStatusReason);
+    if (filterNotes) params.set("notes", filterNotes);
     const qs = params.toString();
-    router.replace(qs ? `/admin/residents?${qs}` : "/admin/residents");
+    router.replace(qs ? `/admin/residents?${qs}` : "/admin/residents", {
+      scroll: false,
+    });
   };
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("limit", String(limit));
+    Object.entries(appliedFilters).forEach(([k, v]) => {
+      if (v) params.set(k, v);
+    });
+    if (showDeleted) params.set("show_deleted", "true");
+    if (showDeleted && appliedDeletedAt) params.set("deleted_at", appliedDeletedAt);
+    if (showDeleted && appliedDeletedBy) params.set("deleted_by", appliedDeletedBy);
+    if (appliedWpNumber) params.set("wp_number", appliedWpNumber);
+    if (appliedStatusReason) params.set("status_reason", appliedStatusReason);
+    if (appliedNotes) params.set("notes", appliedNotes);
+    router.replace(`/admin/residents?${params.toString()}`, { scroll: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, limit, appliedFilters, showDeleted, appliedDeletedAt, appliedDeletedBy, appliedWpNumber, appliedStatusReason, appliedNotes]);
 
   const clearFilters = () => {
     setPage(1);
@@ -806,8 +888,20 @@ export default function ResidentsPage() {
     {
       key: "resident_code",
       header: lang === "hi" ? "निवासी कोड" : lang === "gu" ? "રહેવાસી કોડ" : "Resident Code",
-      render: (item) =>
-        item.resident_code ? `${item.resident_code} (#${item.id})` : `RES-${item.id}`,
+      render: (item) => (
+        <span className="font-mono text-xs font-semibold text-slate-700">
+          {item.resident_code ? `${item.resident_code} (#${item.id})` : `RES-${item.id}`}
+        </span>
+      ),
+    },
+    {
+      key: "society_name",
+      header: lang === "hi" ? "सोसायटी" : lang === "gu" ? "સોસાયટી" : "Society",
+      render: (item) => (
+        <span className="font-semibold text-slate-800">
+          {(item as unknown as { society_name?: string | null }).society_name || "—"}
+        </span>
+      ),
     },
     {
       key: "name",
@@ -826,6 +920,11 @@ export default function ResidentsPage() {
       key: "mobile",
       header: t.mobile,
       render: (item) => item.mobile,
+    },
+    {
+      key: "wp_number",
+      header: lang === "hi" ? "व्हाट्सएप नंबर" : lang === "gu" ? "વોટ્સએપ નંબર" : "WhatsApp Number",
+      render: (item) => (item as unknown as { wp_number?: string | null }).wp_number || "—",
     },
     {
       key: "email",
@@ -916,32 +1015,32 @@ export default function ResidentsPage() {
                 </svg>
                 {t.view}
               </button>
-              {permissions.includes("resident.delete") && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => setRestoreTarget(item)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
-                  >
-                    <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-                    </svg>
-                    {lang === "hi" ? "पुनर्स्थापित करें" : lang === "gu" ? "પુનઃસ્થાપિત કરો" : "Restore"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPermanentDelete(true);
-                      setDeleteTarget(item);
-                    }}
-                    className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
-                  >
-                    <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                    {lang === "hi" ? "स्थायी हटाएं" : lang === "gu" ? "કાયમી કાઢી નાખો" : "Permanent Delete"}
-                  </button>
-                </>
+              {permissions.includes("resident.restore") && (
+                <button
+                  type="button"
+                  onClick={() => setRestoreTarget(item)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                >
+                  <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                  </svg>
+                  {lang === "hi" ? "पुनर्स्थापित करें" : lang === "gu" ? "પુનઃસ્થાપિત કરો" : "Restore"}
+                </button>
+              )}
+              {permissions.includes("resident.permanent_delete") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPermanentDelete(true);
+                    setDeleteTarget(item);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                >
+                  <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  {lang === "hi" ? "स्थायी हटाएं" : lang === "gu" ? "કાયમી કાઢી નાખો" : "Permanent Delete"}
+                </button>
               )}
             </div>
           ) : (
@@ -1058,11 +1157,20 @@ export default function ResidentsPage() {
         onApplyFilters={(e) => {
           setAppliedDeletedAt(filterDeletedAt);
           setAppliedDeletedBy(filterDeletedBy);
+          setAppliedWpNumber(filterWpNumber);
+          setAppliedStatusReason(filterStatusReason);
+          setAppliedNotes(filterNotes);
           const url = new URL(window.location.href);
           if (filterDeletedAt) url.searchParams.set("deleted_at", filterDeletedAt);
           else url.searchParams.delete("deleted_at");
           if (filterDeletedBy) url.searchParams.set("deleted_by", filterDeletedBy);
           else url.searchParams.delete("deleted_by");
+          if (filterWpNumber) url.searchParams.set("wp_number", filterWpNumber);
+          else url.searchParams.delete("wp_number");
+          if (filterStatusReason) url.searchParams.set("status_reason", filterStatusReason);
+          else url.searchParams.delete("status_reason");
+          if (filterNotes) url.searchParams.set("notes", filterNotes);
+          else url.searchParams.delete("notes");
           window.history.replaceState({}, "", url.toString());
           applyFilters();
         }}
@@ -1072,10 +1180,19 @@ export default function ResidentsPage() {
           setFilterDeletedBy("");
           setAppliedDeletedAt("");
           setAppliedDeletedBy("");
+          setFilterWpNumber("");
+          setAppliedWpNumber("");
+          setFilterStatusReason("");
+          setAppliedStatusReason("");
+          setFilterNotes("");
+          setAppliedNotes("");
           const url = new URL(window.location.href);
           url.searchParams.delete("show_deleted");
           url.searchParams.delete("deleted_at");
           url.searchParams.delete("deleted_by");
+          url.searchParams.delete("wp_number");
+          url.searchParams.delete("status_reason");
+          url.searchParams.delete("notes");
           window.history.replaceState({}, "", url.toString());
           clearFilters();
         }}
@@ -1087,26 +1204,49 @@ export default function ResidentsPage() {
               : lang === "gu"
                 ? "રહેવાસી કાયમી કાઢી નાખો"
                 : "Permanent Delete Resident"
-            : "Delete Resident"
+            : lang === "hi"
+              ? "निवासी हटाएं"
+              : lang === "gu"
+                ? "રહેવાસી કાઢી નાખો"
+                : "Delete Resident"
         }
         deleteModalMessage={
           deleteTarget ? (
-            <div className="space-y-3">
-              <p>
-                Are you sure you want to{" "}
-                {permanentDelete ? "permanently delete" : "deactivate"}{" "}
-                <strong className="text-slate-900">{deleteTarget.name}</strong>?
-              </p>
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-rose-700">
-                <input
-                  type="checkbox"
-                  checked={permanentDelete}
-                  onChange={(e) => setPermanentDelete(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500"
-                />
-                <span>Delete permanently</span>
-              </label>
-            </div>
+            <p>
+              {permanentDelete ? (
+                <>
+                  {lang === "hi"
+                    ? "क्या आप वाकई "
+                    : lang === "gu"
+                      ? "શું તમે ખરેખર "
+                      : "Are you sure you want to permanently delete "}
+                  <span className="font-semibold text-slate-900">
+                    {deleteTarget.name}
+                  </span>
+                  {lang === "hi"
+                    ? " को स्थायी रूप से हटाना चाहते हैं? यह क्रिया पूर्ववत नहीं की जा सकती।"
+                    : lang === "gu"
+                      ? " ને કાયમી ધોરણે કાઢી નાખવા માંગો છો? આ ક્રિયા પૂર્વવત કરી શકાતી નથી."
+                      : "? This action cannot be undone."}
+                </>
+              ) : (
+                <>
+                  {lang === "hi"
+                    ? "क्या आप वाकई "
+                    : lang === "gu"
+                      ? "શું તમે ખરેખર "
+                      : "Are you sure you want to deactivate "}
+                  <span className="font-semibold text-slate-900">
+                    {deleteTarget.name}
+                  </span>
+                  {lang === "hi"
+                    ? " को निष्क्रिय करना चाहते हैं?"
+                    : lang === "gu"
+                      ? " ને નિષ્ક્રિય કરવા માંગો છો?"
+                      : "?"}
+                </>
+              )}
+            </p>
           ) : null
         }
         onCloseDeleteModal={() => {
@@ -1114,7 +1254,11 @@ export default function ResidentsPage() {
           setPermanentDelete(false);
         }}
         permanentDelete={permanentDelete}
-        onPermanentDeleteChange={showDeleted ? undefined : setPermanentDelete}
+        onPermanentDeleteChange={
+          showDeleted || !permissions.includes("resident.permanent_delete")
+            ? undefined
+            : setPermanentDelete
+        }
         onConfirmDelete={handleDelete}
         restoreModalOpen={!!restoreTarget}
         onCloseRestoreModal={() => setRestoreTarget(null)}
@@ -1202,6 +1346,18 @@ export default function ResidentsPage() {
                   className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "व्हाट्सएप नंबर" : lang === "gu" ? "વોટ્સએપ નંબર" : "WhatsApp Number"}
+                </label>
+                <input
+                  type="text"
+                  value={filterWpNumber}
+                  onChange={(e) => setFilterWpNumber(e.target.value)}
+                  placeholder={lang === "hi" ? "व्हाट्सएप नंबर" : lang === "gu" ? "વોટ્સએપ નંબર" : "WhatsApp Number"}
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
@@ -1251,98 +1407,26 @@ export default function ResidentsPage() {
                 />
               </div>
 
-              {isSuperAdmin && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {t.societyName}
-                  </label>
-                  <SearchableSelect
-                    searchable={true}
-                    value={filterSocietyId}
-                    placeholder={t.all}
-                    options={[
-                      { label: t.all, value: "" },
-                      ...societyOptions.map((s) => ({
-                        label: `${s.name} (${s.society_code})`,
-                        value: String(s.id),
-                      })),
-                    ]}
-                    onChange={(val) => {
-                      setFilterSocietyId(val);
-                      setFilterStructureId("");
-                    }}
-                  />
-                </div>
-              )}
-
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  {t.residentType}
-                </label>
-                <SearchableSelect
-                  searchable={false}
-                  value={filterResidentType}
-                  placeholder={t.all}
-                  options={[
-                    { label: t.all, value: "" },
-                    { label: lang === "hi" ? "प्राथमिक मालिक" : lang === "gu" ? "પ્રાથમિક માલિક" : "Primary Owner", value: "primary_owner" },
-                    { label: lang === "hi" ? "सह-मालिक" : lang === "gu" ? "સહ-માલિક" : "Co-owner", value: "co_owner" },
-                    { label: lang === "hi" ? "किरायेदार" : lang === "gu" ? "ભાડૂઆત" : "Tenant", value: "tenant" },
-                    { label: lang === "hi" ? "परिवार का सदस्य" : lang === "gu" ? "પરિવારના સભ્ય" : "Family Member", value: "family_member" },
-                  ]}
-                  onChange={(val) => setFilterResidentType(val)}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "संपत्ति प्रकार" : lang === "gu" ? "મિલકત પ્રકાર" : "Property Type"}
-                </label>
-                <SearchableSelect
-                  searchable={false}
-                  value={filterPropertyType}
-                  placeholder={t.all}
-                  options={[
-                    { label: t.all, value: "" },
-                    { label: lang === "hi" ? "फ्लैट" : lang === "gu" ? "ફ્લેટ" : "Flat", value: "flat" },
-                    { label: lang === "hi" ? "रो हाउस" : lang === "gu" ? "રો હાઉસ" : "Row House", value: "row_house" },
-                    { label: lang === "hi" ? "बंगला" : lang === "gu" ? "બંગલો" : "Bungalow", value: "bungalow" },
-                    { label: lang === "hi" ? "दुकान" : lang === "gu" ? "દુકાન" : "Shop", value: "shop" },
-                    { label: lang === "hi" ? "कार्यालय" : lang === "gu" ? "ઓફિસ" : "Office", value: "office" },
-                    { label: lang === "hi" ? "अन्य" : lang === "gu" ? "અન્ય" : "Other", value: "other" },
-                  ]}
-                  onChange={(val) => setFilterPropertyType(val)}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {t.propertyNumber}
+                  {lang === "hi"
+                    ? "बदलाव का कारण"
+                    : lang === "gu"
+                      ? "ફેરફારનું કારણ"
+                      : "Reason for Change"}
                 </label>
                 <input
                   type="text"
-                  value={filterPropertyNumber}
-                  onChange={(e) => setFilterPropertyNumber(e.target.value)}
+                  value={filterStatusReason}
+                  onChange={(e) => setFilterStatusReason(e.target.value)}
+                  placeholder={
+                    lang === "hi"
+                      ? "कारण से खोजें"
+                      : lang === "gu"
+                        ? "કારણથી શોધો"
+                        : "Search by reason"
+                  }
                   className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "संरचना" : lang === "gu" ? "માળખું" : "Structure"}
-                </label>
-                <SearchableSelect
-                  searchable={true}
-                  value={filterStructureId}
-                  placeholder={t.all}
-                  options={[
-                    { label: t.all, value: "" },
-                    ...filterStructures.map((s) => ({
-                      label: s.hierarchy_label || s.name,
-                      value: String(s.id),
-                    })),
-                  ]}
-                  onChange={(val) => setFilterStructureId(val)}
                 />
               </div>
 
@@ -1365,52 +1449,20 @@ export default function ResidentsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "संपत्ति अधिभोग" : lang === "gu" ? "મિલકત વપરાશ" : "Property Occupancy"}
+                  {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
                 </label>
-                <SearchableSelect
-                  searchable={false}
-                  value={filterOccupancy}
-                  placeholder={t.all}
-                  options={[
-                    { label: t.all, value: "" },
-                    { label: lang === "hi" ? "अधिकृत" : lang === "gu" ? "ભરેલું" : "Occupied", value: "occupied" },
-                    { label: lang === "hi" ? "खाली" : lang === "gu" ? "ખાલી" : "Vacant", value: "vacant" },
-                  ]}
-                  onChange={(val) => setFilterOccupancy(val)}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "स्वामित्व प्रकार" : lang === "gu" ? "માલિકી પ્રકાર" : "Ownership Type"}
-                </label>
-                <SearchableSelect
-                  searchable={false}
-                  value={filterOwnershipType}
-                  placeholder={t.all}
-                  options={[
-                    { label: t.all, value: "" },
-                    { label: lang === "hi" ? "प्राथमिक" : lang === "gu" ? "પ્રાથમિક" : "Primary", value: "primary" },
-                    { label: lang === "hi" ? "सह-मालिक" : lang === "gu" ? "સહ-માલિક" : "Co-owner", value: "co_owner" },
-                  ]}
-                  onChange={(val) => setFilterOwnershipType(val)}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "किरायेदारी स्थिति" : lang === "gu" ? "ભાડૂઆત સ્થિતિ" : "Tenancy Status"}
-                </label>
-                <SearchableSelect
-                  searchable={false}
-                  value={filterTenancyStatus}
-                  placeholder={t.all}
-                  options={[
-                    { label: t.all, value: "" },
-                    { label: t.statuses.active, value: "active" },
-                    { label: t.statuses.inactive, value: "inactive" },
-                  ]}
-                  onChange={(val) => setFilterTenancyStatus(val)}
+                <input
+                  type="text"
+                  value={filterNotes}
+                  onChange={(e) => setFilterNotes(e.target.value)}
+                  placeholder={
+                    lang === "hi"
+                      ? "नोट्स से खोजें"
+                      : lang === "gu"
+                        ? "નોંધથી શોધો"
+                        : "Search by notes"
+                  }
+                  className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
               {showDeleted && (
@@ -1678,6 +1730,20 @@ export default function ResidentsPage() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "व्हाट्सएप नंबर" : lang === "gu" ? "વોટ્સએપ નંબર" : "WhatsApp Number"}
+                </label>
+                <input
+                  type="text"
+                  disabled={!!existingResidentId}
+                  value={formState.wp_number}
+                  onChange={(e) =>
+                    setFormState((p) => ({ ...p, wp_number: e.target.value }))
+                  }
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
                   {lang === "hi" ? "ईमेल पता" : lang === "gu" ? "ઈમેલ સરનામું" : "Email Address"}
                 </label>
                 <input
@@ -1840,6 +1906,14 @@ export default function ResidentsPage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "व्हाट्सएप नंबर" : lang === "gu" ? "વોટ્સએપ નંબર" : "WhatsApp Number"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {(viewTarget as unknown as { wp_number?: string | null }).wp_number || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
                   {lang === "hi" ? "ईमेल" : lang === "gu" ? "ઇમેઇલ" : "Email"}
                 </p>
                 <p className="mt-0.5 text-slate-800">
@@ -1858,7 +1932,13 @@ export default function ResidentsPage() {
                 </p>
                 <p className="mt-0.5 text-slate-800">
                   {viewTarget.move_in_date
-                    ? new Date(viewTarget.move_in_date).toLocaleDateString()
+                    ? (() => {
+                        const dt = new Date(viewTarget.move_in_date);
+                        if (Number.isNaN(dt.getTime())) return "—";
+                        const d = dt.getDate();
+                        const s = d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th";
+                        return `${d}${s} ${dt.toLocaleString("en-US", { month: "long" })} ${dt.getFullYear()}`;
+                      })()
                     : "—"}
                 </p>
               </div>
@@ -1873,10 +1953,16 @@ export default function ResidentsPage() {
                 <p className="mt-0.5 text-slate-700">
                   {(viewTarget as unknown as { effective_date?: string | null })
                     .effective_date
-                    ? new Date(
-                        (viewTarget as unknown as { effective_date: string })
-                          .effective_date
-                      ).toLocaleDateString()
+                    ? (() => {
+                        const dt = new Date(
+                          (viewTarget as unknown as { effective_date: string })
+                            .effective_date
+                        );
+                        if (Number.isNaN(dt.getTime())) return "—";
+                        const d = dt.getDate();
+                        const s = d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th";
+                        return `${d}${s} ${dt.toLocaleString("en-US", { month: "long" })} ${dt.getFullYear()}`;
+                      })()
                     : "—"}
                 </p>
               </div>
@@ -1918,19 +2004,40 @@ export default function ResidentsPage() {
               <div>
                 <p className="text-xs font-semibold text-slate-500">
                   {lang === "hi"
-                    ? "प्रभावी तिथि"
+                    ? "स्थिति अपडेट कर्ता"
                     : lang === "gu"
-                      ? "અસરકારક તારીખ"
-                      : "Effective Date"}
+                      ? "સ્થિતિ અપડેટ કરનાર"
+                      : "Status Updated By"}
                 </p>
-                <p className="mt-0.5 text-slate-700">
-                  {(viewTarget as unknown as { effective_date?: string | null })
-                    .effective_date
-                    ? new Date(
-                        (viewTarget as unknown as { effective_date: string })
-                          .effective_date
-                      ).toLocaleDateString()
-                    : "—"}
+                <p className="mt-0.5 text-slate-800">
+                  {(viewTarget as unknown as { status_updated_by_name?: string | null; status_updated_by?: number | string | null })
+                    .status_updated_by_name ||
+                    (viewTarget as unknown as { status_updated_by?: number | string | null }).status_updated_by ||
+                    "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi"
+                    ? "बदलाव का कारण"
+                    : lang === "gu"
+                      ? "ફેરફારનું કારણ"
+                      : "Reason for Change"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {(viewTarget as unknown as { status_reason?: string | null }).status_reason || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi"
+                    ? "स्थिति नोट्स"
+                    : lang === "gu"
+                      ? "સ્થિતિ નોંધ"
+                      : "Status Notes"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {(viewTarget as unknown as { status_notes?: string | null }).status_notes || "—"}
                 </p>
               </div>
               <div>
@@ -2019,6 +2126,8 @@ export default function ResidentsPage() {
             </label>
             <input
               type="text"
+              value={statusReason}
+              onChange={(e) => setStatusReason(e.target.value)}
               placeholder="Optional reason..."
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
             />
@@ -2029,7 +2138,8 @@ export default function ResidentsPage() {
             </label>
             <input
               type="date"
-              defaultValue={new Date().toISOString().split("T")[0]}
+              value={statusEffectiveDate}
+              onChange={(e) => setStatusEffectiveDate(e.target.value)}
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
             />
           </div>
@@ -2039,6 +2149,8 @@ export default function ResidentsPage() {
             </label>
             <textarea
               rows={2}
+              value={statusNotes}
+              onChange={(e) => setStatusNotes(e.target.value)}
               placeholder="Optional notes..."
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
             />

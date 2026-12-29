@@ -349,7 +349,7 @@ export default function AdminPageLayout<T>({
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className={`px-4 py-3 ${col.align === "right"
+                    className={`whitespace-nowrap px-4 py-3 ${col.align === "right"
                       ? "text-right"
                       : col.align === "center"
                         ? "text-center"
@@ -360,7 +360,7 @@ export default function AdminPageLayout<T>({
                   </th>
                 ))}
                 {renderActions && (
-                  <th className="px-4 py-3 text-right">{actionsHeader}</th>
+                  <th className="whitespace-nowrap px-4 py-3 text-right">{actionsHeader}</th>
                 )}
               </tr>
             </thead>
@@ -392,7 +392,7 @@ export default function AdminPageLayout<T>({
                     {columns.map((col) => (
                       <td
                         key={col.key}
-                        className={`px-4 py-3 ${col.align === "right"
+                        className={`whitespace-nowrap px-4 py-3 ${col.align === "right"
                           ? "text-right"
                           : col.align === "center"
                             ? "text-center"
@@ -403,7 +403,7 @@ export default function AdminPageLayout<T>({
                       </td>
                     ))}
                     {renderActions && (
-                      <td className="px-4 py-3 text-right">
+                      <td className="whitespace-nowrap px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-2">
                           {renderActions(item)}
                         </div>
