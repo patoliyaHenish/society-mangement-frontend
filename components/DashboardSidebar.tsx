@@ -217,7 +217,11 @@ export default function DashboardSidebar({
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M4 6h16M4 12h16M4 18h16"
+                  d={
+                    collapsed
+                      ? "M9 5l7 7-7 7"
+                      : "M15 19l-7-7 7-7"
+                  }
                 />
               </svg>
             </button>

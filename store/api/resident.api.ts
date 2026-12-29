@@ -98,6 +98,30 @@ export interface ResidentPayload {
 
 export const residentApi = api.injectEndpoints({
   endpoints: (build) => ({
+    getResidentOptions: build.query<
+      {
+        success: boolean;
+        data: Array<{
+          id: number;
+          society_id: number;
+          resident_code?: string | null;
+          first_name: string;
+          last_name?: string | null;
+          name: string;
+          mobile: string;
+          status: ResidentStatus;
+        }>;
+      },
+      { society_id?: number | string } | void
+    >({
+      query: (params) => {
+        const sp = new URLSearchParams();
+        if (params?.society_id) sp.set("society_id", String(params.society_id));
+        const qs = sp.toString();
+        return `/residents/options${qs ? `?${qs}` : ""}`;
+      },
+      providesTags: ["Residents"],
+    }),
     getResidents: build.query<
       {
         success: boolean;
@@ -418,6 +442,7 @@ export const residentApi = api.injectEndpoints({
 
 export const {
   useGetResidentsQuery,
+  useGetResidentOptionsQuery,
   useGetResidentByIdQuery,
   useGetResidentRelationshipsQuery,
   useGetResidentActivityQuery,

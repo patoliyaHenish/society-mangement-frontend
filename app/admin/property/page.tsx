@@ -377,8 +377,6 @@ export default function AdminPropertyPage() {
   const canUpdate = isSuperAdmin || userPermissions.includes("society_property.update");
   const canChangeStatus =
     isSuperAdmin || userPermissions.includes("society_property.change_status");
-  const canChangeOccupancy =
-    isSuperAdmin || userPermissions.includes("society_property.change_occupancy");
   const canDelete =
     isSuperAdmin || userPermissions.includes("society_property.delete");
   const canRestore =
@@ -1153,20 +1151,6 @@ export default function AdminPropertyPage() {
       ),
     },
     {
-      key: "occupancy_status",
-      header: t.occupancy,
-      render: (item) => (
-        <span
-          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${item.occupancy_status === "occupied"
-            ? "bg-sky-100 text-sky-700"
-            : "bg-slate-100 text-slate-600"
-            }`}
-        >
-          {OCCUPANCY_LABELS[item.occupancy_status]}
-        </span>
-      ),
-    },
-    {
       key: "property_status",
       header: t.status,
       render: (item) => (
@@ -1546,22 +1530,6 @@ return (
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700">
-              {t.occupancy}
-            </label>
-            <SearchableSelect
-              searchable={false}
-              value={filterOccupancy}
-              placeholder={t.all}
-              options={[
-                { label: t.all, value: "" },
-                { label: t.occupancies.occupied, value: "occupied" },
-                { label: t.occupancies.vacant, value: "vacant" },
-              ]}
-              onChange={(val) => setFilterOccupancy(val)}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
               {t.status}
             </label>
             <SearchableSelect
@@ -1626,43 +1594,6 @@ return (
               type="text"
               value={filterStatusUpdatedBy}
               onChange={(e) => setFilterStatusUpdatedBy(e.target.value)}
-              placeholder={
-                lang === "hi"
-                  ? "नाम से खोजें"
-                  : lang === "gu"
-                    ? "નામથી શોધો"
-                    : "Search by name"
-              }
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              {lang === "hi"
-                ? "अधिभोग अपडेट समय"
-                : lang === "gu"
-                  ? "વપરાશ અપડેટ સમય"
-                  : "Occupancy Updated At"}
-            </label>
-            <input
-              type="date"
-              value={filterOccupancyUpdatedAt}
-              onChange={(e) => setFilterOccupancyUpdatedAt(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              {lang === "hi"
-                ? "अधिभोग अपडेट कर्ता"
-                : lang === "gu"
-                  ? "વપરાશ અપડેટ કરનાર"
-                  : "Occupancy Updated By"}
-            </label>
-            <input
-              type="text"
-              value={filterOccupancyUpdatedBy}
-              onChange={(e) => setFilterOccupancyUpdatedBy(e.target.value)}
               placeholder={
                 lang === "hi"
                   ? "नाम से खोजें"
@@ -1847,32 +1778,6 @@ return (
                   />
                 </svg>
                 <span className="hidden sm:inline">{t.statusBtn}</span>
-              </button>
-            )}
-            {canChangeOccupancy && (
-              <button
-                type="button"
-                onClick={() => {
-                  setOccupancyTarget(item);
-                  setNextOccupancy(item.occupancy_status);
-                }}
-                className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
-              >
-                <svg
-                  aria-hidden="true"
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-                  />
-                </svg>
-                <span className="hidden sm:inline">{t.occupancyBtn}</span>
               </button>
             )}
             {canDelete && (
@@ -2242,28 +2147,6 @@ return (
           {!editingItem && (
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                {t.occupancy}
-              </label>
-              <SearchableSelect
-                searchable={false}
-                value={formState.occupancy_status}
-                options={[
-                  { label: t.occupancies.vacant, value: "vacant" },
-                  { label: t.occupancies.occupied, value: "occupied" },
-                ]}
-                onChange={(val) =>
-                  setFormState((p) => ({
-                    ...p,
-                    occupancy_status: val as OccupancyStatus,
-                  }))
-                }
-              />
-            </div>
-          )}
-
-          {!editingItem && (
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
                 {t.status}
               </label>
               <SearchableSelect
@@ -2451,14 +2334,6 @@ return (
                 )}
                 <div>
                   <p className="text-xs font-semibold text-slate-500">
-                    {t.occupancy}
-                  </p>
-                  <p className="mt-0.5 text-slate-800">
-                    {OCCUPANCY_LABELS[viewTarget.occupancy_status]}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-slate-500">
                     {t.status}
                   </p>
                   <p className="mt-0.5 text-slate-800">
@@ -2508,36 +2383,6 @@ return (
                     {(viewTarget as unknown as { status_updated_by_name?: string | null; status_updated_by?: number | string | null })
                       .status_updated_by_name ||
                       (viewTarget as unknown as { status_updated_by?: number | string | null }).status_updated_by ||
-                      "—"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-slate-500">
-                    {lang === "hi"
-                      ? "अधिभोग अपडेट समय"
-                      : lang === "gu"
-                        ? "વપરાશ અપડેટ સમય"
-                        : "Occupancy Updated At"}
-                  </p>
-                  <p className="mt-0.5 text-slate-800">
-                    {formatDisplayDateTime(
-                      (viewTarget as unknown as { occupancy_updated_at?: string | null })
-                        .occupancy_updated_at
-                    )}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-slate-500">
-                    {lang === "hi"
-                      ? "अधिभोग अपडेट कर्ता"
-                      : lang === "gu"
-                        ? "વપરાશ અપડેટ કરનાર"
-                        : "Occupancy Updated By"}
-                  </p>
-                  <p className="mt-0.5 text-slate-800">
-                    {(viewTarget as unknown as { occupancy_updated_by_name?: string | null; occupancy_updated_by?: number | string | null })
-                      .occupancy_updated_by_name ||
-                      (viewTarget as unknown as { occupancy_updated_by?: number | string | null }).occupancy_updated_by ||
                       "—"}
                   </p>
                 </div>
@@ -2654,76 +2499,6 @@ return (
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
                 {isUpdatingStatus ? t.saving : t.confirm}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-    </AnimatedModal>
-
-    {/* Change Occupancy Modal */}
-    <AnimatedModal
-      open={!!occupancyTarget}
-      onClose={() => setOccupancyTarget(null)}
-      maxWidthClass="max-w-sm"
-      overflowVisible
-    >
-      {occupancyTarget && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-300 pb-3">
-            <h2 className="text-lg font-bold text-slate-900">
-              {t.occupancyModalTitle}
-            </h2>
-            <button
-              type="button"
-              onClick={() => setOccupancyTarget(null)}
-              className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-            >
-              ✕
-            </button>
-          </div>
-          <form onSubmit={handleOccupancySubmit} className="space-y-3">
-            <p className="text-sm text-slate-600">
-              {lang === "hi"
-                ? "अधिभोग अपडेट करें:"
-                : lang === "gu"
-                  ? "વપરાશ અપડેટ કરો:"
-                  : "Update occupancy for"}{" "}
-              <span className="font-semibold text-slate-900">
-                {occupancyTarget.property_number}
-              </span>
-            </p>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {t.occupancy}
-              </label>
-              <SearchableSelect
-                searchable={false}
-                value={nextOccupancy}
-                options={[
-                  { label: t.occupancies.vacant, value: "vacant" },
-                  { label: t.occupancies.occupied, value: "occupied" },
-                ]}
-                onChange={(val) => setNextOccupancy(val as OccupancyStatus)}
-              />
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setOccupancyTarget(null)}
-                className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                {t.cancel}
-              </button>
-              <button
-                type="submit"
-                disabled={isUpdatingOccupancy}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-              >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-                {isUpdatingOccupancy ? t.saving : t.confirm}
               </button>
             </div>
           </form>

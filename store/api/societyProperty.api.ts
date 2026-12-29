@@ -112,6 +112,31 @@ export interface SocietyPropertyPayload {
 
 export const societyPropertyApi = api.injectEndpoints({
   endpoints: (build) => ({
+    getSocietyPropertyOptions: build.query<
+      {
+        success: boolean;
+        data: Array<{
+          id: number;
+          society_id: number;
+          structure_id?: number | null;
+          structure_name?: string | null;
+          property_number: string;
+          property_type: PropertyType;
+          bhk_type?: string | null;
+          property_status: PropertyStatus;
+        }>;
+      },
+      { society_id?: number | string; structure_id?: number | string } | void
+    >({
+      query: (params) => {
+        const sp = new URLSearchParams();
+        if (params?.society_id) sp.set("society_id", String(params.society_id));
+        if (params?.structure_id) sp.set("structure_id", String(params.structure_id));
+        const qs = sp.toString();
+        return `/society-properties/options${qs ? `?${qs}` : ""}`;
+      },
+      providesTags: ["SocietyProperties" as never],
+    }),
     getSocietyProperties: build.query<
       {
         success: boolean;
@@ -263,6 +288,7 @@ export const societyPropertyApi = api.injectEndpoints({
 
 export const {
   useGetSocietyPropertiesQuery,
+  useGetSocietyPropertyOptionsQuery,
   useGetSocietyPropertyByIdQuery,
   useCreateSocietyPropertyMutation,
   useUpdateSocietyPropertyMutation,

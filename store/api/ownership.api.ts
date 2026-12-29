@@ -1,5 +1,18 @@
 import { api } from "./baseApi";
 
+export interface OwnershipStatusHistoryItem {
+  id: number;
+  ownership_id: number;
+  previous_status: string | null;
+  new_status: string;
+  effective_date: string;
+  reason: string;
+  notes?: string | null;
+  changed_by?: number | null;
+  changed_by_name?: string | null;
+  created_at: string;
+}
+
 export interface OwnershipRecord {
   id: number;
   property_id: number;
@@ -9,6 +22,13 @@ export interface OwnershipRecord {
   start_date?: string | null;
   end_date?: string | null;
   status: "active" | "inactive" | "transferred" | "ended";
+  document_number?: string | null;
+  registration_date?: string | null;
+  document_url?: string | null;
+  document_name?: string | null;
+  document_size?: number | null;
+  document_uploaded_by?: number | null;
+  document_uploaded_by_name?: string | null;
   notes?: string | null;
   created_at: string;
   updated_at: string;
@@ -29,10 +49,18 @@ export interface OwnershipFilters {
   structure_id?: string | number;
   property_id?: string | number;
   ownership_type?: string;
+  ownership_percentage?: string | number;
   status?: string;
   start_date?: string;
   end_date?: string;
+  document_number?: string;
+  registration_date?: string;
+  notes?: string;
+  created_at?: string;
+  updated_at?: string;
   search?: string;
+  owner_name?: string;
+  mobile?: string;
   page?: number;
   limit?: number;
 }
@@ -53,15 +81,40 @@ export const ownershipApi = api.injectEndpoints({
       providesTags: ["Ownerships"],
     }),
     getOwnershipById: build.query<
-      { data: OwnershipRecord; history: OwnershipRecord[] },
+      {
+        data: OwnershipRecord;
+        history: OwnershipRecord[];
+        statusHistory?: OwnershipStatusHistoryItem[];
+      },
       number | string
     >({
       query: (id) => `/ownerships/${id}`,
       providesTags: ["Ownerships"],
     }),
+    getPropertyOwnershipHistory: build.query<
+      {
+        success: boolean;
+        data: OwnershipRecord[];
+        summary: {
+          activeTotalPercentage: number;
+          remainingPercentage: number;
+        };
+      },
+      number | string
+    >({
+      query: (propertyId) => `/ownerships/property/${propertyId}/history`,
+      providesTags: ["Ownerships"],
+    }),
+    getOwnershipStatusHistory: build.query<
+      { success: boolean; data: OwnershipStatusHistoryItem[] },
+      number | string
+    >({
+      query: (id) => `/ownerships/${id}/status-history`,
+      providesTags: ["Ownerships"],
+    }),
     createOwnership: build.mutation<
-      { message: string; data?: OwnershipRecord },
-      Record<string, unknown>
+      { message: string; warning?: string | null; data?: OwnershipRecord },
+      FormData | Record<string, unknown>
     >({
       query: (body) => ({
         url: "/ownerships",
@@ -71,12 +124,31 @@ export const ownershipApi = api.injectEndpoints({
       invalidatesTags: ["Ownerships", "Residents", "ActivityHistory"],
     }),
     updateOwnership: build.mutation<
-      { message: string },
-      { id: number; body: Record<string, unknown> }
+      { message: string; warning?: string | null; data?: OwnershipRecord },
+      { id: number; body: FormData | Record<string, unknown> }
     >({
       query: ({ id, body }) => ({
         url: `/ownerships/${id}`,
         method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Ownerships", "Residents", "ActivityHistory"],
+    }),
+    changeOwnershipStatus: build.mutation<
+      { success: boolean; message: string },
+      {
+        id: number;
+        status: "active" | "ended";
+        effective_date: string;
+        reason: string;
+        notes?: string;
+  created_at?: string;
+  updated_at?: string;
+      }
+    >({
+      query: ({ id, ...body }) => ({
+        url: `/ownerships/${id}/status`,
+        method: "PATCH",
         body,
       }),
       invalidatesTags: ["Ownerships", "Residents", "ActivityHistory"],
@@ -116,8 +188,11 @@ export const ownershipApi = api.injectEndpoints({
 export const {
   useGetOwnershipsQuery,
   useGetOwnershipByIdQuery,
+  useGetPropertyOwnershipHistoryQuery,
+  useGetOwnershipStatusHistoryQuery,
   useCreateOwnershipMutation,
   useUpdateOwnershipMutation,
+  useChangeOwnershipStatusMutation,
   useEndOwnershipMutation,
   useTransferOwnershipMutation,
   useDeleteOwnershipMutation,

@@ -269,7 +269,7 @@ export default function ResidentsPage() {
   const canUpdate = permissions.includes("resident.update");
   const canChangeStatus = permissions.includes("resident.change_status");
   const canArchive = false;
-  const canRestore = false;
+  const canRestore = permissions.includes("resident.restore");
   const canImport = permissions.includes("resident.import");
   const canExport = permissions.includes("resident.export");
   const canManageOwners = permissions.includes("property_owner.manage");
@@ -936,11 +936,10 @@ export default function ResidentsPage() {
       header: t.status,
       render: (item) => (
         <span
-          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-            item.status === "active"
-              ? "bg-emerald-50 text-emerald-700"
-              : "bg-slate-100 text-slate-600"
-          }`}
+          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${item.status === "active"
+            ? "bg-emerald-50 text-emerald-700"
+            : "bg-slate-100 text-slate-600"
+            }`}
         >
           {t.statuses[item.status]}
         </span>
@@ -948,42 +947,42 @@ export default function ResidentsPage() {
     },
     ...(showDeleted
       ? [
-          {
-            key: "deleted_at",
-            header: lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At",
-            render: (item: Resident) => {
-              const d = (item as unknown as { deleted_at?: string | null }).deleted_at;
-              if (!d) return "—";
-              const dt = new Date(d);
-              if (Number.isNaN(dt.getTime())) return "—";
-              const day = dt.getDate();
-              const sfx =
-                day % 10 === 1 && day !== 11
-                  ? "st"
-                  : day % 10 === 2 && day !== 12
-                    ? "nd"
-                    : day % 10 === 3 && day !== 13
-                      ? "rd"
-                      : "th";
-              const month = dt.toLocaleString("en-US", { month: "long" });
-              const year = dt.getFullYear();
-              const time = dt.toLocaleString("en-US", {
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: true,
-              });
-              return `${day}${sfx} ${month} ${year}, ${time}`;
-            },
+        {
+          key: "deleted_at",
+          header: lang === "hi" ? "हटाने की तिथि" : lang === "gu" ? "કાઢી નાખ્યાની તારીખ" : "Deleted At",
+          render: (item: Resident) => {
+            const d = (item as unknown as { deleted_at?: string | null }).deleted_at;
+            if (!d) return "—";
+            const dt = new Date(d);
+            if (Number.isNaN(dt.getTime())) return "—";
+            const day = dt.getDate();
+            const sfx =
+              day % 10 === 1 && day !== 11
+                ? "st"
+                : day % 10 === 2 && day !== 12
+                  ? "nd"
+                  : day % 10 === 3 && day !== 13
+                    ? "rd"
+                    : "th";
+            const month = dt.toLocaleString("en-US", { month: "long" });
+            const year = dt.getFullYear();
+            const time = dt.toLocaleString("en-US", {
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: true,
+            });
+            return `${day}${sfx} ${month} ${year}, ${time}`;
           },
-          {
-            key: "deleted_by",
-            header: lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By",
-            render: (item: Resident) => {
-              const r = item as unknown as { deleted_by_name?: string | null; deleted_by?: number | string | null };
-              return r.deleted_by_name || r.deleted_by || "—";
-            },
+        },
+        {
+          key: "deleted_by",
+          header: lang === "hi" ? "किसके द्वारा हटाया गया" : lang === "gu" ? "કોના દ્વારા કાઢી નાખ્યું" : "Deleted By",
+          render: (item: Resident) => {
+            const r = item as unknown as { deleted_by_name?: string | null; deleted_by?: number | string | null };
+            return r.deleted_by_name || r.deleted_by || "—";
           },
-        ]
+        },
+      ]
       : []),
   ];
 
@@ -1044,88 +1043,88 @@ export default function ResidentsPage() {
               )}
             </div>
           ) : (
-          <div className="flex flex-nowrap items-center justify-end gap-1.5 whitespace-nowrap">
-            {canView && (
-              <button
-                type="button"
-                onClick={() => setViewTargetId(item.id)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-sky-200 bg-sky-50/40 px-2.5 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
-              >
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                {t.view}
-              </button>
-            )}
-            {canUpdate && (
-              <button
-                type="button"
-                onClick={() => openEditModal(item)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                </svg>
-                {t.edit}
-              </button>
-            )}
-            {canChangeStatus && (
-              <button
-                type="button"
-                onClick={() => {
-                  setStatusTarget(item);
-                  setNextStatus(item.status === "active" ? "inactive" : "active");
-                }}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-200 bg-amber-50/40 px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50"
-              >
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {t.statusBtn}
-              </button>
-            )}
-            {!showArchived && canArchive && (
-              <button
-                type="button"
-                onClick={() => setArchiveTarget(item)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-              >
-                {t.archive}
-              </button>
-            )}
-            {showArchived && canRestore && (
-              <button
-                type="button"
-                onClick={async () => {
-                  if (!confirm(`Restore resident "${item.name}"?`)) return;
-                  try {
-                    await restoreResident(item.id).unwrap();
-                    toast.success("Resident restored successfully");
-                  } catch (err: unknown) {
-                    const msg = (err as { data?: { message?: string } })?.data?.message || "Failed to restore resident";
-                    toast.error(msg);
-                  }
-                }}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
-              >
-                {t.restore}
-              </button>
-            )}
-            {canChangeStatus && (
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(item)}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-200 bg-rose-50/40 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
-              >
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-                {lang === "hi" ? "हटाएं" : lang === "gu" ? "કાઢી નાખો" : "Delete"}
-              </button>
-            )}
-          </div>
-        )}
+            <div className="flex flex-nowrap items-center justify-end gap-1.5 whitespace-nowrap">
+              {canView && (
+                <button
+                  type="button"
+                  onClick={() => setViewTargetId(item.id)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-sky-200 bg-sky-50/40 px-2.5 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-50"
+                >
+                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  {t.view}
+                </button>
+              )}
+              {canUpdate && (
+                <button
+                  type="button"
+                  onClick={() => openEditModal(item)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  {t.edit}
+                </button>
+              )}
+              {canChangeStatus && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusTarget(item);
+                    setNextStatus(item.status === "active" ? "inactive" : "active");
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-amber-200 bg-amber-50/40 px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-50"
+                >
+                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {t.statusBtn}
+                </button>
+              )}
+              {!showArchived && canArchive && (
+                <button
+                  type="button"
+                  onClick={() => setArchiveTarget(item)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  {t.archive}
+                </button>
+              )}
+              {showArchived && canRestore && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!confirm(`Restore resident "${item.name}"?`)) return;
+                    try {
+                      await restoreResident(item.id).unwrap();
+                      toast.success("Resident restored successfully");
+                    } catch (err: unknown) {
+                      const msg = (err as { data?: { message?: string } })?.data?.message || "Failed to restore resident";
+                      toast.error(msg);
+                    }
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                >
+                  {t.restore}
+                </button>
+              )}
+              {canChangeStatus && (
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(item)}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-rose-200 bg-rose-50/40 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                >
+                  <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  {lang === "hi" ? "हटाएं" : lang === "gu" ? "કાઢી નાખો" : "Delete"}
+                </button>
+              )}
+            </div>
+          )}
         rowKey={(item) => item.row_key || item.id}
         isLoading={isLoading}
         loadingText={t.loading}
@@ -1508,11 +1507,10 @@ export default function ResidentsPage() {
                 else url.searchParams.delete("show_deleted");
                 window.history.replaceState({}, "", url.toString());
               }}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${
-                showDeleted
-                  ? "border-rose-600 bg-rose-600 text-white hover:bg-rose-700"
-                  : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
-              }`}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors ${showDeleted
+                ? "border-rose-600 bg-rose-600 text-white hover:bg-rose-700"
+                : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                }`}
             >
               <svg aria-hidden="true" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -1676,159 +1674,159 @@ export default function ResidentsPage() {
           className="space-y-4"
         >
           <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "पहला नाम *" : lang === "gu" ? "પ્રથમ નામ *" : "First Name *"}
-                </label>
-                <input
-                  type="text"
-                  required={!existingResidentId}
-                  disabled={!!existingResidentId}
-                  value={formState.first_name}
-                  onChange={(e) =>
-                    setFormState((p) => ({
-                      ...p,
-                      first_name: e.target.value,
-                      name: `${e.target.value} ${p.last_name}`.trim(),
-                    }))
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "अंतिम नाम" : lang === "gu" ? "અટક" : "Last Name"}
-                </label>
-                <input
-                  type="text"
-                  disabled={!!existingResidentId}
-                  value={formState.last_name}
-                  onChange={(e) =>
-                    setFormState((p) => ({
-                      ...p,
-                      last_name: e.target.value,
-                      name: `${p.first_name} ${e.target.value}`.trim(),
-                    }))
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "मोबाइल नंबर *" : lang === "gu" ? "મોબાઇલ નંબર *" : "Mobile Number *"}
-                </label>
-                <input
-                  type="text"
-                  required={!existingResidentId}
-                  disabled={!!existingResidentId}
-                  value={formState.mobile}
-                  onChange={(e) =>
-                    setFormState((p) => ({ ...p, mobile: e.target.value }))
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "व्हाट्सएप नंबर" : lang === "gu" ? "વોટ્સએપ નંબર" : "WhatsApp Number"}
-                </label>
-                <input
-                  type="text"
-                  disabled={!!existingResidentId}
-                  value={formState.wp_number}
-                  onChange={(e) =>
-                    setFormState((p) => ({ ...p, wp_number: e.target.value }))
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "ईमेल पता" : lang === "gu" ? "ઈમેલ સરનામું" : "Email Address"}
-                </label>
-                <input
-                  type="email"
-                  disabled={!!existingResidentId}
-                  value={formState.email}
-                  onChange={(e) =>
-                    setFormState((p) => ({ ...p, email: e.target.value }))
-                  }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
-                />
-              </div>
-              {!editingItem && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {lang === "hi" ? "निवासी स्थिति" : lang === "gu" ? "રહેવાસી સ્થિતિ" : "Resident Status"}
-                  </label>
-                  <SearchableSelect
-                    searchable={false}
-                    value={formState.status}
-                    options={[
-                      { label: t.statuses.active, value: "active" },
-                      { label: t.statuses.inactive, value: "inactive" },
-                    ]}
-                    onChange={(val) =>
-                      setFormState((p) => ({
-                        ...p,
-                        status: val as ResidentStatus,
-                      }))
-                    }
-                  />
-                </div>
-              )}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi" ? "पहला नाम *" : lang === "gu" ? "પ્રથમ નામ *" : "First Name *"}
+              </label>
+              <input
+                type="text"
+                required={!existingResidentId}
+                disabled={!!existingResidentId}
+                value={formState.first_name}
+                onChange={(e) =>
+                  setFormState((p) => ({
+                    ...p,
+                    first_name: e.target.value,
+                    name: `${e.target.value} ${p.last_name}`.trim(),
+                  }))
+                }
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+              />
             </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi" ? "अंतिम नाम" : lang === "gu" ? "અટક" : "Last Name"}
+              </label>
+              <input
+                type="text"
+                disabled={!!existingResidentId}
+                value={formState.last_name}
+                onChange={(e) =>
+                  setFormState((p) => ({
+                    ...p,
+                    last_name: e.target.value,
+                    name: `${p.first_name} ${e.target.value}`.trim(),
+                  }))
+                }
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi" ? "मोबाइल नंबर *" : lang === "gu" ? "મોબાઇલ નંબર *" : "Mobile Number *"}
+              </label>
+              <input
+                type="text"
+                required={!existingResidentId}
+                disabled={!!existingResidentId}
+                value={formState.mobile}
+                onChange={(e) =>
+                  setFormState((p) => ({ ...p, mobile: e.target.value }))
+                }
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi" ? "व्हाट्सएप नंबर" : lang === "gu" ? "વોટ્સએપ નંબર" : "WhatsApp Number"}
+              </label>
+              <input
+                type="text"
+                disabled={!!existingResidentId}
+                value={formState.wp_number}
+                onChange={(e) =>
+                  setFormState((p) => ({ ...p, wp_number: e.target.value }))
+                }
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi" ? "ईमेल पता" : lang === "gu" ? "ઈમેલ સરનામું" : "Email Address"}
+              </label>
+              <input
+                type="email"
+                disabled={!!existingResidentId}
+                value={formState.email}
+                onChange={(e) =>
+                  setFormState((p) => ({ ...p, email: e.target.value }))
+                }
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500 disabled:bg-slate-100"
+              />
+            </div>
+            {!editingItem && (
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "निवासी स्थिति" : lang === "gu" ? "રહેવાસી સ્થિતિ" : "Resident Status"}
+                </label>
+                <SearchableSelect
+                  searchable={false}
+                  value={formState.status}
+                  options={[
+                    { label: t.statuses.active, value: "active" },
+                    { label: t.statuses.inactive, value: "inactive" },
+                  ]}
+                  onChange={(val) =>
+                    setFormState((p) => ({
+                      ...p,
+                      status: val as ResidentStatus,
+                    }))
+                  }
+                />
+              </div>
+            )}
+          </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi" ? "प्रवेश तिथि" : lang === "gu" ? "પ્રવેશ તારીખ" : "Move-in Date"}
+              </label>
+              <input
+                type="date"
+                value={formState.move_in_date}
+                onChange={(e) =>
+                  setFormState((p) => ({ ...p, move_in_date: e.target.value }))
+                }
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
+              />
+            </div>
+            {isSuperAdmin && (
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "प्रवेश तिथि" : lang === "gu" ? "પ્રવેશ તારીખ" : "Move-in Date"}
+                  {lang === "hi" ? "सोसायटी *" : lang === "gu" ? "સોસાયટી *" : "Society *"}
                 </label>
-                <input
-                  type="date"
-                  value={formState.move_in_date}
-                  onChange={(e) =>
-                    setFormState((p) => ({ ...p, move_in_date: e.target.value }))
+                <SearchableSelect
+                  value={formState.society_id}
+                  placeholder="Select Society"
+                  options={societyOptions.map((s) => ({
+                    label: `${s.name} (${s.society_code})`,
+                    value: String(s.id),
+                  }))}
+                  onChange={(val) =>
+                    setFormState((p) => ({
+                      ...p,
+                      society_id: val,
+                      property_id: "",
+                    }))
                   }
-                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
-              {isSuperAdmin && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {lang === "hi" ? "सोसायटी *" : lang === "gu" ? "સોસાયટી *" : "Society *"}
-                  </label>
-                  <SearchableSelect
-                    value={formState.society_id}
-                    placeholder="Select Society"
-                    options={societyOptions.map((s) => ({
-                      label: `${s.name} (${s.society_code})`,
-                      value: String(s.id),
-                    }))}
-                    onChange={(val) =>
-                      setFormState((p) => ({
-                        ...p,
-                        society_id: val,
-                        property_id: "",
-                      }))
-                    }
-                  />
-                </div>
-              )}
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
-                </label>
-                <textarea
-                  rows={3}
-                  value={formState.notes}
-                  onChange={(e) =>
-                    setFormState((p) => ({ ...p, notes: e.target.value }))
-                  }
-                  className="mt-1 w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                />
-              </div>
+            )}
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
+              </label>
+              <textarea
+                rows={3}
+                value={formState.notes}
+                onChange={(e) =>
+                  setFormState((p) => ({ ...p, notes: e.target.value }))
+                }
+                className="mt-1 w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+              />
             </div>
+          </div>
 
           <div className="flex justify-end gap-2 pt-2">
             <button
@@ -1933,12 +1931,12 @@ export default function ResidentsPage() {
                 <p className="mt-0.5 text-slate-800">
                   {viewTarget.move_in_date
                     ? (() => {
-                        const dt = new Date(viewTarget.move_in_date);
-                        if (Number.isNaN(dt.getTime())) return "—";
-                        const d = dt.getDate();
-                        const s = d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th";
-                        return `${d}${s} ${dt.toLocaleString("en-US", { month: "long" })} ${dt.getFullYear()}`;
-                      })()
+                      const dt = new Date(viewTarget.move_in_date);
+                      if (Number.isNaN(dt.getTime())) return "—";
+                      const d = dt.getDate();
+                      const s = d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th";
+                      return `${d}${s} ${dt.toLocaleString("en-US", { month: "long" })} ${dt.getFullYear()}`;
+                    })()
                     : "—"}
                 </p>
               </div>
@@ -1954,15 +1952,15 @@ export default function ResidentsPage() {
                   {(viewTarget as unknown as { effective_date?: string | null })
                     .effective_date
                     ? (() => {
-                        const dt = new Date(
-                          (viewTarget as unknown as { effective_date: string })
-                            .effective_date
-                        );
-                        if (Number.isNaN(dt.getTime())) return "—";
-                        const d = dt.getDate();
-                        const s = d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th";
-                        return `${d}${s} ${dt.toLocaleString("en-US", { month: "long" })} ${dt.getFullYear()}`;
-                      })()
+                      const dt = new Date(
+                        (viewTarget as unknown as { effective_date: string })
+                          .effective_date
+                      );
+                      if (Number.isNaN(dt.getTime())) return "—";
+                      const d = dt.getDate();
+                      const s = d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th";
+                      return `${d}${s} ${dt.toLocaleString("en-US", { month: "long" })} ${dt.getFullYear()}`;
+                    })()
                     : "—"}
                 </p>
               </div>
@@ -2148,11 +2146,11 @@ export default function ResidentsPage() {
               {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
             </label>
             <textarea
-              rows={2}
+              rows={3}
               value={statusNotes}
               onChange={(e) => setStatusNotes(e.target.value)}
               placeholder="Optional notes..."
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              className="mt-1 w-full resize-none rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2">
