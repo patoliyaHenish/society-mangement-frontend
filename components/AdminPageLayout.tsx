@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import AnimatedModal from "@/components/AnimatedModal";
+import AdminTableSkeleton from "@/components/AdminTableSkeleton";
 import SearchableSelect from "@/components/SearchableSelect";
 import { useLanguage } from "@/components/LanguageContext";
 
@@ -369,14 +370,11 @@ export default function AdminPageLayout<T>({
             </thead>
             <tbody className="divide-y divide-slate-100">
               {isLoading ? (
-                <tr>
-                  <td
-                    colSpan={columns.length + (renderActions ? 1 : 0)}
-                    className="px-4 py-10 text-center text-slate-500"
-                  >
-                    {loadingText}
-                  </td>
-                </tr>
+                <AdminTableSkeleton
+                  columns={columns.length}
+                  rows={Math.min(limit || 5, 10)}
+                  hasActions={Boolean(renderActions)}
+                />
               ) : data.length === 0 ? (
                 <tr>
                   <td

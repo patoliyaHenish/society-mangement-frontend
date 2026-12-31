@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import DashboardSidebar from "@/components/DashboardSidebar";
 import AdminNavbar from "@/components/AdminNavbar";
+import AdminLayoutLoader from "@/components/AdminLayoutLoader";
 import { LanguageProvider, useLanguage } from "@/components/LanguageContext";
 import { useGetProfileQuery } from "@/store/api/auth.api";
 
@@ -31,11 +32,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   }, [isLoading, isError, user, router]);
 
   if (isLoading || !user) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
-        Loading...
-      </div>
-    );
+    return <AdminLayoutLoader />;
   }
 
   return (

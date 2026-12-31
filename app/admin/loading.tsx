@@ -1,15 +1,27 @@
+import AdminTableSkeleton from "@/components/AdminTableSkeleton";
+
 export default function AdminLoading() {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-6">
-      <div className="relative flex h-14 w-14 items-center justify-center">
-        <div className="absolute inset-0 rounded-full border-4 border-emerald-100" />
-        <div className="absolute inset-0 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent" />
-        <span className="h-2.5 w-2.5 animate-ping rounded-full bg-emerald-600" />
+    <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="h-8 w-8 animate-pulse rounded-full bg-slate-200" />
+          <div className="h-7 w-40 animate-pulse rounded-md bg-slate-200" />
+        </div>
+        <div className="h-9 w-28 animate-pulse rounded-md bg-slate-200" />
       </div>
-      <div className="text-center">
-        <p className="text-sm font-semibold text-slate-700">Loading Society360...</p>
-        <p className="mt-0.5 text-xs text-slate-400">Please wait a moment</p>
+
+      <div className="mb-4 h-12 animate-pulse rounded-xl border border-slate-200 bg-white" />
+
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <tbody className="divide-y divide-slate-100">
+              <AdminTableSkeleton columns={6} rows={6} hasActions />
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
