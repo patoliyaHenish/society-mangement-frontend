@@ -47,9 +47,11 @@ export default function LoginPage() {
       <main className="mx-auto flex max-w-md flex-col px-4 py-14 sm:px-6">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="text-center">
-            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-sm font-bold text-white shadow-xs">
-              S360
-            </span>
+            <img
+              src="/logo.png"
+              alt="Society360"
+              className="mx-auto h-14 w-14 object-contain"
+            />
             <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
               Welcome Back
             </h1>
