@@ -461,16 +461,16 @@ export default function OwnershipsPage() {
   const [structureSearch, setStructureSearch] = useState("");
   const [propertySearch, setPropertySearch] = useState("");
   const { data: societiesData } = useGetSocietyOptionsQuery(
-    { search: societySearch.trim() },
-    { skip: societySearch.trim().length === 0 }
+    { search: societySearch.trim() || undefined },
+    { skip: !societySearch.trim() && !filterSocietyId }
   );
   const { data: structuresData } = useGetStructureOptionsQuery(
-    { search: structureSearch.trim() },
-    { skip: structureSearch.trim().length === 0 }
+    { search: structureSearch.trim() || undefined },
+    { skip: !structureSearch.trim() && !structureId }
   );
   const { data: propertiesData } = useGetSocietyPropertyOptionsQuery(
-    { search: propertySearch.trim() },
-    { skip: propertySearch.trim().length === 0 }
+    { search: propertySearch.trim() || undefined },
+    { skip: !propertySearch.trim() && !filterPropertyId }
   );
 
   const [createOwnership, { isLoading: isCreating }] = useCreateOwnershipMutation();
@@ -918,6 +918,21 @@ export default function OwnershipsPage() {
               </label>
               <SearchableSelect
                 value={filterSocietyId}
+                selectedLabel={(() => {
+                  const s = societies.find(
+                    (opt) => String(opt.id) === String(filterSocietyId)
+                  );
+                  if (s) return `${s.name} (${s.society_code})`;
+                  const r = rows.find(
+                    (rec) => String(rec.society_id) === String(filterSocietyId)
+                  );
+                  if (r?.society_name) {
+                    return r.society_code
+                      ? `${r.society_name} (${r.society_code})`
+                      : r.society_name;
+                  }
+                  return undefined;
+                })()}
                 placeholder={t.allSocieties}
                 onSearchChange={(val) => setSocietySearch(val)}
                 options={[
@@ -939,6 +954,21 @@ export default function OwnershipsPage() {
               </label>
               <SearchableSelect
                 value={filterPropertyId}
+                selectedLabel={(() => {
+                  const p = properties.find(
+                    (opt) => String(opt.id) === String(filterPropertyId)
+                  );
+                  if (p) {
+                    return `${p.property_number}${p.structure_name ? ` (${p.structure_name})` : ""}`;
+                  }
+                  const r = rows.find(
+                    (rec) => String(rec.property_id) === String(filterPropertyId)
+                  );
+                  if (r?.property_number) {
+                    return `${r.property_number}${r.structure_name ? ` (${r.structure_name})` : ""}`;
+                  }
+                  return undefined;
+                })()}
                 placeholder={t.allProperties}
                 onSearchChange={(val) => setPropertySearch(val)}
                 options={[
@@ -963,6 +993,16 @@ export default function OwnershipsPage() {
               </label>
               <SearchableSelect
                 value={structureId}
+                selectedLabel={(() => {
+                  const s = structures.find(
+                    (opt) => String(opt.id) === String(structureId)
+                  );
+                  if (s) return s.name;
+                  const r = rows.find(
+                    (rec) => String(rec.structure_id) === String(structureId)
+                  );
+                  return r?.structure_name || undefined;
+                })()}
                 placeholder={t.allStructures}
                 onSearchChange={(val) => setStructureSearch(val)}
                 options={[
@@ -1221,6 +1261,20 @@ export default function OwnershipsPage() {
               </label>
               <SearchableSelect
                 value={form.society_id}
+                selectedLabel={(() => {
+                  const s = societies.find(
+                    (opt) => String(opt.id) === String(form.society_id)
+                  );
+                  if (s) return `${s.name} (${s.society_code})`;
+                  if (editingRecord && String(editingRecord.society_id) === String(form.society_id)) {
+                    return editingRecord.society_name
+                      ? editingRecord.society_code
+                        ? `${editingRecord.society_name} (${editingRecord.society_code})`
+                        : editingRecord.society_name
+                      : undefined;
+                  }
+                  return undefined;
+                })()}
                 placeholder="Type to search society..."
                 onSearchChange={(val) => setSocietySearch(val)}
                 options={societies.map((s) => ({
@@ -1238,6 +1292,18 @@ export default function OwnershipsPage() {
               </label>
               <SearchableSelect
                 value={form.property_id}
+                selectedLabel={(() => {
+                  const p = properties.find(
+                    (opt) => String(opt.id) === String(form.property_id)
+                  );
+                  if (p) return `${p.property_number} (${p.structure_name || "Structure"})`;
+                  if (editingRecord && String(editingRecord.property_id) === String(form.property_id)) {
+                    return editingRecord.property_number
+                      ? `${editingRecord.property_number} (${editingRecord.structure_name || "Structure"})`
+                      : undefined;
+                  }
+                  return undefined;
+                })()}
                 placeholder="Type to search property..."
                 onSearchChange={(val) => setPropertySearch(val)}
                 options={properties

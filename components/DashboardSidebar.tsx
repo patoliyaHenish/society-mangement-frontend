@@ -198,13 +198,15 @@ export default function DashboardSidebar({
           } ${collapsed ? "md:w-20" : "md:w-64"}`}
       >
         <div
-          className={`flex items-center border-b border-slate-800 py-4 ${collapsed ? "justify-between px-4 md:justify-center md:px-2" : "justify-between px-4"
+          className={`flex items-center border-b border-slate-800 py-2 ${collapsed ? "justify-between px-4 md:justify-center md:px-2" : "justify-between px-4"
             }`}
         >
           <div className={`flex items-center gap-3 ${collapsed ? "md:hidden" : ""}`}>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-xs font-bold text-white">
-              S360
-            </span>
+            <img
+              src="/logo.png"
+              alt="Society360"
+              className="h-12 w-12 shrink-0 rounded-xl object-contain"
+            />
             <div>
               <p className="text-sm font-bold text-white">Society360</p>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">

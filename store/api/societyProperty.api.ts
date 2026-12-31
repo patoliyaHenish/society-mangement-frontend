@@ -6,6 +6,7 @@ export type PropertyType =
   | "bungalow"
   | "shop"
   | "office"
+  | "land"
   | "other";
 export type AreaUnit = "sq_ft" | "sq_m";
 export type OccupancyStatus = "occupied" | "vacant";

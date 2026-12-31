@@ -180,6 +180,7 @@ const propertyTranslations: Record<
       flat: "Flat",
       row_house: "Row House",
       bungalow: "Bungalow",
+      land: "Land",
       shop: "Shop",
       office: "Office",
       other: "Other",
@@ -260,6 +261,7 @@ const propertyTranslations: Record<
       flat: "फ्लैट",
       row_house: "रो हाउस",
       bungalow: "बंगला",
+      land: "ज़मीन (Land)",
       shop: "दुकान",
       office: "कार्यालय",
       other: "अन्य",
@@ -340,6 +342,7 @@ const propertyTranslations: Record<
       flat: "ફ્લેટ",
       row_house: "રો હાઉસ",
       bungalow: "બંગલો",
+      land: "જમીન (Land)",
       shop: "દુકાન",
       office: "ઓફિસ",
       other: "અન્ય",
@@ -804,7 +807,7 @@ export default function AdminPropertyPage() {
       toast.error("Society is required");
       return;
     }
-    if (formState.area.trim() && Number(formState.area) <= 0) {
+    if (formState.area.trim() && formState.area.trim().length > 100) {
       toast.error("Area must be a positive number");
       return;
     }
@@ -855,7 +858,7 @@ export default function AdminPropertyPage() {
           : null,
       structure_id: formState.structure_id ? Number(formState.structure_id) : null,
       ...(isIndividualFloor ? { floors: cleanedFloors } : {}),
-      area: formState.area.trim() ? Number(formState.area) : null,
+      area: formState.area.trim() ? formState.area.trim() : null,
       area_unit: formState.area_unit,
       occupancy_status: formState.occupancy_status,
       property_status: formState.property_status,
@@ -1501,12 +1504,10 @@ return (
               {t.area}
             </label>
             <input
-              type="number"
-              min="0"
-              step="any"
+              type="text"
               value={filterArea}
               onChange={(e) => setFilterArea(e.target.value)}
-              placeholder="e.g. 1200"
+              placeholder="e.g. 1200 or 20x40"
               className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-emerald-500"
             />
           </div>
@@ -2186,13 +2187,12 @@ return (
               {t.area}
             </label>
             <input
-              type="number"
-              step="0.01"
-              min="0.01"
+              type="text"
               value={formState.area}
               onChange={(e) =>
                 setFormState((p) => ({ ...p, area: e.target.value }))
               }
+              placeholder="e.g. 1200 or 20x40"
               className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
             />
           </div>
