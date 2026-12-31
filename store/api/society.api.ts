@@ -103,6 +103,20 @@ export const societyApi = api.injectEndpoints({
         return `/societies?${searchParams.toString()}`;
       },
     }),
+    getSocietyOptions: build.query<
+      {
+        success: boolean;
+        data: Array<{ id: number; name: string; society_code: string; status: string }>;
+      },
+      { search?: string } | void
+    >({
+      query: (params) => {
+        const sp = new URLSearchParams();
+        if (params?.search) sp.set("search", params.search);
+        const qs = sp.toString();
+        return `/societies/options${qs ? `?${qs}` : ""}`;
+      },
+    }),
     createSociety: build.mutation<
       { success: boolean; message: string; society: Society },
       SocietyPayload
@@ -183,6 +197,7 @@ export const societyApi = api.injectEndpoints({
 
 export const {
   useGetSocietiesQuery,
+  useGetSocietyOptionsQuery,
   useCreateSocietyMutation,
   useUpdateSocietyMutation,
   useRestoreSocietyMutation,

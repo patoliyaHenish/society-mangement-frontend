@@ -4,6 +4,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import AdminPageLayout, { type AdminTableColumn } from "@/components/AdminPageLayout";
 import AnimatedModal from "@/components/AnimatedModal";
+import SearchableSelect from "@/components/SearchableSelect";
 import {
   useCreateTenantMutation,
   useGetTenantByIdQuery,
@@ -12,18 +13,27 @@ import {
   useUpdateTenantMutation,
   type TenantRecord,
 } from "@/store/api/tenant.api";
-import { useGetResidentsQuery } from "@/store/api/resident.api";
+import { useGetResidentOptionsQuery } from "@/store/api/resident.api";
 import { useGetSocietyStructuresQuery } from "@/store/api/societyStructure.api";
 import {
   useGetPropertyFloorsQuery,
   useGetSocietyPropertiesQuery,
 } from "@/store/api/societyProperty.api";
+import { useGetProfileQuery } from "@/store/api/auth.api";
+import { useGetSocietyOptionsQuery } from "@/store/api/society.api";
 
 import { formatDisplayDate } from "@/lib/dateFormat";
 
 const formatDate = (v?: string | null) => formatDisplayDate(v);
 
 export default function TenantsPage() {
+  const { data: profileData } = useGetProfileQuery();
+  const userPermissions = profileData?.user?.permissions || [];
+  const isSuperAdmin = profileData?.user?.roleName === "super_admin";
+  const canCreate = isSuperAdmin || userPermissions.includes("tenant.create");
+  const canEdit = isSuperAdmin || userPermissions.includes("tenant.update");
+  const canRenew = isSuperAdmin || userPermissions.includes("tenant.renew");
+  const canTerminate = isSuperAdmin || userPermissions.includes("tenant.terminate");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -55,9 +65,10 @@ export default function TenantsPage() {
     end_date: applied.endDate || undefined,
   });
 
+  const { data: societiesData } = useGetSocietyOptionsQuery();
   const { data: structuresData } = useGetSocietyStructuresQuery({});
   const { data: propertiesData } = useGetSocietyPropertiesQuery({});
-  const { data: residentsData } = useGetResidentsQuery({ limit: 100 });
+  const { data: residentsData } = useGetResidentOptionsQuery();
 
   const [createTenant, { isLoading: isCreating }] = useCreateTenantMutation();
   const [updateTenant, { isLoading: isUpdating }] = useUpdateTenantMutation();
@@ -80,6 +91,8 @@ export default function TenantsPage() {
   });
 
   const [form, setForm] = useState({
+    society_id: "",
+    structure_id: "",
     property_id: "",
     occupancy_scope: "whole_property" as "whole_property" | "floor",
     floor_id: "",
@@ -100,8 +113,20 @@ export default function TenantsPage() {
 
   const rows = data?.data || [];
   const pagination = data?.pagination;
+  const societies = (societiesData?.data || []).filter((s) => s.status === "active");
   const structures = structuresData?.data || [];
+  const activeStructures = structures.filter(
+    (s) =>
+      s.status === "active" &&
+      (!form.society_id || String(s.society_id) === String(form.society_id))
+  );
   const properties = propertiesData?.data || [];
+  const activeProperties = properties.filter(
+    (p) =>
+      p.property_status === "active" &&
+      (!form.society_id || String(p.society_id) === String(form.society_id)) &&
+      (!form.structure_id || String(p.structure_id) === String(form.structure_id))
+  );
   const residents = residentsData?.data || [];
   const activeFilterCount = Object.values(applied).filter(Boolean).length;
 
@@ -114,6 +139,8 @@ export default function TenantsPage() {
   const openAdd = () => {
     setEditingRecord(null);
     setForm({
+      society_id: "",
+      structure_id: "",
       property_id: "",
       occupancy_scope: "whole_property",
       floor_id: "",
@@ -137,6 +164,8 @@ export default function TenantsPage() {
   const openEdit = (rec: TenantRecord) => {
     setEditingRecord(rec);
     setForm({
+      society_id: rec.society_id ? String(rec.society_id) : "",
+      structure_id: rec.structure_id ? String(rec.structure_id) : "",
       property_id: String(rec.property_id),
       occupancy_scope: rec.floor_id ? "floor" : "whole_property",
       floor_id: rec.floor_id ? String(rec.floor_id) : "",
@@ -268,6 +297,16 @@ export default function TenantsPage() {
       key: "sr_no",
       header: "Sr. No.",
       render: (_item, index) => (page - 1) * limit + index + 1,
+    },
+    {
+      key: "society_name",
+      header: "Society",
+      render: (rec) => <span className="font-medium text-slate-900">{rec.society_name || "—"}</span>,
+    },
+    {
+      key: "structure_name",
+      header: "Structure",
+      render: (rec) => rec.structure_name || "—",
     },
     {
       key: "property_number",
@@ -517,23 +556,62 @@ export default function TenantsPage() {
             <>
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
+                  Society *
+                </label>
+                <SearchableSelect
+                  value={form.society_id}
+                  placeholder="Select Society"
+                  options={societies.map((s) => ({
+                    label: `${s.name} (${s.society_code})`,
+                    value: String(s.id),
+                  }))}
+                  onChange={(val) =>
+                    setForm({
+                      ...form,
+                      society_id: val,
+                      structure_id: "",
+                      property_id: "",
+                      floor_id: "",
+                    })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Society Structure *
+                </label>
+                <SearchableSelect
+                  value={form.structure_id}
+                  placeholder="Select Structure"
+                  options={activeStructures.map((st) => ({
+                    label: `${st.name} (${st.structure_type})`,
+                    value: String(st.id),
+                  }))}
+                  onChange={(val) =>
+                    setForm({
+                      ...form,
+                      structure_id: val,
+                      property_id: "",
+                      floor_id: "",
+                    })
+                  }
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
                   Property *
                 </label>
-                <select
+                <SearchableSelect
                   value={form.property_id}
-                  onChange={(e) =>
-                    setForm({ ...form, property_id: e.target.value, floor_id: "" })
+                  placeholder="Select Property"
+                  options={activeProperties.map((p) => ({
+                    label: `${p.property_number} (${p.structure_name || "Structure"})`,
+                    value: String(p.id),
+                  }))}
+                  onChange={(val) =>
+                    setForm({ ...form, property_id: val, floor_id: "" })
                   }
-                  required
-                  className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                >
-                  <option value="">Select Property</option>
-                  {properties.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.property_number} ({p.structure_name || "Structure"})
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700">

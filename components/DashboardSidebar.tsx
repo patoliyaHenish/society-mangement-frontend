@@ -18,6 +18,7 @@ const sidebarTranslations: Record<
     residents: string;
     ownerships: string;
     tenants: string;
+    occupancy: string;
     familyMembers: string;
     activityHistory: string;
     permissions: string;
@@ -31,9 +32,10 @@ const sidebarTranslations: Record<
     societies: "Societies",
     societyStructure: "Society Structure",
     properties: "Properties",
-    residents: "Residents",
+    residents: "Residents/Users",
     ownerships: "Ownership",
     tenants: "Tenants",
+    occupancy: "Property Occupancy",
     familyMembers: "Family Members",
     activityHistory: "Activity History",
     permissions: "Permissions",
@@ -49,6 +51,7 @@ const sidebarTranslations: Record<
     residents: "निवासी",
     ownerships: "स्वामित्व प्रबंधन",
     tenants: "किरायेदार प्रबंधन",
+    occupancy: "संपत्ति अधिभोग",
     familyMembers: "परिवार के सदस्य",
     activityHistory: "गतिविधि इतिहास",
     permissions: "अनुमतियाँ",
@@ -64,6 +67,7 @@ const sidebarTranslations: Record<
     residents: "રહેવાસીઓ",
     ownerships: "માલિકી વ્યવસ્થાપન",
     tenants: "ભાડૂત વ્યવસ્થાપન",
+    occupancy: "મિલકત કબજો",
     familyMembers: "પરિવારના સભ્યો",
     activityHistory: "પ્રવૃત્તિ ઇતિહાસ",
     permissions: "પરવાનગીઓ",
@@ -118,6 +122,11 @@ const navItems = [
     label: "Tenants",
     href: "/admin/tenants",
     icon: "M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z",
+  },
+  {
+    label: "Property Occupancy",
+    href: "/admin/occupancy",
+    icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
   },
   {
     label: "Family Members",
@@ -248,6 +257,8 @@ export default function DashboardSidebar({
                     permissions.includes("ownership.view")) &&
                   (item.href !== "/admin/tenants" ||
                     permissions.includes("tenant.view")) &&
+                  (item.href !== "/admin/occupancy" ||
+                    permissions.includes("occupancy.view")) &&
                   (item.href !== "/admin/family-members" ||
                     permissions.includes("family_member.view")) &&
                   (item.href !== "/admin/activity-history" ||
@@ -270,7 +281,9 @@ export default function DashboardSidebar({
                             ? t.ownerships
                             : item.href === "/admin/tenants"
                               ? t.tenants
-                              : item.href === "/admin/family-members"
+                              : item.href === "/admin/occupancy"
+                                ? t.occupancy
+                                : item.href === "/admin/family-members"
                                 ? t.familyMembers
                                 : item.href === "/admin/activity-history"
                                   ? t.activityHistory

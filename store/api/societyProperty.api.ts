@@ -130,12 +130,13 @@ export const societyPropertyApi = api.injectEndpoints({
           property_status: PropertyStatus;
         }>;
       },
-      { society_id?: number | string; structure_id?: number | string } | void
+      { society_id?: number | string; structure_id?: number | string; search?: string } | void
     >({
       query: (params) => {
         const sp = new URLSearchParams();
         if (params?.society_id) sp.set("society_id", String(params.society_id));
         if (params?.structure_id) sp.set("structure_id", String(params.structure_id));
+        if (params?.search) sp.set("search", params.search);
         const qs = sp.toString();
         return `/society-properties/options${qs ? `?${qs}` : ""}`;
       },

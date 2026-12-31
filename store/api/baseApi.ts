@@ -16,6 +16,7 @@ export const api = createApi({
     "Ownerships",
     "Tenants",
     "FamilyMembers",
+    "Occupancies",
     "ActivityHistory",
     "SocietyStructures",
     "SocietyProperties",

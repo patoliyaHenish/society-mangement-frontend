@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
 import { useLanguage, type Language } from "@/components/LanguageContext";
 import { formatDisplayDateTime } from "@/lib/dateFormat";
+import { useGetSocietyOptionsQuery as useSearchSocietyOptionsQuery } from "@/store/api/society.api";
 import { useGetProfileQuery } from "@/store/api/auth.api";
 import AdminPageLayout, { type AdminTableColumn } from "@/components/AdminPageLayout";
 import AnimatedModal from "@/components/AnimatedModal";
@@ -276,6 +277,11 @@ export default function AdminSocietyStructurePage() {
     )
   );
   const [filterSocietyId, setFilterSocietyId] = useState(initialSocietyId);
+  const [societySearch, setSocietySearch] = useState("");
+  const { data: societySearchRes } = useSearchSocietyOptionsQuery(
+    { search: societySearch.trim() },
+    { skip: societySearch.trim().length === 0 }
+  );
   const [filterSocietyCode, setFilterSocietyCode] = useState(initialSocietyCode);
   const [filterName, setFilterName] = useState(initialSearch);
   const [filterType, setFilterType] = useState(initialType);
@@ -874,32 +880,15 @@ export default function AdminSocietyStructurePage() {
               searchable={true}
               value={filterSocietyId}
               placeholder={t.all}
+              onSearchChange={(val) => setSocietySearch(val)}
               options={[
                 { label: t.all, value: "" },
-                ...societyOptions.map((s) => ({
+                ...(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
                   label: `${s.name} (${s.society_code})`,
                   value: String(s.id),
                 })),
               ]}
               onChange={(val) => setFilterSocietyId(val)}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              {t.societyCode}
-            </label>
-            <SearchableSelect
-              searchable={true}
-              value={filterSocietyCode}
-              placeholder={t.all}
-              options={[
-                { label: t.all, value: "" },
-                ...societyOptions.map((s) => ({
-                  label: s.society_code,
-                  value: s.society_code,
-                })),
-              ]}
-              onChange={(val) => setFilterSocietyCode(val)}
             />
           </div>
           <div>
@@ -1436,7 +1425,8 @@ export default function AdminSocietyStructurePage() {
             <SearchableSelect
               value={formState.society_id}
               placeholder="Select Society"
-              options={societyOptions.map((s) => ({
+              onSearchChange={(val) => setSocietySearch(val)}
+              options={(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
                 label: `${s.name} (${s.society_code})`,
                 value: String(s.id),
               }))}

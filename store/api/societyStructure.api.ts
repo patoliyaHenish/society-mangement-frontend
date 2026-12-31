@@ -80,7 +80,7 @@ export const societyStructureApi = api.injectEndpoints({
 
     getStructureOptions: build.query<
       { success: boolean; data: StructureOption[] },
-      { society_id?: string | number; status?: string } | void
+      { society_id?: string | number; status?: string; search?: string } | void
     >({
       query: (filters) => {
         const params = new URLSearchParams();
@@ -88,6 +88,7 @@ export const societyStructureApi = api.injectEndpoints({
           params.set("society_id", String(filters.society_id));
         }
         if (filters?.status) params.set("status", filters.status);
+        if (filters?.search) params.set("search", filters.search);
         const qs = params.toString();
         return `/society-structures/options${qs ? `?${qs}` : ""}`;
       },

@@ -16,6 +16,7 @@ interface SearchableSelectProps {
   menuPlacement?: "bottom" | "top";
   openUpwards?: boolean;
   onChange: (value: string) => void;
+  onSearchChange?: (search: string) => void;
 }
 
 export default function SearchableSelect({
@@ -27,6 +28,7 @@ export default function SearchableSelect({
   menuPlacement = "bottom",
   openUpwards = false,
   onChange,
+  onSearchChange,
 }: SearchableSelectProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -44,6 +46,19 @@ export default function SearchableSelect({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const onSearchChangeRef = useRef(onSearchChange);
+  useEffect(() => {
+    onSearchChangeRef.current = onSearchChange;
+  }, [onSearchChange]);
+
+  useEffect(() => {
+    if (!onSearchChangeRef.current) return;
+    const timer = setTimeout(() => {
+      onSearchChangeRef.current?.(search);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const selectedLabel = options.find((opt) => opt.value === value)?.label;
   const filtered = options.filter((opt) =>

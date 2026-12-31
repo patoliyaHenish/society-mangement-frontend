@@ -458,6 +458,7 @@ export const {
   useDeleteResidentMutation,
   useArchiveResidentMutation,
   useImportResidentsMutation,
+  useSearchResidentsQuery,
   useLazySearchResidentsQuery,
   useLazyCheckDuplicateResidentQuery,
   useAssignPropertyOwnerMutation,

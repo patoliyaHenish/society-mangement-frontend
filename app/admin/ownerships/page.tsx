@@ -17,11 +17,9 @@ import {
   useUpdateOwnershipMutation,
   type OwnershipRecord,
 } from "@/store/api/ownership.api";
-import { useGetResidentOptionsQuery } from "@/store/api/resident.api";
-import {
-  useGetSocietyOptionsQuery,
-  useGetStructureOptionsQuery,
-} from "@/store/api/societyStructure.api";
+import { useSearchResidentsQuery } from "@/store/api/resident.api";
+import { useGetSocietyOptionsQuery } from "@/store/api/society.api";
+import { useGetStructureOptionsQuery } from "@/store/api/societyStructure.api";
 import {
   useGetPropertyFloorsQuery,
   useGetSocietyPropertyOptionsQuery,
@@ -458,10 +456,22 @@ export default function OwnershipsPage() {
     updated_at: applied.updatedAt || undefined,
   });
 
-  const { data: societiesData } = useGetSocietyOptionsQuery();
-  const { data: structuresData } = useGetStructureOptionsQuery({});
-  const { data: propertiesData } = useGetSocietyPropertyOptionsQuery();
-  const { data: residentsData } = useGetResidentOptionsQuery();
+  const [ownerSearch, setOwnerSearch] = useState("");
+  const [societySearch, setSocietySearch] = useState("");
+  const [structureSearch, setStructureSearch] = useState("");
+  const [propertySearch, setPropertySearch] = useState("");
+  const { data: societiesData } = useGetSocietyOptionsQuery(
+    { search: societySearch.trim() },
+    { skip: societySearch.trim().length === 0 }
+  );
+  const { data: structuresData } = useGetStructureOptionsQuery(
+    { search: structureSearch.trim() },
+    { skip: structureSearch.trim().length === 0 }
+  );
+  const { data: propertiesData } = useGetSocietyPropertyOptionsQuery(
+    { search: propertySearch.trim() },
+    { skip: propertySearch.trim().length === 0 }
+  );
 
   const [createOwnership, { isLoading: isCreating }] = useCreateOwnershipMutation();
   const [updateOwnership, { isLoading: isUpdating }] = useUpdateOwnershipMutation();
@@ -521,10 +531,17 @@ export default function OwnershipsPage() {
   const societies = societiesData?.data || [];
   const structures = structuresData?.data || [];
   const properties = propertiesData?.data || [];
-  const residents = residentsData?.data || [];
 
   const activeFilterCount = Object.values(applied).filter(Boolean).length;
 
+  const { data: residentsData } = useSearchResidentsQuery(
+    {
+      q: ownerSearch.trim(),
+      society_id: form.society_id ? Number(form.society_id) : undefined,
+    },
+    { skip: ownerSearch.trim().length === 0 }
+  );
+  const residents = residentsData?.data || [];
   const { data: propertyFloorsData } = useGetPropertyFloorsQuery(
     { propertyId: form.property_id, active_only: true },
     { skip: !form.property_id }
@@ -902,6 +919,7 @@ export default function OwnershipsPage() {
               <SearchableSelect
                 value={filterSocietyId}
                 placeholder={t.allSocieties}
+                onSearchChange={(val) => setSocietySearch(val)}
                 options={[
                   { label: t.allSocieties, value: "" },
                   ...societies.map((s) => ({
@@ -922,6 +940,7 @@ export default function OwnershipsPage() {
               <SearchableSelect
                 value={filterPropertyId}
                 placeholder={t.allProperties}
+                onSearchChange={(val) => setPropertySearch(val)}
                 options={[
                   { label: t.allProperties, value: "" },
                   ...properties
@@ -945,6 +964,7 @@ export default function OwnershipsPage() {
               <SearchableSelect
                 value={structureId}
                 placeholder={t.allStructures}
+                onSearchChange={(val) => setStructureSearch(val)}
                 options={[
                   { label: t.allStructures, value: "" },
                   ...structures.map((s) => ({
@@ -1201,7 +1221,8 @@ export default function OwnershipsPage() {
               </label>
               <SearchableSelect
                 value={form.society_id}
-                placeholder="Select Society"
+                placeholder="Type to search society..."
+                onSearchChange={(val) => setSocietySearch(val)}
                 options={societies.map((s) => ({
                   label: `${s.name} (${s.society_code})`,
                   value: String(s.id),
@@ -1217,12 +1238,17 @@ export default function OwnershipsPage() {
               </label>
               <SearchableSelect
                 value={form.property_id}
-                placeholder="Select Property"
+                placeholder="Type to search property..."
+                onSearchChange={(val) => setPropertySearch(val)}
                 options={properties
                   .filter(
                     (p) =>
-                      !form.society_id ||
-                      String(p.society_id) === String(form.society_id)
+                      (!form.society_id ||
+                        String(p.society_id) === String(form.society_id)) &&
+                      (!propertySearch.trim() ||
+                        String(p.property_number || "")
+                          .toLowerCase()
+                          .includes(propertySearch.trim().toLowerCase()))
                   )
                   .map((p) => ({
                     label: `${p.property_number} (${p.structure_name || "Structure"})`,
@@ -1290,18 +1316,33 @@ export default function OwnershipsPage() {
               </label>
               <SearchableSelect
                 value={form.resident_id}
-                placeholder="Select Resident"
-                options={residents
-                  .filter(
-                    (r) =>
-                      !form.society_id ||
-                      String(r.society_id) === String(form.society_id)
-                  )
-                  .map((r) => ({
+                placeholder="Type to search resident..."
+                onSearchChange={(val) => setOwnerSearch(val)}
+                options={[
+                  ...(form.resident_id &&
+                  form.name &&
+                  !residents.some((r) => String(r.id) === String(form.resident_id))
+                    ? [
+                        {
+                          label: `${form.name}${form.mobile ? ` (${form.mobile})` : ""}`,
+                          value: String(form.resident_id),
+                        },
+                      ]
+                    : []),
+                  ...residents.map((r) => ({
                     label: `${r.name} (${r.mobile})`,
                     value: String(r.id),
-                  }))}
-                onChange={(val) => setForm({ ...form, resident_id: val })}
+                  })),
+                ]}
+                onChange={(val) => {
+                  const picked = residents.find((r) => String(r.id) === val);
+                  setForm({
+                    ...form,
+                    resident_id: val,
+                    name: picked?.name || form.name,
+                    mobile: picked?.mobile || form.mobile,
+                  });
+                }}
               />
             </div>
             <div>
@@ -1630,7 +1671,8 @@ export default function OwnershipsPage() {
               </label>
               <SearchableSelect
                 value={transferForm.new_resident_id}
-                placeholder="Select Resident"
+                placeholder="Type to search resident..."
+                onSearchChange={(val) => setOwnerSearch(val)}
                 options={residents
                   .filter(
                     (r) =>

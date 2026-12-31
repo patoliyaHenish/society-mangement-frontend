@@ -12,6 +12,7 @@ import { encodeId } from "@/lib/hashId";
 import { formatDisplayDate, formatDisplayDateTime } from "@/lib/dateFormat";
 import SearchableSelect from "@/components/SearchableSelect";
 import { useGetProfileQuery } from "@/store/api/auth.api";
+import { useGetSocietyOptionsQuery as useSearchSocietyOptionsQuery } from "@/store/api/society.api";
 import {
   type Resident,
   type ResidentStatus,
@@ -105,17 +106,17 @@ const residentTranslations: Record<
   }
 > = {
   en: {
-    title: "Residents",
-    addBtn: "+ Add Resident",
+    title: "Residents/Users",
+    addBtn: "+ Add Resident/User",
     all: "All",
     apply: "Apply Filters",
     clear: "Clear Filters",
     no: "Sr. No.",
-    residentName: "Resident Name",
+    residentName: "Resident/User Name",
     mobile: "Mobile Number",
     societyName: "Society Name",
     propertyNumber: "Property Number",
-    residentType: "Resident Type",
+    residentType: "Resident/User Type",
     ownershipShare: "Ownership Share",
     relationship: "Relationship",
     status: "Status",
@@ -124,17 +125,17 @@ const residentTranslations: Record<
     edit: "Edit",
     manageProps: "Manage Properties",
     statusBtn: "Change Status",
-    addTitle: "Add Resident",
-    editTitle: "Edit Resident",
-    detailsTitle: "Resident Details",
-    statusModalTitle: "Change Resident Status",
+    addTitle: "Add Resident/User",
+    editTitle: "Edit Resident/User",
+    detailsTitle: "Resident/User Details",
+    statusModalTitle: "Change Resident/User Status",
     cancel: "Cancel",
     create: "Create",
     update: "Update",
     confirm: "Confirm",
     saving: "Saving...",
-    empty: "No residents found",
-    loading: "Loading residents...",
+    empty: "No residents/users found",
+    loading: "Loading residents/users...",
     searchPlaceholder: "Search by name, mobile, email, or property number...",
     showArchived: "Show Archived",
     showingArchived: "Showing Archived",
@@ -146,9 +147,9 @@ const residentTranslations: Record<
     restore: "Restore",
     statuses: { active: "Active", inactive: "Inactive" },
     toasts: {
-      created: "Resident saved successfully",
-      updated: "Resident updated successfully",
-      statusUpdated: "Resident status updated",
+      created: "Resident/User saved successfully",
+      updated: "Resident/User updated successfully",
+      statusUpdated: "Resident/User status updated",
       operationFailed: "Operation failed",
       statusFailed: "Failed to update status",
     },
@@ -361,6 +362,11 @@ export default function ResidentsPage() {
   );
   const [filterSocietyId, setFilterSocietyId] = useState(
     () => searchParams.get("society_id") || ""
+  );
+  const [societySearch, setSocietySearch] = useState("");
+  const { data: societySearchRes } = useSearchSocietyOptionsQuery(
+    { search: societySearch.trim() },
+    { skip: societySearch.trim().length === 0 }
   );
   const [filterResidentType, setFilterResidentType] = useState(
     () => searchParams.get("resident_type") || ""
@@ -1325,13 +1331,14 @@ export default function ResidentsPage() {
                     placeholder={
                       lang === "hi" ? "सभी सोसायटी" : lang === "gu" ? "બધી સોસાયટી" : "All Societies"
                     }
+                    onSearchChange={(val) => setSocietySearch(val)}
                     options={[
                       {
                         label:
                           lang === "hi" ? "सभी सोसायटी" : lang === "gu" ? "બધી સોસાયટી" : "All Societies",
                         value: "",
                       },
-                      ...societyOptions.map((s) => ({
+                      ...(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
                         label: `${s.name} (${s.society_code})`,
                         value: String(s.id),
                       })),
@@ -1845,8 +1852,9 @@ export default function ResidentsPage() {
                 </label>
                 <SearchableSelect
                   value={formState.society_id}
-                  placeholder="Select Society"
-                  options={societyOptions.map((s) => ({
+                  placeholder="Type to search society..."
+                  onSearchChange={(val) => setSocietySearch(val)}
+                  options={(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
                     label: `${s.name} (${s.society_code})`,
                     value: String(s.id),
                   }))}

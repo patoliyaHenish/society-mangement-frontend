@@ -8,6 +8,7 @@ import AnimatedModal from "@/components/AnimatedModal";
 import { useLanguage, type Language } from "@/components/LanguageContext";
 import { formatDisplayDateTime } from "@/lib/dateFormat";
 import SearchableSelect from "@/components/SearchableSelect";
+import { useGetSocietyOptionsQuery as useSearchSocietyOptionsQuery } from "@/store/api/society.api";
 import { useGetProfileQuery } from "@/store/api/auth.api";
 import {
   type AreaUnit,
@@ -416,6 +417,11 @@ export default function AdminPropertyPage() {
     )
   );
   const [filterSocietyId, setFilterSocietyId] = useState(initialSocietyId);
+  const [societySearch, setSocietySearch] = useState("");
+  const { data: societySearchRes } = useSearchSocietyOptionsQuery(
+    { search: societySearch.trim() },
+    { skip: societySearch.trim().length === 0 }
+  );
   const [filterSocietyCode, setFilterSocietyCode] = useState(initialSocietyCode);
   const [filterPropertyNumber, setFilterPropertyNumber] = useState(
     initialPropertyNumber
@@ -426,6 +432,7 @@ export default function AdminPropertyPage() {
   const [filterArea, setFilterArea] = useState(initialArea);
   const [filterAreaUnit, setFilterAreaUnit] = useState(initialAreaUnit);
   const [filterStructureId, setFilterStructureId] = useState(initialStructureId);
+  const [structureSearch, setStructureSearch] = useState("");
   const [filterOccupancy, setFilterOccupancy] = useState(initialOccupancy);
   const [filterStatus, setFilterStatus] = useState(initialStatus);
   const [filterCreatedAt, setFilterCreatedAt] = useState(initialCreatedAt);
@@ -584,9 +591,13 @@ export default function AdminPropertyPage() {
   const { data: societyOptionsRes } = useGetSocietyOptionsQuery();
   const societyOptions = societyOptionsRes?.data ?? [];
 
-  const { data: filterStructuresRes } = useGetStructureOptionsQuery({
-    society_id: filterSocietyId || undefined,
-  });
+  const { data: filterStructuresRes } = useGetStructureOptionsQuery(
+    {
+      society_id: filterSocietyId || undefined,
+      search: structureSearch.trim() || undefined,
+    },
+    { skip: !structureSearch.trim() }
+  );
   const filterStructures = filterStructuresRes?.data ?? [];
 
   const [createProperty, { isLoading: isCreating }] =
@@ -743,8 +754,7 @@ export default function AdminPropertyPage() {
     setEditingItem(null);
     setFloors([]);
     setFormState({
-      society_id:
-        isSuperAdmin && societyOptions[0] ? String(societyOptions[0].id) : "",
+      society_id: "",
       property_number: "",
       property_type: "flat",
       bhk_type: "",
@@ -1376,9 +1386,10 @@ return (
                 searchable={true}
                 value={filterSocietyId}
                 placeholder={t.all}
+                onSearchChange={(val) => setSocietySearch(val)}
                 options={[
                   { label: t.all, value: "" },
-                  ...societyOptions.map((s) => ({
+                  ...(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
                     label: `${s.name} (${s.society_code})`,
                     value: String(s.id),
                   })),
@@ -1528,9 +1539,17 @@ return (
               searchable={true}
               value={filterStructureId}
               placeholder={t.all}
+              onSearchChange={(val) => setStructureSearch(val)}
               options={[
                 { label: t.all, value: "" },
-                ...filterStructures.map((s) => ({
+                ...(structureSearch.trim()
+                  ? filterStructures.filter((s) =>
+                      (s.hierarchy_label || s.name)
+                        .toLowerCase()
+                        .includes(structureSearch.trim().toLowerCase())
+                    )
+                  : []
+                ).map((s) => ({
                   label: s.hierarchy_label || s.name,
                   value: String(s.id),
                 })),
@@ -1925,8 +1944,9 @@ return (
               </label>
               <SearchableSelect
                 value={formState.society_id}
-                placeholder="Select Society"
-                options={societyOptions.map((s) => ({
+                placeholder="Type to search society..."
+                onSearchChange={(val) => setSocietySearch(val)}
+                options={(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
                   label: `${s.name} (${s.society_code})`,
                   value: String(s.id),
                 }))}
@@ -2016,10 +2036,18 @@ return (
             <SearchableSelect
               searchable={true}
               value={formState.structure_id}
-              placeholder="None"
+              placeholder="Type to search structure..."
+              onSearchChange={(val) => setStructureSearch(val)}
               options={[
                 { label: lang === "hi" ? "कोई नहीं" : lang === "gu" ? "કોઈ નહીં" : "None", value: "" },
-                ...formStructures.map((s) => ({
+                ...(structureSearch.trim()
+                  ? formStructures.filter((s) =>
+                      (s.hierarchy_label || s.name)
+                        .toLowerCase()
+                        .includes(structureSearch.trim().toLowerCase())
+                    )
+                  : []
+                ).map((s) => ({
                   label: s.hierarchy_label || s.name,
                   value: String(s.id),
                 })),
