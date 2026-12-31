@@ -6,9 +6,89 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import HomeNavbar from "@/components/HomeNavbar";
 import AuthRedirect from "@/components/AuthRedirect";
+import { LanguageProvider, useLanguage, type Language } from "@/components/LanguageContext";
 import { useLoginMutation } from "@/store/api/auth.api";
 
-export default function LoginPage() {
+const loginTranslations: Record<
+  Language,
+  {
+    title: string;
+    subtitle: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    passwordLabel: string;
+    passwordPlaceholder: string;
+    showPassword: string;
+    hidePassword: string;
+    signIn: string;
+    signingIn: string;
+    backToHome: string;
+    welcomePrefix: string;
+    goToSociety: string;
+    loginSuccess: string;
+    loginFailed: string;
+    serverError: string;
+  }
+> = {
+  en: {
+    title: "Welcome Back",
+    subtitle: "Sign in to manage your society portal",
+    emailLabel: "Email",
+    emailPlaceholder: "Enter your email",
+    passwordLabel: "Password",
+    passwordPlaceholder: "Enter your password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    signIn: "Sign In",
+    signingIn: "Signing in...",
+    backToHome: "Back to Home",
+    welcomePrefix: "Welcome",
+    goToSociety: "Go to Kumkum Residency",
+    loginSuccess: "Login successful",
+    loginFailed: "Login failed",
+    serverError: "Unable to connect to server",
+  },
+  hi: {
+    title: "वापस स्वागत है",
+    subtitle: "अपने सोसायटी पोर्टल को प्रबंधित करने के लिए साइन इन करें",
+    emailLabel: "ईमेल",
+    emailPlaceholder: "अपना ईमेल दर्ज करें",
+    passwordLabel: "पासवर्ड",
+    passwordPlaceholder: "अपना पासवर्ड दर्ज करें",
+    showPassword: "पासवर्ड दिखाएं",
+    hidePassword: "पासवर्ड छिपाएं",
+    signIn: "साइन इन करें",
+    signingIn: "साइन इन हो रहा है...",
+    backToHome: "होम पर वापस जाएं",
+    welcomePrefix: "स्वागत है",
+    goToSociety: "कुमकुम रेजीडेंसी पर जाएं",
+    loginSuccess: "लॉगिन सफल रहा",
+    loginFailed: "लॉगिन विफल रहा",
+    serverError: "सर्वर से कनेक्ट करने में असमर्थ",
+  },
+  gu: {
+    title: "ફરીથી સ્વાગત છે",
+    subtitle: "તમારા સોસાયટી પોર્ટલનું સંચાલન કરવા માટે સાઇન ઇન કરો",
+    emailLabel: "ઈમેલ",
+    emailPlaceholder: "તમારો ઈમેલ દાખલ કરો",
+    passwordLabel: "પાસવર્ડ",
+    passwordPlaceholder: "તમારો પાસવર્ડ દાખલ કરો",
+    showPassword: "પાસવર્ડ બતાવો",
+    hidePassword: "પાસવર્ડ છુપાવો",
+    signIn: "સાઇન ઇન કરો",
+    signingIn: "સાઇન ઇન થઈ રહ્યું છે...",
+    backToHome: "હોમ પર પાછા જાઓ",
+    welcomePrefix: "સ્વાગત છે",
+    goToSociety: "કુમકુમ રેસીડેન્સી પર જાઓ",
+    loginSuccess: "લોગિન સફળ રહ્યું",
+    loginFailed: "લોગિન નિષ્ફળ રહ્યું",
+    serverError: "સર્વર સાથે કનેક્ટ કરવામાં અસમર્થ",
+  },
+};
+
+function LoginPageContent() {
+  const { lang } = useLanguage();
+  const t = loginTranslations[lang] || loginTranslations.en;
   const router = useRouter();
   const [login, { data, isLoading, error, reset }] = useLoginMutation();
   const [email, setEmail] = useState("");
@@ -19,24 +99,26 @@ export default function LoginPage() {
     e.preventDefault();
     if (!email.trim() || !password.trim()) return;
     try {
-      const res = await login({ email: email.trim(), password }).unwrap();
-      toast.success(res.message || "Login successful");
+      await login({ email: email.trim(), password }).unwrap();
+      toast.success(t.loginSuccess);
       router.push("/admin/dashboard");
     } catch (err) {
       const msg =
         err && typeof err === "object" && "data" in err
-          ? (err as { data?: { message?: string } }).data?.message ||
-            "Login failed"
-          : "Unable to connect to server";
+          ? lang === "en"
+            ? (err as { data?: { message?: string } }).data?.message ||
+              t.loginFailed
+            : t.loginFailed
+          : t.serverError;
       toast.error(msg);
     }
   };
 
   const errorMessage =
     error && "data" in error
-      ? (error.data as { message?: string })?.message || "Login failed"
+      ? (error.data as { message?: string })?.message || t.loginFailed
       : error
-        ? "Unable to connect to server"
+        ? t.serverError
         : null;
 
   return (
@@ -53,23 +135,21 @@ export default function LoginPage() {
               className="mx-auto h-14 w-14 object-contain"
             />
             <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-              Welcome Back
+              {t.title}
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Sign in to manage your society portal
-            </p>
+            <p className="mt-1 text-sm text-slate-600">{t.subtitle}</p>
           </div>
 
           {data?.user ? (
             <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center">
               <p className="text-sm font-semibold text-emerald-800">
-                Welcome, {data.user.name || data.user.email}!
+                {t.welcomePrefix}, {data.user.name || data.user.email}!
               </p>
               <Link
                 href="/kumkum"
                 className="mt-3 inline-block rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
               >
-                Go to Kumkum Residency
+                {t.goToSociety}
               </Link>
             </div>
           ) : (
@@ -85,7 +165,7 @@ export default function LoginPage() {
                   htmlFor="email"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Email
+                  {t.emailLabel}
                 </label>
                 <input
                   id="email"
@@ -96,7 +176,7 @@ export default function LoginPage() {
                     setEmail(e.target.value);
                     if (error) reset();
                   }}
-                  placeholder="Enter your email"
+                  placeholder={t.emailPlaceholder}
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                 />
               </div>
@@ -106,7 +186,7 @@ export default function LoginPage() {
                   htmlFor="password"
                   className="block text-xs font-semibold text-slate-700"
                 >
-                  Password
+                  {t.passwordLabel}
                 </label>
                 <div className="relative mt-1.5">
                   <input
@@ -118,13 +198,13 @@ export default function LoginPage() {
                       setPassword(e.target.value);
                       if (error) reset();
                     }}
-                    placeholder="Enter your password"
+                    placeholder={t.passwordPlaceholder}
                     className="w-full rounded-xl border border-slate-300 py-2.5 pr-10 pl-3.5 text-sm text-slate-900 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? t.hidePassword : t.showPassword}
                     className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
                   >
                     {showPassword ? (
@@ -172,18 +252,26 @@ export default function LoginPage() {
                 disabled={isLoading}
                 className="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {isLoading ? "Signing in..." : "Sign In"}
+                {isLoading ? t.signingIn : t.signIn}
               </button>
             </form>
           )}
 
           <p className="mt-6 text-center text-xs text-slate-500">
             <Link href="/" className="font-semibold text-emerald-600 hover:underline">
-              &larr; Back to Home
+              &larr; {t.backToHome}
             </Link>
           </p>
         </div>
       </main>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <LanguageProvider>
+      <LoginPageContent />
+    </LanguageProvider>
   );
 }

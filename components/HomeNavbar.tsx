@@ -2,18 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useLanguage, type Language } from "@/components/LanguageContext";
 import { useGetProfileQuery } from "@/store/api/auth.api";
 
-type Lang = "en" | "hi" | "gu";
-
-const languages: { code: Lang; label: string }[] = [
+const languages: { code: Language; label: string }[] = [
   { code: "en", label: "EN" },
   { code: "hi", label: "हिं" },
   { code: "gu", label: "ગુ" },
 ];
 
 export default function HomeNavbar() {
-  const [lang, setLang] = useState<Lang>("en");
+  const { lang, setLang } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const { data } = useGetProfileQuery();
   const user = data?.user;
@@ -84,7 +83,7 @@ export default function HomeNavbar() {
               href="/login"
               className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
             >
-              Login
+              {lang === "hi" ? "लॉगिन" : lang === "gu" ? "લોગિન" : "Login"}
             </Link>
           )}
 
