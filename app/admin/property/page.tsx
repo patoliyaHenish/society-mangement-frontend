@@ -1006,6 +1006,7 @@ export default function AdminPropertyPage() {
           bungalow: "border-amber-200 bg-amber-50 text-amber-700",
           shop: "border-violet-200 bg-violet-50 text-violet-700",
           office: "border-indigo-200 bg-indigo-50 text-indigo-700",
+          land: "border-lime-200 bg-lime-50 text-lime-700",
           other: "border-slate-200 bg-slate-100 text-slate-700",
         };
         const isIndividual = INDIVIDUAL_FLOOR_TYPES.includes(item.property_type);

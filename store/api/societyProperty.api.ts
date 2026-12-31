@@ -106,7 +106,7 @@ export interface SocietyPropertyPayload {
   property_number: string;
   property_type: PropertyType;
   bhk_type?: string | null;
-  area?: number | null;
+  area?: string | number | null;
   area_unit: AreaUnit;
   occupancy_status?: OccupancyStatus;
   property_status?: PropertyStatus;

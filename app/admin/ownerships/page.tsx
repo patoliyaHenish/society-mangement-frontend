@@ -927,9 +927,7 @@ export default function OwnershipsPage() {
                     (rec) => String(rec.society_id) === String(filterSocietyId)
                   );
                   if (r?.society_name) {
-                    return r.society_code
-                      ? `${r.society_name} (${r.society_code})`
-                      : r.society_name;
+                    return r.society_name;
                   }
                   return undefined;
                 })()}
@@ -1267,11 +1265,7 @@ export default function OwnershipsPage() {
                   );
                   if (s) return `${s.name} (${s.society_code})`;
                   if (editingRecord && String(editingRecord.society_id) === String(form.society_id)) {
-                    return editingRecord.society_name
-                      ? editingRecord.society_code
-                        ? `${editingRecord.society_name} (${editingRecord.society_code})`
-                        : editingRecord.society_name
-                      : undefined;
+                    return editingRecord.society_name || undefined;
                   }
                   return undefined;
                 })()}
