@@ -157,10 +157,13 @@ export default function AdminPageLayout<T>({
   useEffect(() => {
     if (!title) return;
     document.title = title;
-    const timer = setTimeout(() => {
-      document.title = title;
-    }, 500);
-    return () => clearTimeout(timer);
+    const observer = new MutationObserver(() => {
+      if (document.title !== title) {
+        document.title = title;
+      }
+    });
+    observer.observe(document.head, { childList: true, characterData: true, subtree: true });
+    return () => observer.disconnect();
   }, [title]);
   const localizedRowsPerPage =
     rowsPerPageLabel !== "Rows per page:"
