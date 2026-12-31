@@ -21,6 +21,7 @@ const sidebarTranslations: Record<
     occupancy: string;
     familyMembers: string;
     activityHistory: string;
+    apiErrors: string;
     permissions: string;
     account: string;
     logout: string;
@@ -38,6 +39,7 @@ const sidebarTranslations: Record<
     occupancy: "Property Occupancy",
     familyMembers: "Family Members",
     activityHistory: "Activity History",
+    apiErrors: "API Errors",
     permissions: "Permissions",
     account: "Account",
     logout: "Logout",
@@ -54,6 +56,7 @@ const sidebarTranslations: Record<
     occupancy: "संपत्ति अधिभोग",
     familyMembers: "परिवार के सदस्य",
     activityHistory: "गतिविधि इतिहास",
+    apiErrors: "API त्रुटियाँ",
     permissions: "अनुमतियाँ",
     account: "खाता",
     logout: "लॉगआउट",
@@ -70,6 +73,7 @@ const sidebarTranslations: Record<
     occupancy: "મિલકત કબજો",
     familyMembers: "પરિવારના સભ્યો",
     activityHistory: "પ્રવૃત્તિ ઇતિહાસ",
+    apiErrors: "API ભૂલો",
     permissions: "પરવાનગીઓ",
     account: "ખાતું",
     logout: "લોગઆઉટ",
@@ -139,6 +143,11 @@ const navItems = [
     icon: "M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z",
   },
   {
+    label: "API Errors",
+    href: "/admin/api-errors",
+    icon: "M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z",
+  },
+  {
     label: "Permissions",
     href: "/admin/permissions",
     icon: "M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z",
@@ -185,14 +194,12 @@ export default function DashboardSidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-56 flex-col bg-slate-900 text-slate-200 transition-all duration-200 sm:w-64 md:sticky md:top-0 md:h-screen md:translate-x-0 ${
-          open ? "translate-x-0" : "-translate-x-full"
-        } ${collapsed ? "md:w-20" : "md:w-64"}`}
+        className={`fixed inset-y-0 left-0 z-40 flex w-56 flex-col bg-slate-900 text-slate-200 transition-all duration-200 sm:w-64 md:sticky md:top-0 md:h-screen md:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"
+          } ${collapsed ? "md:w-20" : "md:w-64"}`}
       >
         <div
-          className={`flex items-center border-b border-slate-800 py-4 ${
-            collapsed ? "justify-between px-4 md:justify-center md:px-2" : "justify-between px-4"
-          }`}
+          className={`flex items-center border-b border-slate-800 py-4 ${collapsed ? "justify-between px-4 md:justify-center md:px-2" : "justify-between px-4"
+            }`}
         >
           <div className={`flex items-center gap-3 ${collapsed ? "md:hidden" : ""}`}>
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-xs font-bold text-white">
@@ -203,10 +210,10 @@ export default function DashboardSidebar({
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 {role || "Member"}
               </p>
-    
-        </div>
-  
-        </div>
+
+            </div>
+
+          </div>
 
           {onToggleCollapse && (
             <button
@@ -262,64 +269,66 @@ export default function DashboardSidebar({
                   (item.href !== "/admin/family-members" ||
                     permissions.includes("family_member.view")) &&
                   (item.href !== "/admin/activity-history" ||
-                    permissions.includes("activity_history.view"))
+                    permissions.includes("activity_history.view")) &&
+                  (item.href !== "/admin/api-errors" ||
+                    permissions.includes("apierror.list"))
               )
               .map((item) => {
-              const isActive = pathname === item.href;
-              const label =
-                item.href === "/admin/dashboard"
-                  ? t.dashboard
-                  : item.href === "/admin/societies"
-                    ? t.societies
-                    : item.href === "/admin/society-structure"
-                      ? t.societyStructure
-                      : item.href === "/admin/property"
-                        ? t.properties
-                        : item.href === "/admin/residents"
-                          ? t.residents
-                          : item.href === "/admin/ownerships"
-                            ? t.ownerships
-                            : item.href === "/admin/tenants"
-                              ? t.tenants
-                              : item.href === "/admin/occupancy"
-                                ? t.occupancy
-                                : item.href === "/admin/family-members"
-                                ? t.familyMembers
-                                : item.href === "/admin/activity-history"
-                                  ? t.activityHistory
-                                  : t.permissions;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={onClose}
-                  title={collapsed ? label : undefined}
-                  className={`flex items-center gap-3 rounded-md px-3.5 py-3 text-sm font-medium transition-colors ${
-                    collapsed ? "md:justify-center" : ""
-                  } ${
-                    isActive
-                      ? "bg-emerald-600 text-white shadow-xs"
-                      : "text-slate-300 hover:bg-slate-800 hover:text-white"
-                  }`}
-                >
-                  <svg
-                    aria-hidden="true"
-                    className="h-5 w-5 shrink-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
+                const isActive = pathname === item.href;
+                const label =
+                  item.href === "/admin/dashboard"
+                    ? t.dashboard
+                    : item.href === "/admin/societies"
+                      ? t.societies
+                      : item.href === "/admin/society-structure"
+                        ? t.societyStructure
+                        : item.href === "/admin/property"
+                          ? t.properties
+                          : item.href === "/admin/residents"
+                            ? t.residents
+                            : item.href === "/admin/ownerships"
+                              ? t.ownerships
+                              : item.href === "/admin/tenants"
+                                ? t.tenants
+                                : item.href === "/admin/occupancy"
+                                  ? t.occupancy
+                                  : item.href === "/admin/family-members"
+                                    ? t.familyMembers
+                                    : item.href === "/admin/activity-history"
+                                      ? t.activityHistory
+                                      : item.href === "/admin/api-errors"
+                                        ? t.apiErrors
+                                        : t.permissions;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={onClose}
+                    title={collapsed ? label : undefined}
+                    className={`flex items-center gap-3 rounded-md px-3.5 py-3 text-sm font-medium transition-colors ${collapsed ? "md:justify-center" : ""
+                      } ${isActive
+                        ? "bg-emerald-600 text-white shadow-xs"
+                        : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                      }`}
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d={item.icon}
-                    />
-                  </svg>
-                  <span className={collapsed ? "md:hidden" : ""}>{label}</span>
-                </Link>
-              );
-            })}
+                    <svg
+                      aria-hidden="true"
+                      className="h-5 w-5 shrink-0"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d={item.icon}
+                      />
+                    </svg>
+                      <span className={collapsed ? "md:hidden" : ""}>{label}</span>
+                  </Link>
+                );
+              })}
           </nav>
 
         </div>

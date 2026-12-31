@@ -862,7 +862,16 @@ export default function AdminSocietiesPage() {
 
   const openCreateModal = () => {
     setEditingId(null);
-    formik.resetForm({ values: emptyForm });
+    let maxNum = 0;
+    for (const s of societies) {
+      const match = s.society_code?.match(/^soc-(\d+)$/i);
+      if (match) {
+        const n = parseInt(match[1], 10);
+        if (n > maxNum) maxNum = n;
+      }
+    }
+    const nextCode = `soc-${String(maxNum + 1).padStart(3, "0")}`;
+    formik.resetForm({ values: { ...emptyForm, society_code: nextCode } });
     setModalOpen(true);
   };
 

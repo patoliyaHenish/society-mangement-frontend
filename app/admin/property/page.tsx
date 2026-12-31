@@ -1380,11 +1380,26 @@ return (
           {(isSuperAdmin || societyOptions.length > 0) && (
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                {t.societyName}
+                {lang === "hi" ? "सोसायटी" : lang === "gu" ? "સોસાયટી" : "Society"}
               </label>
               <SearchableSelect
                 searchable={true}
                 value={filterSocietyId}
+                selectedLabel={(() => {
+                  const s = societyOptions.find(
+                    (opt) => String(opt.id) === String(filterSocietyId)
+                  );
+                  if (s) return `${s.name} (${s.society_code})`;
+                  const p = properties.find(
+                    (prop) => String(prop.society_id) === String(filterSocietyId)
+                  );
+                  if (p?.society_name) {
+                    return p.society_code
+                      ? `${p.society_name} (${p.society_code})`
+                      : p.society_name;
+                  }
+                  return undefined;
+                })()}
                 placeholder={t.all}
                 onSearchChange={(val) => setSocietySearch(val)}
                 options={[
@@ -1396,29 +1411,12 @@ return (
                 ]}
                 onChange={(val) => {
                   setFilterSocietyId(val);
+                  setFilterSocietyCode("");
                   setFilterStructureId("");
                 }}
               />
             </div>
           )}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700">
-              {t.societyCode}
-            </label>
-            <SearchableSelect
-              searchable={true}
-              value={filterSocietyCode}
-              placeholder={t.all}
-              options={[
-                { label: t.all, value: "" },
-                ...societyOptions.map((s) => ({
-                  label: s.society_code,
-                  value: s.society_code,
-                })),
-              ]}
-              onChange={(val) => setFilterSocietyCode(val)}
-            />
-          </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700">
               {t.propertyNumber}
@@ -1538,6 +1536,16 @@ return (
             <SearchableSelect
               searchable={true}
               value={filterStructureId}
+              selectedLabel={(() => {
+                const s = filterStructures.find(
+                  (opt) => String(opt.id) === String(filterStructureId)
+                );
+                if (s) return s.hierarchy_label || s.name;
+                const p = properties.find(
+                  (prop) => String(prop.structure_id) === String(filterStructureId)
+                );
+                return p?.structure_name || undefined;
+              })()}
               placeholder={t.all}
               onSearchChange={(val) => setStructureSearch(val)}
               options={[
@@ -1944,7 +1952,22 @@ return (
               </label>
               <SearchableSelect
                 value={formState.society_id}
-                placeholder="Type to search society..."
+                selectedLabel={(() => {
+                  const s = societyOptions.find(
+                    (opt) => String(opt.id) === String(formState.society_id)
+                  );
+                  if (s) return `${s.name} (${s.society_code})`;
+                  const p = properties.find(
+                    (prop) => String(prop.society_id) === String(formState.society_id)
+                  );
+                  if (p?.society_name) {
+                    return p.society_code
+                      ? `${p.society_name} (${p.society_code})`
+                      : p.society_name;
+                  }
+                  return undefined;
+                })()}
+                placeholder="Select Society"
                 onSearchChange={(val) => setSocietySearch(val)}
                 options={(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
                   label: `${s.name} (${s.society_code})`,
@@ -2036,10 +2059,19 @@ return (
             <SearchableSelect
               searchable={true}
               value={formState.structure_id}
-              placeholder="Type to search structure..."
+              selectedLabel={(() => {
+                const s = formStructures.find(
+                  (opt) => String(opt.id) === String(formState.structure_id)
+                );
+                if (s) return s.hierarchy_label || s.name;
+                const p = properties.find(
+                  (prop) => String(prop.structure_id) === String(formState.structure_id)
+                );
+                return p?.structure_name || undefined;
+              })()}
+              placeholder="Select Structure"
               onSearchChange={(val) => setStructureSearch(val)}
               options={[
-                { label: lang === "hi" ? "कोई नहीं" : lang === "gu" ? "કોઈ નહીં" : "None", value: "" },
                 ...(structureSearch.trim()
                   ? formStructures.filter((s) =>
                       (s.hierarchy_label || s.name)

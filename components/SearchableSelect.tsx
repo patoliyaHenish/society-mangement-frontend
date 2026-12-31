@@ -10,6 +10,7 @@ interface Option {
 interface SearchableSelectProps {
   value: string;
   options: Option[];
+  selectedLabel?: string;
   placeholder?: string;
   disabled?: boolean;
   searchable?: boolean;
@@ -22,6 +23,7 @@ interface SearchableSelectProps {
 export default function SearchableSelect({
   value,
   options,
+  selectedLabel: selectedLabelProp,
   placeholder = "Select...",
   disabled = false,
   searchable = true,
@@ -72,7 +74,9 @@ export default function SearchableSelect({
     }
   }, [value, matchedOption?.label]);
 
-  const selectedLabel = matchedOption?.label || (value ? selectedLabelCache : "");
+  const selectedLabel =
+    matchedOption?.label ||
+    (value ? selectedLabelCache || selectedLabelProp || "" : "");
   const filtered = onSearchChange
     ? options
     : options.filter((opt) =>

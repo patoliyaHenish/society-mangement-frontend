@@ -481,8 +481,9 @@ export default function AdminSocietyStructurePage() {
 
   const openCreateModal = () => {
     setEditingItem(null);
+    setSelectedFormSociety(null);
     setFormState({
-      society_id: societyOptions[0] ? String(societyOptions[0].id) : "",
+      society_id: "",
       name: "",
       structure_type: "street",
       parent_id: "",
@@ -494,6 +495,14 @@ export default function AdminSocietyStructurePage() {
 
   const openEditModal = (item: SocietyStructure) => {
     setEditingItem(item);
+    const matchedSoc = societyOptions.find((s) => s.id === item.society_id);
+    setSelectedFormSociety(
+      matchedSoc
+        ? { id: matchedSoc.id, name: matchedSoc.name, society_code: matchedSoc.society_code }
+        : item.society_name
+          ? { id: item.society_id, name: item.society_name, society_code: item.society_code || "" }
+          : null
+    );
     setFormState({
       society_id: String(item.society_id),
       name: item.name,
@@ -1441,17 +1450,16 @@ export default function AdminSocietyStructurePage() {
               placeholder="Select Society"
               onSearchChange={(val) => setSocietySearch(val)}
               options={(() => {
-                const list = societySearch.trim()
+                const rawList = societySearch.trim()
                   ? societySearchRes?.data || []
                   : selectedFormSociety
                     ? [selectedFormSociety]
                     : [];
-                if (
+                const list =
                   selectedFormSociety &&
-                  !list.some((s) => String(s.id) === String(selectedFormSociety.id))
-                ) {
-                  list.unshift(selectedFormSociety);
-                }
+                  !rawList.some((s) => String(s.id) === String(selectedFormSociety.id))
+                    ? [selectedFormSociety, ...rawList]
+                    : rawList;
                 return list.map((s) => ({
                   label: `${s.name} (${s.society_code})`,
                   value: String(s.id),

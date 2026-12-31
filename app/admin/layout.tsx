@@ -12,6 +12,15 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
   const { lang, setLang } = useLanguage();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    const saved = localStorage.getItem("admin_sidebar_collapsed");
+    if (saved === "true") {
+      setSidebarCollapsed(true);
+    } else if (saved === "false") {
+      setSidebarCollapsed(false);
+    }
+  }, []);
   const { data, isLoading, isError } = useGetProfileQuery();
   const user = data?.user;
 
@@ -38,7 +47,13 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
         open={sidebarOpen}
         collapsed={sidebarCollapsed}
         onClose={() => setSidebarOpen(false)}
-        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
+        onToggleCollapse={() =>
+          setSidebarCollapsed((prev) => {
+            const next = !prev;
+            localStorage.setItem("admin_sidebar_collapsed", String(next));
+            return next;
+          })
+        }
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
