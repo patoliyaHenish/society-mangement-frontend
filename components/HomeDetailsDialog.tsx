@@ -38,6 +38,12 @@ export function maskName(name?: string | null) {
     .join(" ");
 }
 
+export function maskPhone(phone?: string | null) {
+  const digits = (phone || "9876543210").replace(/\D/g, "");
+  if (digits.length < 4) return "******";
+  return digits.slice(0, 2) + "*".repeat(Math.max(digits.length - 4, 4)) + digits.slice(-2);
+}
+
 export default function HomeDetailsDialog({
   flat,
   streetPrefix,

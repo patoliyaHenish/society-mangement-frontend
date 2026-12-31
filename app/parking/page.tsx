@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import AuthRedirect from "@/components/AuthRedirect";
 import { LanguageProvider, useLanguage, type Language } from "@/components/LanguageContext";
 import { directoryData } from "@/components/SocietyDirectory";
-import { maskName } from "@/components/HomeDetailsDialog";
+import { maskName, maskPhone } from "@/components/HomeDetailsDialog";
 import { downloadReceiptPdf } from "@/lib/downloadReceiptPdf";
 
 interface ParkingSlot {
@@ -40,6 +40,7 @@ const pageTranslations: Record<
     societyLabel: string;
     homeNoLabel: string;
     residentNameLabel: string;
+    phoneLabel: string;
     fromDateLabel: string;
     toDateLabel: string;
     vehicleNoLabel: string;
@@ -69,6 +70,7 @@ const pageTranslations: Record<
     societyLabel: "Society",
     homeNoLabel: "Select Your Home No",
     residentNameLabel: "Resident Name",
+    phoneLabel: "Phone Number",
     fromDateLabel: "From Date",
     toDateLabel: "To Date",
     vehicleNoLabel: "Vehicle Number",
@@ -97,6 +99,7 @@ const pageTranslations: Record<
     societyLabel: "सोसायटी",
     homeNoLabel: "अपना घर नंबर चुनें",
     residentNameLabel: "निवासी का नाम",
+    phoneLabel: "फ़ोन नंबर",
     fromDateLabel: "शुरुआती तारीख",
     toDateLabel: "अंतिम तारीख",
     vehicleNoLabel: "वाहन नंबर",
@@ -125,6 +128,7 @@ const pageTranslations: Record<
     societyLabel: "સોસાયટી",
     homeNoLabel: "તમારો ઘર નંબર પસંદ કરો",
     residentNameLabel: "રહેવાસીનું નામ",
+    phoneLabel: "ફોન નંબર",
     fromDateLabel: "શરૂઆતની તારીખ",
     toDateLabel: "અંતિમ તારીખ",
     vehicleNoLabel: "વાહન નંબર",
@@ -237,12 +241,39 @@ function ParkingBookingContent() {
                   </div>
                 )}
                 {homeNo && (
-                  <div className="flex justify-between gap-2">
-                    <span className="font-semibold text-slate-500">
-                      {t.homeNoLabel}:
-                    </span>
-                    <span className="font-bold text-slate-900">{homeNo}</span>
-                  </div>
+                  <>
+                    <div className="flex justify-between gap-2">
+                      <span className="font-semibold text-slate-500">
+                        {t.homeNoLabel}:
+                      </span>
+                      <span className="font-bold text-slate-900">{homeNo}</span>
+                    </div>
+                    {(() => {
+                      const flat = directoryData
+                        .flatMap((s) => s.flats)
+                        .find((f) => f.homeNo === homeNo);
+                      return flat ? (
+                        <>
+                          <div className="flex justify-between gap-2">
+                            <span className="font-semibold text-slate-500">
+                              {t.residentNameLabel}:
+                            </span>
+                            <span className="font-bold text-slate-900">
+                              {maskName(flat.residentName)}
+                            </span>
+                          </div>
+                          <div className="flex justify-between gap-2">
+                            <span className="font-semibold text-slate-500">
+                              {t.phoneLabel}:
+                            </span>
+                            <span className="font-bold text-slate-900">
+                              {maskPhone(flat.mobile)}
+                            </span>
+                          </div>
+                        </>
+                      ) : null;
+                    })()}
+                  </>
                 )}
                 {fromDate && (
                   <div className="flex justify-between gap-2">
@@ -322,9 +353,14 @@ function ParkingBookingContent() {
               <button
                 type="button"
                 onClick={() => {
+                  const matchedFlat = directoryData
+                    .flatMap((s) => s.flats)
+                    .find((f) => f.homeNo === homeNo);
                   const rows = [
                     ...(societyName ? [[t.societyLabel, societyName]] : []),
                     [t.homeNoLabel, homeNo || "—"],
+                    ...(matchedFlat ? [[t.residentNameLabel, maskName(matchedFlat.residentName)]] : []),
+                    [t.phoneLabel, maskPhone(matchedFlat?.mobile)],
                     [t.fromDateLabel, fromDate || "—"],
                     [t.toDateLabel, toDate || "—"],
                     [t.vehicleNoLabel, vehicleNo || "—"],

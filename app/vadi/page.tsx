@@ -11,7 +11,7 @@ import {
   type Language,
 } from "@/components/LanguageContext";
 import { directoryData } from "@/components/SocietyDirectory";
-import { maskName } from "@/components/HomeDetailsDialog";
+import { maskName, maskPhone } from "@/components/HomeDetailsDialog";
 import { VadiRulesContent } from "@/components/VadiRulesDialog";
 import { downloadReceiptPdf } from "@/lib/downloadReceiptPdf";
 
@@ -199,6 +199,7 @@ function VadiBookingContent() {
     "resident"
   );
   const [homeNo, setHomeNo] = useState("");
+  const [otherPhone, setOtherPhone] = useState("");
   const [bookingDate, setBookingDate] = useState("");
   const [purpose, setPurpose] = useState("");
   const [additionalMessage, setAdditionalMessage] = useState("");
@@ -517,17 +518,35 @@ function VadiBookingContent() {
                         .flatMap((s) => s.flats)
                         .find((f) => f.homeNo === homeNo);
                       return flat ? (
-                        <div className="flex justify-between gap-2">
-                          <span className="font-semibold text-slate-500">
-                            {t.residentNameLabel}:
-                          </span>
-                          <span className="font-bold text-slate-900">
-                            {maskName(flat.residentName)}
-                          </span>
-                        </div>
+                        <>
+                          <div className="flex justify-between gap-2">
+                            <span className="font-semibold text-slate-500">
+                              {t.residentNameLabel}:
+                            </span>
+                            <span className="font-bold text-slate-900">
+                              {maskName(flat.residentName)}
+                            </span>
+                          </div>
+                          <div className="flex justify-between gap-2">
+                            <span className="font-semibold text-slate-500">
+                              {t.otherPhoneLabel}:
+                            </span>
+                            <span className="font-bold text-slate-900">
+                              {maskPhone(flat.mobile)}
+                            </span>
+                          </div>
+                        </>
                       ) : null;
                     })()}
                   </>
+                )}
+                {bookerType === "other" && otherPhone && (
+                  <div className="flex justify-between gap-2">
+                    <span className="font-semibold text-slate-500">
+                      {t.otherPhoneLabel}:
+                    </span>
+                    <span className="font-bold text-slate-900">{otherPhone}</span>
+                  </div>
                 )}
                 {selectedSlot && (
                   <div className="flex justify-between gap-2">
@@ -586,8 +605,11 @@ function VadiBookingContent() {
                       ? [
                           [t.selectedHomeNoLabel, homeNo],
                           [t.residentNameLabel, matchedFlat ? maskName(matchedFlat.residentName) : "—"],
+                          [t.otherPhoneLabel, maskPhone(matchedFlat?.mobile)],
                         ]
-                      : []),
+                      : otherPhone
+                        ? [[t.otherPhoneLabel, otherPhone]]
+                        : []),
                     [t.slotLabel, selectedSlot || "—"],
                     [t.dateLabel, bookingDate ? bookingDate.split("-").reverse().join("/") : "—"],
                     [t.purposeLabel, purpose || "—"],
@@ -793,6 +815,8 @@ function VadiBookingContent() {
                     <input
                       type="tel"
                       required
+                      value={otherPhone}
+                      onChange={(e) => setOtherPhone(e.target.value)}
                       className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     />
                   </div>
