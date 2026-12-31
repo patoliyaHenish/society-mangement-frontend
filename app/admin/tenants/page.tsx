@@ -102,14 +102,13 @@ export default function TenantsPage() {
     mobile: "",
     email: "",
     tenant_type: "primary" as "primary" | "additional",
-    monthly_rent: "",
-    security_deposit: "",
-    agreement_start_date: new Date().toISOString().slice(0, 10),
-    agreement_end_date: "",
+    rent_agreement: null as File | null,
+    aadhar_card_photo: null as File | null,
     move_in_date: "",
     move_out_date: "",
     notes: "",
   });
+  const [aadharPreview, setAadharPreview] = useState<string>("");
 
   const rows = data?.data || [];
   const pagination = data?.pagination;
@@ -138,6 +137,7 @@ export default function TenantsPage() {
 
   const openAdd = () => {
     setEditingRecord(null);
+    setAadharPreview("");
     setForm({
       society_id: "",
       structure_id: "",
@@ -150,10 +150,8 @@ export default function TenantsPage() {
       mobile: "",
       email: "",
       tenant_type: "primary",
-      monthly_rent: "",
-      security_deposit: "",
-      agreement_start_date: new Date().toISOString().slice(0, 10),
-      agreement_end_date: "",
+      rent_agreement: null,
+      aadhar_card_photo: null,
       move_in_date: "",
       move_out_date: "",
       notes: "",
@@ -163,6 +161,7 @@ export default function TenantsPage() {
 
   const openEdit = (rec: TenantRecord) => {
     setEditingRecord(rec);
+    setAadharPreview("");
     setForm({
       society_id: rec.society_id ? String(rec.society_id) : "",
       structure_id: rec.structure_id ? String(rec.structure_id) : "",
@@ -175,14 +174,8 @@ export default function TenantsPage() {
       mobile: rec.tenant_mobile || "",
       email: rec.tenant_email || "",
       tenant_type: rec.tenant_type,
-      monthly_rent: rec.monthly_rent ? String(rec.monthly_rent) : "",
-      security_deposit: rec.security_deposit ? String(rec.security_deposit) : "",
-      agreement_start_date: rec.agreement_start_date
-        ? String(rec.agreement_start_date).slice(0, 10)
-        : "",
-      agreement_end_date: rec.agreement_end_date
-        ? String(rec.agreement_end_date).slice(0, 10)
-        : "",
+      rent_agreement: null,
+      aadhar_card_photo: null,
       move_in_date: rec.move_in_date ? String(rec.move_in_date).slice(0, 10) : "",
       move_out_date: rec.move_out_date ? String(rec.move_out_date).slice(0, 10) : "",
       notes: rec.notes || "",
@@ -198,10 +191,6 @@ export default function TenantsPage() {
           id: editingRecord.id,
           body: {
             tenant_type: form.tenant_type,
-            monthly_rent: form.monthly_rent ? Number(form.monthly_rent) : null,
-            security_deposit: form.security_deposit ? Number(form.security_deposit) : null,
-            agreement_start_date: form.agreement_start_date || null,
-            agreement_end_date: form.agreement_end_date || null,
             move_in_date: form.move_in_date || null,
             move_out_date: form.move_out_date || null,
             notes: form.notes || null,
@@ -224,10 +213,6 @@ export default function TenantsPage() {
           occupancy_scope: form.occupancy_scope,
           floor_id: form.occupancy_scope === "floor" ? Number(form.floor_id) : null,
           tenant_type: form.tenant_type,
-          monthly_rent: form.monthly_rent ? Number(form.monthly_rent) : null,
-          security_deposit: form.security_deposit ? Number(form.security_deposit) : null,
-          agreement_start_date: form.agreement_start_date || null,
-          agreement_end_date: form.agreement_end_date || null,
           move_in_date: form.move_in_date || null,
           move_out_date: form.move_out_date || null,
           notes: form.notes || null,
@@ -347,24 +332,9 @@ export default function TenantsPage() {
       ),
     },
     {
-      key: "monthly_rent",
-      header: "Rent",
-      render: (rec) => (rec.monthly_rent ? `₹${rec.monthly_rent}` : "—"),
-    },
-    {
-      key: "security_deposit",
-      header: "Deposit",
-      render: (rec) => (rec.security_deposit ? `₹${rec.security_deposit}` : "—"),
-    },
-    {
-      key: "agreement_start_date",
-      header: "Start Date",
-      render: (rec) => formatDate(rec.agreement_start_date),
-    },
-    {
-      key: "agreement_end_date",
-      header: "End Date",
-      render: (rec) => formatDate(rec.agreement_end_date),
+      key: "rent_agreement",
+      header: "Rent Agreement",
+      render: () => <span className="text-xs text-slate-500">—</span>,
     },
     {
       key: "tenancy_status",
@@ -729,76 +699,102 @@ export default function TenantsPage() {
             </>
           )}
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Tenant Type
-              </label>
-              <select
-                value={form.tenant_type}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    tenant_type: e.target.value as "primary" | "additional",
-                  })
-                }
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              >
-                <option value="primary">Primary Tenant</option>
-                <option value="additional">Additional Tenant</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Monthly Rent
-              </label>
-              <input
-                type="number"
-                value={form.monthly_rent}
-                onChange={(e) => setForm({ ...form, monthly_rent: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Security Deposit
-              </label>
-              <input
-                type="number"
-                value={form.security_deposit}
-                onChange={(e) => setForm({ ...form, security_deposit: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Tenant Type
+            </label>
+            <select
+              value={form.tenant_type}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  tenant_type: e.target.value as "primary" | "additional",
+                })
+              }
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+            >
+              <option value="primary">Primary Tenant</option>
+              <option value="additional">Additional Tenant</option>
+            </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Agreement Start
-              </label>
-              <input
-                type="date"
-                value={form.agreement_start_date}
-                onChange={(e) =>
-                  setForm({ ...form, agreement_start_date: e.target.value })
+          {/* Rent Agreement Upload */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Rent Agreement
+            </label>
+            <input
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png"
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                setForm({ ...form, rent_agreement: file });
+              }}
+              className="mt-1 block w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
+            />
+            {form.rent_agreement && (
+              <div className="mt-1.5 flex items-center justify-between rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-800">
+                <span className="truncate font-medium">
+                  {form.rent_agreement.name}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setForm({ ...form, rent_agreement: null })}
+                  className="ml-2 cursor-pointer font-semibold text-rose-600 hover:text-rose-700"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Aadhar Card Photo Upload */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              Aadhar Card Photo
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                setForm({ ...form, aadhar_card_photo: file });
+                if (file) {
+                  const reader = new FileReader();
+                  reader.onload = () => setAadharPreview(String(reader.result || ""));
+                  reader.readAsDataURL(file);
+                } else {
+                  setAadharPreview("");
                 }
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Agreement End
-              </label>
-              <input
-                type="date"
-                value={form.agreement_end_date}
-                onChange={(e) =>
-                  setForm({ ...form, agreement_end_date: e.target.value })
-                }
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-              />
-            </div>
+              }}
+              className="mt-1 block w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
+            />
+            {form.aadhar_card_photo && (
+              <div className="mt-2 space-y-1.5">
+                <div className="flex items-center justify-between rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs text-emerald-800">
+                  <span className="truncate font-medium">
+                    {form.aadhar_card_photo.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForm({ ...form, aadhar_card_photo: null });
+                      setAadharPreview("");
+                    }}
+                    className="ml-2 cursor-pointer font-semibold text-rose-600 hover:text-rose-700"
+                  >
+                    Remove
+                  </button>
+                </div>
+                {aadharPreview && (
+                  <img
+                    src={aadharPreview}
+                    alt="Aadhar Card Preview"
+                    className="h-28 w-auto rounded-lg border border-slate-200 object-cover"
+                  />
+                )}
+              </div>
+            )}
           </div>
 
           <textarea
