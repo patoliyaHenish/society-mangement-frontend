@@ -916,7 +916,14 @@ export default function ResidentsPage() {
       key: "society_name",
       header: lang === "hi" ? "सोसायटी" : lang === "gu" ? "સોસાયટી" : "Society",
       render: (item) => (
-        <span className="font-semibold text-slate-800">
+        <span
+          className="font-semibold text-slate-800"
+          style={{
+            color:
+              (item as unknown as { society_color?: string | null }).society_color ||
+              undefined,
+          }}
+        >
           {(item as unknown as { society_name?: string | null }).society_name || "—"}
         </span>
       ),

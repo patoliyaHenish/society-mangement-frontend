@@ -729,7 +729,18 @@ export default function OwnershipsPage() {
     {
       key: "society_name",
       header: "Society",
-      render: (rec) => <span className="font-medium text-slate-900">{rec.society_name || "—"}</span>,
+      render: (rec) => (
+        <span
+          className="font-semibold text-slate-900"
+          style={{
+            color:
+              (rec as unknown as { society_color?: string | null }).society_color ||
+              undefined,
+          }}
+        >
+          {rec.society_name || "—"}
+        </span>
+      ),
     },
     {
       key: "structure_name",
