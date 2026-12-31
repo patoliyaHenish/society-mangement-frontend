@@ -66,6 +66,142 @@ const rulesList = [
   "કાનુંની રીતે પ્રતિબંધિત કોઈપણ કામકાજ વાડીમાં કરવા નહીં અન્યથા પોલીસ કાર્યવાહી કરવામાં આવશે.",
 ];
 
+export function VadiRulesContent() {
+  return (
+    <div className="space-y-4 text-sm text-slate-800">
+      {/* Required Details */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+        <h3 className="mb-2 font-bold text-slate-900">
+          બુકિંગ માટે જરૂરી વિગતો:
+        </h3>
+        <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          {requiredDetails.map((item) => (
+            <li
+              key={item}
+              className="flex items-center gap-2 text-xs font-medium text-slate-700"
+            >
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" />
+              {item}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2.5 text-xs font-semibold text-emerald-800">
+          આ ઉપર પ્રમાણે બધી વિગત. અને ડિપોઝિટની રકમ આપશો ત્યારે જ વાડી બુકિંગ થશે.
+        </p>
+        <p className="mt-2 text-xs leading-relaxed text-rose-800">
+          જે પ્રસંગ માટે વાડી બુક કરેલ છે તે પ્રસંગ સિવાય અન્ય કોઈ પ્રવૃત્તિ અથવા કાર્યક્રમ હોવાનું કમિટીના ધ્યાને આવશે તો તાત્કાલિક બુકિંગ રદ કરી અને વાડી ખાલી કરવા ફરજ પાડવામાં આવશે જેની ખાસ નોંધ લેવી.
+        </p>
+        <p className="mt-2 text-xs font-bold leading-relaxed text-rose-900">
+          *પારિવારિક પ્રસંગો સિવાય અન્ય કોઈ કામકાજ જેવા કે ચૂંટણી સભા અન્ય કોઈ મીટીંગ કથા સપ્તાહ વગેરેના બુકિંગ માટે કમિટીને મળ્યા પછી જ વાડી બુક કરવાની રહેશે અન્યથા બુકિંગ માન્ય ગણાશે નહીં જેનું ખાસ ધ્યાન રાખવું*
+        </p>
+      </div>
+
+      {/* Rates */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
+          <div className="text-base font-bold text-emerald-800">
+            Rs. 3,500/-
+          </div>
+          <div className="mt-0.5 text-xs font-medium text-emerald-700">
+            વાડી ભાડુ (અડધો દિવસ)
+          </div>
+        </div>
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
+          <div className="text-base font-bold text-emerald-800">
+            Rs. 5,000/-
+          </div>
+          <div className="mt-0.5 text-xs font-medium text-emerald-700">
+            વાડી ભાડું (આખો દિવસ)
+          </div>
+        </div>
+        <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-center">
+          <div className="text-base font-bold text-sky-800">Rs. 600/-</div>
+          <div className="mt-0.5 text-xs font-medium text-sky-700">
+            વાડી સફાઈ ચાર્જ (એકવખત)
+          </div>
+        </div>
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-center">
+          <div className="text-base font-bold text-amber-800">Rs. 15/-</div>
+          <div className="mt-0.5 text-xs font-medium text-amber-700">
+            યુનિટના ભાવથી લાઈટ બિલ (વપરાશ પ્રમાણે)
+          </div>
+        </div>
+      </div>
+
+      {/* Special Notes */}
+      <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-950">
+        <p className="font-bold text-amber-900">ખાસ નોંધ:</p>
+        <p>
+          • <strong>Rs. 5,000/-</strong> બુકિંગ વખતે એડવાન્સ ડિપોઝિટ આપવાના
+          રહેશે (વધારે દિવસનું બુકિંગ હોય તો તે પ્રમાણે વધારે ડિપોઝિટ આપવાની
+          રહેશે).
+        </p>
+        <p>
+          • ડિપોઝિટ જમા કરાવ્યા વગર અને ફોન કરીને કરાવેલ વાડી બુકિંગ માન્ય
+          ગણાશે નહીં.
+        </p>
+        <p>
+          • ફક્ત કુમકુમના રહેવાસી માટે જમણવાર નહિ હોય તેવા બેસણું /
+          શ્રધાંજલિ માટે વાડી <strong>ફ્રી</strong> રાખેલ છે, પરંતુ બુકિંગ
+          કરાવવું ફરજિયાત છે.
+        </p>
+      </div>
+
+      {/* Rules List */}
+      <div className="rounded-xl border border-slate-200 bg-white p-3.5">
+        <h3 className="mb-2 font-bold text-slate-900">ખાસ ધ્યાનમાં રાખો-</h3>
+        <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700">
+          {rulesList.map((rule, idx) => (
+            <li key={idx} className="flex items-start gap-2">
+              <span className="mt-0.5 font-bold text-emerald-700">@</span>
+              <span>{rule}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Contact Persons */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+          <p className="font-bold text-slate-900">વાડી બુકિંગ માટે:</p>
+          <p className="mt-1 font-semibold text-emerald-800">
+            કેતન ભાઈ સાવલિયા
+          </p>
+          <p className="text-slate-600">381 કુમકુમ રેસીડેન્સી</p>
+          <p className="mt-1 font-medium text-slate-800">
+            9825600041 / 8000800037
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            (બુકિંગ અને નાણાંકીય લેતીદેતી ફક્ત કેતન ભાઈ સાવલિયા સાથે જ કરવાની
+            રહેશે)
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+          <p className="font-bold text-slate-900">
+            વાડીની ચાવી લેવા અને વાડી સોંપવા તેમજ અન્ય જાણકારી માટે:
+          </p>
+          <p className="mt-1 font-semibold text-emerald-800">
+            જેન્તીભાઇ ગજેરા
+          </p>
+          <p className="text-slate-600">528 કુમકુમ રેસીડેન્સી</p>
+          <p className="mt-1 font-medium text-slate-800">M - 98794 88868</p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            (ચાવી લેવી અને વાડીની સોંપણી ફક્ત જેન્તીભાઈ ગજેરા સાથે જ કરવાની
+            રહેશે)
+          </p>
+        </div>
+      </div>
+
+      {/* Final Note */}
+      <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-center text-xs font-semibold text-rose-900">
+        અગત્યની નોંધ: દરેક નીતિ નિયમો અને ગેરસમજ કે ભૂલ ચૂક માટે કુમકુમ
+        કમિટી નો નિર્ણય જ આખરી રહેશે.
+      </div>
+    </div>
+  );
+}
+
 export default function VadiRulesDialog({ open, onClose }: VadiRulesDialogProps) {
   const { lang } = useLanguage();
   const t = uiTranslations[lang];

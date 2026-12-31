@@ -7,6 +7,7 @@ import AuthRedirect from "@/components/AuthRedirect";
 import { LanguageProvider, useLanguage, type Language } from "@/components/LanguageContext";
 import { directoryData } from "@/components/SocietyDirectory";
 import { maskName } from "@/components/HomeDetailsDialog";
+import { downloadReceiptPdf } from "@/lib/downloadReceiptPdf";
 
 interface ParkingSlot {
   id: string;
@@ -36,6 +37,7 @@ const pageTranslations: Record<
   {
     back: string;
     title: string;
+    societyLabel: string;
     homeNoLabel: string;
     residentNameLabel: string;
     fromDateLabel: string;
@@ -64,6 +66,7 @@ const pageTranslations: Record<
   en: {
     back: "Back to Home",
     title: "Book / Register Parking",
+    societyLabel: "Society",
     homeNoLabel: "Select Your Home No",
     residentNameLabel: "Resident Name",
     fromDateLabel: "From Date",
@@ -80,7 +83,7 @@ const pageTranslations: Record<
     totalPaymentLabel: "Total Payment",
     perDayLabel: "/ day",
     vehicleTypes: ["Two-Wheeler", "Four-Wheeler"],
-    submit: "Submit",
+    submit: "Submit Your Request",
     success: "Parking request submitted successfully!",
     spacesTitle: "Parking Space Availability",
     emptyLabel: "Available",
@@ -91,6 +94,7 @@ const pageTranslations: Record<
   hi: {
     back: "होम पर वापस जाएं",
     title: "पार्किंग बुक / रजिस्टर करें",
+    societyLabel: "सोसायटी",
     homeNoLabel: "अपना घर नंबर चुनें",
     residentNameLabel: "निवासी का नाम",
     fromDateLabel: "शुरुआती तारीख",
@@ -107,7 +111,7 @@ const pageTranslations: Record<
     totalPaymentLabel: "कुल भुगतान",
     perDayLabel: "/ दिन",
     vehicleTypes: ["टू-व्हीलर (Two-Wheeler)", "फोर-व्हीलर (Four-Wheeler)"],
-    submit: "सबमिट करें",
+    submit: "अपना अनुरोध सबमिट करें",
     success: "पार्किंग अनुरोध सफलतापूर्वक सबमिट हो गया!",
     spacesTitle: "पार्किंग स्थान उपलब्धता",
     emptyLabel: "उपलब्ध",
@@ -118,6 +122,7 @@ const pageTranslations: Record<
   gu: {
     back: "હોમ પર પાછા જાઓ",
     title: "પાર્કિંગ બુક / રજીસ્ટર કરો",
+    societyLabel: "સોસાયટી",
     homeNoLabel: "તમારો ઘર નંબર પસંદ કરો",
     residentNameLabel: "રહેવાસીનું નામ",
     fromDateLabel: "શરૂઆતની તારીખ",
@@ -134,7 +139,7 @@ const pageTranslations: Record<
     totalPaymentLabel: "કુલ ચુકવણી",
     perDayLabel: "/ દિવસ",
     vehicleTypes: ["ટુ-વ્હીલર (Two-Wheeler)", "ફોર-વ્હીલર (Four-Wheeler)"],
-    submit: "સબમિટ",
+    submit: "તમારી વિનંતી સબમિટ કરો",
     success: "પાર્કિંગ વિનંતી સફળતાપૂર્વક મોકલવામાં આવી છે!",
     spacesTitle: "પાર્કિંગ જગ્યા ઉપલબ્ધતા",
     emptyLabel: "ઉપલબ્ધ",
@@ -170,6 +175,12 @@ function ParkingBookingContent() {
   }, []);
 
   const backHref = societySlug ? `/${societySlug}` : "/";
+  const societyName = societySlug
+    ? societySlug
+        .split("-")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ")
+    : "";
 
   const selectedVehicleType = t.vehicleTypes[vehicleTypeIdx];
   const hasSelectedInputs = Boolean(homeNo || fromDate || toDate || vehicleNo);
@@ -217,6 +228,14 @@ function ParkingBookingContent() {
                 {t.success}
               </p>
               <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs">
+                {societyName && (
+                  <div className="flex justify-between gap-2">
+                    <span className="font-semibold text-slate-500">
+                      {t.societyLabel}:
+                    </span>
+                    <span className="font-bold text-slate-900">{societyName}</span>
+                  </div>
+                )}
                 {homeNo && (
                   <div className="flex justify-between gap-2">
                     <span className="font-semibold text-slate-500">
@@ -304,6 +323,7 @@ function ParkingBookingContent() {
                 type="button"
                 onClick={() => {
                   const rows = [
+                    ...(societyName ? [[t.societyLabel, societyName]] : []),
                     [t.homeNoLabel, homeNo || "—"],
                     [t.fromDateLabel, fromDate || "—"],
                     [t.toDateLabel, toDate || "—"],
@@ -328,21 +348,12 @@ function ParkingBookingContent() {
                       ).toLocaleString("en-IN")}`,
                     ],
                   ];
-                  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${t.receiptTitle}</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0f172a}h1{font-size:20px;margin:0 0 4px}p.sub{color:#475569;font-size:13px;margin:0 0 20px}table{width:100%;border-collapse:collapse;margin-top:12px}td{padding:10px 12px;border:1px solid #e2e8f0;font-size:14px}td.k{font-weight:600;color:#475569;width:42%;background:#f8fafc}td.v{font-weight:700}</style></head><body><h1>${t.receiptTitle}</h1><p class="sub">${t.success}</p><table>${rows.map(([k, v]) => `<tr><td class="k">${k}</td><td class="v">${v}</td></tr>`).join("")}</table></body></html>`;
-                  const iframe = document.createElement("iframe");
-                  iframe.style.position = "fixed";
-                  iframe.style.right = "0";
-                  iframe.style.bottom = "0";
-                  iframe.style.width = "0";
-                  iframe.style.height = "0";
-                  iframe.style.border = "0";
-                  iframe.srcdoc = html;
-                  iframe.onload = () => {
-                    iframe.contentWindow?.focus();
-                    iframe.contentWindow?.print();
-                    setTimeout(() => iframe.remove(), 1000);
-                  };
-                  document.body.appendChild(iframe);
+                  downloadReceiptPdf({
+                    filename: `parking-booking-receipt${societySlug ? `-${societySlug}` : ""}.pdf`,
+                    title: t.receiptTitle,
+                    subtitle: t.success,
+                    rows: rows.map(([label, value]) => ({ label, value })),
+                  });
                 }}
                 className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
               >

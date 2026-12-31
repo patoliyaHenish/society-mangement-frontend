@@ -12,13 +12,15 @@ import {
 } from "@/components/LanguageContext";
 import { directoryData } from "@/components/SocietyDirectory";
 import { maskName } from "@/components/HomeDetailsDialog";
-import VadiRulesDialog from "@/components/VadiRulesDialog";
+import { VadiRulesContent } from "@/components/VadiRulesDialog";
+import { downloadReceiptPdf } from "@/lib/downloadReceiptPdf";
 
 const pageTranslations: Record<
   Language,
   {
     back: string;
     title: string;
+    societyLabel: string;
     residentOption: string;
     otherOption: string;
     otherNameLabel: string;
@@ -56,6 +58,7 @@ const pageTranslations: Record<
   en: {
     back: "Back to Home",
     title: "Vadi Booking Request",
+    societyLabel: "Society",
     residentOption: "Resident",
     otherOption: "Other",
     otherNameLabel: "Full Name",
@@ -97,6 +100,7 @@ const pageTranslations: Record<
   hi: {
     back: "होम पर वापस जाएं",
     title: "वाडी बुकिंग अनुरोध",
+    societyLabel: "सोसायटी",
     residentOption: "निवासी",
     otherOption: "अन्य",
     otherNameLabel: "पूरा नाम",
@@ -138,6 +142,7 @@ const pageTranslations: Record<
   gu: {
     back: "હોમ પર પાછા જાઓ",
     title: "વાડી બુકિંગ વિનંતી",
+    societyLabel: "સોસાયટી",
     residentOption: "રહેવાસી",
     otherOption: "અન્ય",
     otherNameLabel: "પૂરું નામ",
@@ -210,14 +215,11 @@ function VadiBookingContent() {
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [showCalendar, setShowCalendar] = useState(true);
   const [purposeDropdownOpen, setPurposeDropdownOpen] = useState(false);
-  const [rulesOpen, setRulesOpen] = useState(false);
+  const [showRules, setShowRules] = useState(true);
   const [societySlug, setSocietySlug] = useState("");
   const [todayStr, setTodayStr] = useState("");
 
   useEffect(() => {
-    if (!localStorage.getItem("vadi_rules_seen_v1")) {
-      setRulesOpen(true);
-    }
     const now = new Date();
     setCalendarMonth(new Date(now.getFullYear(), now.getMonth(), 1));
     setSelectedDay(now.getDate());
@@ -237,6 +239,12 @@ function VadiBookingContent() {
   }, []);
 
   const backHref = societySlug ? `/${societySlug}` : "/";
+  const societyName = societySlug
+    ? societySlug
+        .split("-")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ")
+    : "";
 
   const selectedSlot = t.slots[slotIdx] ?? t.slots[0];
   const year = calendarMonth.getFullYear();
@@ -253,13 +261,6 @@ function VadiBookingContent() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <AuthRedirect />
       <Navbar />
-      <VadiRulesDialog
-        open={rulesOpen}
-        onClose={() => {
-          localStorage.setItem("vadi_rules_seen_v1", "true");
-          setRulesOpen(false);
-        }}
-      />
 
       <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
         <Link
@@ -289,27 +290,6 @@ function VadiBookingContent() {
           </div>
 
           <div className="space-y-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
-            <button
-              type="button"
-              onClick={() => setRulesOpen(true)}
-              className="inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-100"
-            >
-              <span>{t.rulesBtn}</span>
-              <svg
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-            </button>
             <button
               type="button"
               onClick={() => setShowCalendar((prev) => !prev)}
@@ -457,6 +437,41 @@ function VadiBookingContent() {
                 </div>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => setShowRules((prev) => !prev)}
+              aria-expanded={showRules}
+              className="inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-800 transition-colors hover:bg-amber-100"
+            >
+              <span>{t.rulesBtn}</span>
+              <svg
+                aria-hidden="true"
+                className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+                  showRules ? "rotate-180" : ""
+                }`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M19 9l-7 7-7-7"
+                />
+              </svg>
+            </button>
+
+            <div
+              className={`overflow-hidden transition-all duration-300 ${
+                showRules ? "mt-3 max-h-[2000px] opacity-100" : "max-h-0 opacity-0"
+              }`}
+            >
+              <div className="rounded-xl border border-amber-200 bg-white p-3.5">
+                <VadiRulesContent />
+              </div>
+            </div>
           </div>
 
           {submitted ? (
@@ -481,6 +496,14 @@ function VadiBookingContent() {
                 {t.success}
               </p>
               <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-left text-xs">
+                {societyName && (
+                  <div className="flex justify-between gap-2">
+                    <span className="font-semibold text-slate-500">
+                      {t.societyLabel}:
+                    </span>
+                    <span className="font-bold text-slate-900">{societyName}</span>
+                  </div>
+                )}
                 {bookerType === "resident" && homeNo && (
                   <>
                     <div className="flex justify-between gap-2">
@@ -558,6 +581,7 @@ function VadiBookingContent() {
                     .flatMap((s) => s.flats)
                     .find((f) => f.homeNo === homeNo);
                   const rows = [
+                    ...(societyName ? [[t.societyLabel, societyName]] : []),
                     ...(bookerType === "resident" && homeNo
                       ? [
                           [t.selectedHomeNoLabel, homeNo],
@@ -570,21 +594,12 @@ function VadiBookingContent() {
                     [t.paymentModeLabel, t.paymentModes[paymentModeIdx] || "—"],
                     [t.totalPaymentLabel, `₹${(slotIdx === 2 ? 4500 : 2500).toLocaleString("en-IN")}`],
                   ];
-                  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${t.receiptTitle}</title><style>body{font-family:system-ui,sans-serif;padding:32px;color:#0f172a}h1{font-size:20px;margin:0 0 4px}p.sub{color:#475569;font-size:13px;margin:0 0 20px}table{width:100%;border-collapse:collapse;margin-top:12px}td{padding:10px 12px;border:1px solid #e2e8f0;font-size:14px}td.k{font-weight:600;color:#475569;width:42%;background:#f8fafc}td.v{font-weight:700}</style></head><body><h1>${t.receiptTitle}</h1><p class="sub">${t.success}</p><table>${rows.map(([k, v]) => `<tr><td class="k">${k}</td><td class="v">${v}</td></tr>`).join("")}</table></body></html>`;
-                  const iframe = document.createElement("iframe");
-                  iframe.style.position = "fixed";
-                  iframe.style.right = "0";
-                  iframe.style.bottom = "0";
-                  iframe.style.width = "0";
-                  iframe.style.height = "0";
-                  iframe.style.border = "0";
-                  iframe.srcdoc = html;
-                  iframe.onload = () => {
-                    iframe.contentWindow?.focus();
-                    iframe.contentWindow?.print();
-                    setTimeout(() => iframe.remove(), 1000);
-                  };
-                  document.body.appendChild(iframe);
+                  downloadReceiptPdf({
+                    filename: `vadi-booking-receipt${societySlug ? `-${societySlug}` : ""}.pdf`,
+                    title: t.receiptTitle,
+                    subtitle: t.success,
+                    rows: rows.map(([label, value]) => ({ label, value })),
+                  });
                 }}
                 className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
               >
