@@ -32,6 +32,7 @@ export default function SearchableSelect({
 }: SearchableSelectProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [selectedLabelCache, setSelectedLabelCache] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -60,10 +61,23 @@ export default function SearchableSelect({
     return () => clearTimeout(timer);
   }, [search]);
 
-  const selectedLabel = options.find((opt) => opt.value === value)?.label;
-  const filtered = options.filter((opt) =>
-    opt.label.toLowerCase().includes(search.trim().toLowerCase())
+  const matchedOption = options.find(
+    (opt) => String(opt.value) === String(value)
   );
+  useEffect(() => {
+    if (!value) {
+      setSelectedLabelCache("");
+    } else if (matchedOption?.label) {
+      setSelectedLabelCache(matchedOption.label);
+    }
+  }, [value, matchedOption?.label]);
+
+  const selectedLabel = matchedOption?.label || (value ? selectedLabelCache : "");
+  const filtered = onSearchChange
+    ? options
+    : options.filter((opt) =>
+        opt.label.toLowerCase().includes(search.trim().toLowerCase())
+      );
 
   return (
     <div ref={containerRef} className="relative mt-1">
@@ -122,13 +136,15 @@ export default function SearchableSelect({
                 <li key={opt.value}>
                   <button
                     type="button"
-                    onClick={() => {
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      setSelectedLabelCache(opt.label);
                       onChange(opt.value);
                       setOpen(false);
                       setSearch("");
                     }}
                     className={`flex w-full cursor-pointer items-center justify-between px-3 py-1.5 text-left text-sm hover:bg-emerald-50 ${
-                      value === opt.value
+                      String(value) === String(opt.value)
                         ? "bg-emerald-50 font-semibold text-emerald-700"
                         : "text-slate-700"
                     }`}

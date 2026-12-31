@@ -278,6 +278,11 @@ export default function AdminSocietyStructurePage() {
   );
   const [filterSocietyId, setFilterSocietyId] = useState(initialSocietyId);
   const [societySearch, setSocietySearch] = useState("");
+  const [selectedFormSociety, setSelectedFormSociety] = useState<{
+    id: number;
+    name: string;
+    society_code: string;
+  } | null>(null);
   const { data: societySearchRes } = useSearchSocietyOptionsQuery(
     { search: societySearch.trim() },
     { skip: societySearch.trim().length === 0 }
@@ -421,7 +426,9 @@ export default function AdminSocietyStructurePage() {
     status_updated_at: appliedFilters.status_updated_at || undefined,
   });
 
-  const { data: societyOptionsRes } = useGetSocietyOptionsQuery();
+  const { data: societyOptionsRes } = useGetSocietyOptionsQuery(undefined, {
+    skip: !filterSocietyId,
+  });
   const societyOptions = societyOptionsRes?.data ?? [];
 
   const [createStructure] = useCreateSocietyStructureMutation();
@@ -883,7 +890,14 @@ export default function AdminSocietyStructurePage() {
               onSearchChange={(val) => setSocietySearch(val)}
               options={[
                 { label: t.all, value: "" },
-                ...(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
+                ...(societySearch.trim()
+                  ? societySearchRes?.data || []
+                  : filterSocietyId
+                    ? societyOptions.filter(
+                        (s) => String(s.id) === String(filterSocietyId)
+                      )
+                    : []
+                ).map((s) => ({
                   label: `${s.name} (${s.society_code})`,
                   value: String(s.id),
                 })),
@@ -1426,13 +1440,30 @@ export default function AdminSocietyStructurePage() {
               value={formState.society_id}
               placeholder="Select Society"
               onSearchChange={(val) => setSocietySearch(val)}
-              options={(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
-                label: `${s.name} (${s.society_code})`,
-                value: String(s.id),
-              }))}
-              onChange={(val) =>
-                setFormState((p) => ({ ...p, society_id: val, parent_id: "" }))
-              }
+              options={(() => {
+                const list = societySearch.trim()
+                  ? societySearchRes?.data || []
+                  : selectedFormSociety
+                    ? [selectedFormSociety]
+                    : [];
+                if (
+                  selectedFormSociety &&
+                  !list.some((s) => String(s.id) === String(selectedFormSociety.id))
+                ) {
+                  list.unshift(selectedFormSociety);
+                }
+                return list.map((s) => ({
+                  label: `${s.name} (${s.society_code})`,
+                  value: String(s.id),
+                }));
+              })()}
+              onChange={(val) => {
+                const found = (societySearchRes?.data || societyOptions).find(
+                  (s) => String(s.id) === String(val)
+                );
+                if (found) setSelectedFormSociety(found);
+                setFormState((p) => ({ ...p, society_id: val, parent_id: "" }));
+              }}
             />
           </div>
 
