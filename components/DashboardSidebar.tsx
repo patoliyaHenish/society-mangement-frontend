@@ -128,11 +128,6 @@ const navItems = [
     icon: "M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z",
   },
   {
-    label: "Property Occupancy",
-    href: "/admin/occupancy",
-    icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6",
-  },
-  {
     label: "Family Members",
     href: "/admin/family-members",
     icon: "M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z",
@@ -266,8 +261,6 @@ export default function DashboardSidebar({
                     permissions.includes("ownership.view")) &&
                   (item.href !== "/admin/tenants" ||
                     permissions.includes("tenant.view")) &&
-                  (item.href !== "/admin/occupancy" ||
-                    permissions.includes("occupancy.view")) &&
                   (item.href !== "/admin/family-members" ||
                     permissions.includes("family_member.view")) &&
                   (item.href !== "/admin/activity-history" ||
@@ -292,15 +285,13 @@ export default function DashboardSidebar({
                               ? t.ownerships
                               : item.href === "/admin/tenants"
                                 ? t.tenants
-                                : item.href === "/admin/occupancy"
-                                  ? t.occupancy
-                                  : item.href === "/admin/family-members"
-                                    ? t.familyMembers
-                                    : item.href === "/admin/activity-history"
-                                      ? t.activityHistory
-                                      : item.href === "/admin/api-errors"
-                                        ? t.apiErrors
-                                        : t.permissions;
+                                : item.href === "/admin/family-members"
+                                  ? t.familyMembers
+                                  : item.href === "/admin/activity-history"
+                                    ? t.activityHistory
+                                    : item.href === "/admin/api-errors"
+                                      ? t.apiErrors
+                                      : t.permissions;
                 return (
                   <Link
                     key={item.href}

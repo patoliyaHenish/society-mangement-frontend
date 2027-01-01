@@ -390,6 +390,12 @@ export default function OwnershipsPage() {
   const [startDate, setStartDate] = useState(searchParams.get("start_date") || "");
   const [endDate, setEndDate] = useState(searchParams.get("end_date") || "");
   const [filterResidentCode, setFilterResidentCode] = useState(searchParams.get("resident_code") || "");
+  const [filterCurrentlyResiding, setFilterCurrentlyResiding] = useState(
+    searchParams.get("is_currently_residing") || ""
+  );
+  const [filterResidingUpdatedAt, setFilterResidingUpdatedAt] = useState(
+    searchParams.get("residing_updated_at") || ""
+  );
   const [filterDocNumber, setFilterDocNumber] = useState(searchParams.get("document_number") || "");
   const [filterRegDate, setFilterRegDate] = useState(searchParams.get("registration_date") || "");
   const [filterNotes, setFilterNotes] = useState(searchParams.get("notes") || "");
@@ -406,6 +412,8 @@ export default function OwnershipsPage() {
     propertyId: searchParams.get("property_id") || "",
     structureId: searchParams.get("structure_id") || "",
     ownershipType: searchParams.get("ownership_type") || "",
+    isCurrentlyResiding: searchParams.get("is_currently_residing") || "",
+    residingUpdatedAt: searchParams.get("residing_updated_at") || "",
     sharePct: searchParams.get("ownership_percentage") || "",
     status: searchParams.get("status") || "",
     startDate: searchParams.get("start_date") || "",
@@ -430,6 +438,8 @@ export default function OwnershipsPage() {
     if (applied.propertyId) params.set("property_id", applied.propertyId);
     if (applied.structureId) params.set("structure_id", applied.structureId);
     if (applied.ownershipType) params.set("ownership_type", applied.ownershipType);
+    if (applied.isCurrentlyResiding) params.set("is_currently_residing", applied.isCurrentlyResiding);
+    if (applied.residingUpdatedAt) params.set("residing_updated_at", applied.residingUpdatedAt);
     if (applied.sharePct) params.set("ownership_percentage", applied.sharePct);
     if (applied.status) params.set("status", applied.status);
     if (applied.startDate) params.set("start_date", applied.startDate);
@@ -454,6 +464,8 @@ export default function OwnershipsPage() {
     property_id: applied.propertyId || undefined,
     structure_id: applied.structureId || undefined,
     ownership_type: applied.ownershipType || undefined,
+    is_currently_residing: applied.isCurrentlyResiding || undefined,
+    residing_updated_at: applied.residingUpdatedAt || undefined,
     ownership_percentage: applied.sharePct || undefined,
     status: applied.status || undefined,
     start_date: applied.startDate || undefined,
@@ -514,6 +526,7 @@ export default function OwnershipsPage() {
     ownership_percentage: "100",
     start_date: new Date().toISOString().slice(0, 10),
     end_date: "",
+    is_currently_residing: false,
     status: "active" as "active" | "ended" | "inactive",
     notes: "",
     document_number: "",
@@ -575,6 +588,7 @@ export default function OwnershipsPage() {
       ownership_percentage: "100",
       start_date: new Date().toISOString().slice(0, 10),
       end_date: "",
+      is_currently_residing: false,
       status: "active",
       notes: "",
       document_number: "",
@@ -601,6 +615,7 @@ export default function OwnershipsPage() {
       ownership_percentage: String(rec.ownership_percentage ?? "100"),
       start_date: toDateInputValue(rec.start_date),
       end_date: toDateInputValue(rec.end_date),
+      is_currently_residing: Boolean(rec.is_currently_residing),
       status:
         rec.status === "ended" || rec.status === "inactive"
           ? rec.status
@@ -640,6 +655,7 @@ export default function OwnershipsPage() {
         }
         formData.append("ownership_type", form.ownership_type);
         formData.append("ownership_percentage", String(pct));
+        formData.append("is_currently_residing", form.is_currently_residing ? "true" : "false");
         if (form.start_date) formData.append("start_date", form.start_date);
         if (form.end_date) formData.append("end_date", form.end_date);
         formData.append("notes", form.notes || "");
@@ -673,6 +689,7 @@ export default function OwnershipsPage() {
         }
         formData.append("ownership_type", form.ownership_type);
         formData.append("ownership_percentage", String(pct));
+        formData.append("is_currently_residing", form.is_currently_residing ? "true" : "false");
         formData.append("status", form.status);
         formData.append("start_date", form.start_date || new Date().toISOString().slice(0, 10));
         if (form.end_date) formData.append("end_date", form.end_date);
@@ -822,6 +839,21 @@ export default function OwnershipsPage() {
       render: (rec) => `${rec.ownership_percentage ?? "—"}%`,
     },
     {
+      key: "is_currently_residing",
+      header: "Currently Residing",
+      render: (rec) => (
+        <span
+          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            rec.is_currently_residing
+              ? "bg-emerald-50 text-emerald-700"
+              : "bg-slate-100 text-slate-600"
+          }`}
+        >
+          {rec.is_currently_residing ? "Yes" : "No"}
+        </span>
+      ),
+    },
+    {
       key: "start_date",
       header: t.startDate,
       render: (rec) => formatDate(rec.start_date),
@@ -879,6 +911,8 @@ export default function OwnershipsPage() {
             startDate,
             endDate,
             residentCode: filterResidentCode.trim(),
+            isCurrentlyResiding: filterCurrentlyResiding,
+            residingUpdatedAt: filterResidingUpdatedAt,
             docNumber: filterDocNumber,
             regDate: filterRegDate,
             notes: filterNotes,
@@ -901,6 +935,8 @@ export default function OwnershipsPage() {
           setStartDate("");
           setEndDate("");
           setFilterResidentCode("");
+          setFilterCurrentlyResiding("");
+          setFilterResidingUpdatedAt("");
           setFilterDocNumber("");
           setFilterRegDate("");
           setFilterNotes("");
@@ -911,6 +947,8 @@ export default function OwnershipsPage() {
           setApplied({
             ownerName: "",
             residentCode: "",
+            isCurrentlyResiding: "",
+            residingUpdatedAt: "",
             mobile: "",
             societyId: "",
             propertyId: "",
@@ -1127,6 +1165,33 @@ export default function OwnershipsPage() {
                 onChange={(e) => setFilterResidentCode(e.target.value)}
                 placeholder="SRID-..."
                 className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Currently Residing
+              </label>
+              <SearchableSelect
+                searchable={false}
+                value={filterCurrentlyResiding}
+                placeholder="All"
+                options={[
+                  { label: "All", value: "" },
+                  { label: "Yes", value: "true" },
+                  { label: "No", value: "false" },
+                ]}
+                onChange={(val) => setFilterCurrentlyResiding(val)}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                Residing Updated At
+              </label>
+              <input
+                type="date"
+                value={filterResidingUpdatedAt}
+                onChange={(e) => setFilterResidingUpdatedAt(e.target.value)}
+                className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
             <div>
@@ -1528,6 +1593,19 @@ export default function OwnershipsPage() {
                   })
                 }
               />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={form.is_currently_residing}
+                  onChange={(e) =>
+                    setForm({ ...form, is_currently_residing: e.target.checked })
+                  }
+                  className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                />
+                Is the owner currently residing in this property?
+              </label>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
@@ -1956,6 +2034,28 @@ export default function OwnershipsPage() {
               <div>
                 <p className="text-xs font-semibold text-slate-500">{t.sharePct}</p>
                 <p className="mt-0.5 text-slate-800">{detailData.data.ownership_percentage ?? "—"}%</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">Currently Residing</p>
+                <p className="mt-0.5">
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      detailData.data.is_currently_residing
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {detailData.data.is_currently_residing ? "Yes" : "No"}
+                  </span>
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">Residing Updated At</p>
+                <p className="mt-0.5 text-slate-800">
+                  {detailData.data.residing_updated_at
+                    ? formatDisplayDateTime(detailData.data.residing_updated_at)
+                    : "—"}
+                </p>
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">{t.startDate}</p>

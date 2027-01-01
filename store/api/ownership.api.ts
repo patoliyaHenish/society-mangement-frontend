@@ -47,6 +47,8 @@ export interface OwnershipRecord {
   resident_mobile?: string;
   resident_email?: string | null;
   resident_code?: string | null;
+  is_currently_residing?: boolean | number;
+  residing_updated_at?: string | null;
 }
 
 export interface OwnershipFilters {
@@ -56,6 +58,8 @@ export interface OwnershipFilters {
   floor_id?: string | number;
   ownership_scope?: string;
   ownership_type?: string;
+  is_currently_residing?: string;
+  residing_updated_at?: string;
   ownership_percentage?: string | number;
   status?: string;
   start_date?: string;
