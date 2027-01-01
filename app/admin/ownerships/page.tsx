@@ -683,11 +683,19 @@ export default function OwnershipsPage() {
         else if (removeDocument) formData.append("remove_document", "true");
 
         if (form.resident_mode === "existing") {
-          if (!form.resident_id) {
-            toast.error("Please select a resident");
+          const matchedResident =
+            form.resident_id
+              ? { id: form.resident_id }
+              : residents.find(
+                  (r) =>
+                    r.resident_code &&
+                    r.resident_code.toLowerCase() === ownerSearch.trim().toLowerCase()
+                );
+          if (!matchedResident?.id) {
+            toast.error("Please enter a valid User ID");
             return;
           }
-          formData.append("resident_id", String(form.resident_id));
+          formData.append("resident_id", String(matchedResident.id));
         } else {
           if (!form.name.trim() || !form.mobile.trim()) {
             toast.error("Name and mobile are required for new resident");
