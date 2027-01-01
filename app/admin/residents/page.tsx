@@ -301,7 +301,9 @@ export default function ResidentsPage() {
   const [filterLastName, setFilterLastName] = useState(
     () => searchParams.get("last_name") || ""
   );
-  const [filterResidentCode, setFilterResidentCode] = useState("");
+  const [filterResidentCode, setFilterResidentCode] = useState(
+    () => searchParams.get("resident_code") || ""
+  );
   const [filterSocietyName, setFilterSocietyName] = useState(
     searchParams.get("society_name") || ""
   );
@@ -403,6 +405,7 @@ export default function ResidentsPage() {
 
   const [appliedFilters, setAppliedFilters] = useState({
     search: searchParams.get("search") || "",
+    resident_code: searchParams.get("resident_code") || "",
     first_name: searchParams.get("first_name") || "",
     last_name: searchParams.get("last_name") || "",
     name: searchParams.get("name") || "",
@@ -438,6 +441,7 @@ export default function ResidentsPage() {
   const { data: residentsRes, isLoading } = useGetResidentsQuery(
     {
       search: appliedFilters.search || undefined,
+      resident_code: (appliedFilters as { resident_code?: string }).resident_code || undefined,
       first_name: appliedFilters.first_name || undefined,
       last_name: appliedFilters.last_name || undefined,
       name: appliedFilters.name || undefined,
@@ -801,7 +805,8 @@ export default function ResidentsPage() {
   const applyFilters = () => {
     setPage(1);
     const nextFilters = {
-      search: filterResidentCode || searchText,
+      search: searchText,
+      resident_code: filterResidentCode.trim(),
       first_name: filterFirstName,
       last_name: filterLastName,
       name: "",
@@ -923,32 +928,7 @@ export default function ResidentsPage() {
       header: lang === "hi" ? "निवासी कोड" : lang === "gu" ? "રહેવાસી કોડ" : "Resident Code",
       render: (item) => (
         <span className="font-mono text-xs font-semibold text-slate-700">
-          {item.resident_code ? `${item.resident_code} (#${item.id})` : `RES-${item.id}`}
-        </span>
-      ),
-    },
-    {
-      key: "society_name",
-      header: lang === "hi" ? "सोसायटी" : lang === "gu" ? "સોસાયટી" : "Society",
-      render: (item) => (
-        <span
-          className="font-semibold text-slate-800"
-          style={{
-            color:
-              (item as unknown as { society_color?: string | null }).society_color ||
-              undefined,
-          }}
-        >
-          {(item as unknown as { society_name?: string | null }).society_name || "—"}
-        </span>
-      ),
-    },
-    {
-      key: "society_code",
-      header: lang === "hi" ? "सोसायटी कोड" : lang === "gu" ? "સોસાયટી કોડ" : "Society Code",
-      render: (item) => (
-        <span className="font-mono text-xs font-semibold text-slate-700">
-          {(item as unknown as { society_code?: string | null }).society_code || "—"}
+          {item.resident_code || "—"}
         </span>
       ),
     },
@@ -1469,18 +1449,6 @@ export default function ResidentsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "प्रवेश तिथि" : lang === "gu" ? "પ્રવેશ તારીખ" : "Move-in Date"}
-                </label>
-                <input
-                  type="date"
-                  value={filterMoveInDate}
-                  onChange={(e) => setFilterMoveInDate(e.target.value)}
-                  className="mt-1 h-[38px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
                   {lang === "hi"
                     ? "बदलाव का कारण"
                     : lang === "gu"
@@ -1851,19 +1819,6 @@ export default function ResidentsPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                {lang === "hi" ? "प्रवेश तिथि" : lang === "gu" ? "પ્રવેશ તારીખ" : "Move-in Date"}
-              </label>
-              <input
-                type="date"
-                value={formState.move_in_date}
-                onChange={(e) =>
-                  setFormState((p) => ({ ...p, move_in_date: e.target.value }))
-                }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
-              />
-            </div>
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-700">
                 {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
@@ -1943,44 +1898,6 @@ export default function ResidentsPage() {
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">
-                  {lang === "hi" ? "सोसायटी कोड" : lang === "gu" ? "સોસાયટી કોડ" : "Society Code"}
-                </p>
-                <p className="mt-0.5 font-semibold text-slate-900">
-                  {(viewTarget as unknown as { society_code?: string | null }).society_code || "—"}
-                </p>
-              </div>
-              <div className="sm:col-span-2">
-                <p className="text-xs font-semibold text-slate-500">
-                  {lang === "hi" ? "सोसायटी का नाम" : lang === "gu" ? "સોસાયટીનું નામ" : "Society Name"}
-                </p>
-                <p className="mt-0.5 font-semibold text-slate-900">
-                  {(viewTarget as unknown as { society_name?: string | null }).society_name || "—"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-500">
-                  {lang === "hi" ? "निर्माता" : lang === "gu" ? "બનાવનાર" : "Created By"}
-                </p>
-                <p className="mt-0.5 text-slate-900">
-                  {(viewTarget as unknown as { created_by_name?: string | null; created_by?: number | string | null })
-                    .created_by_name ||
-                    (viewTarget as unknown as { created_by?: number | string | null }).created_by ||
-                    "—"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-500">
-                  {lang === "hi" ? "अपडेट कर्ता" : lang === "gu" ? "અપડેટ કરનાર" : "Updated By"}
-                </p>
-                <p className="mt-0.5 text-slate-900">
-                  {(viewTarget as unknown as { updated_by_name?: string | null; updated_by?: number | string | null })
-                    .updated_by_name ||
-                    (viewTarget as unknown as { updated_by?: number | string | null }).updated_by ||
-                    "—"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-500">
                   {lang === "hi" ? "पहला नाम" : lang === "gu" ? "પ્રથમ નામ" : "First Name"}
                 </p>
                 <p className="mt-0.5 font-semibold text-slate-900">
@@ -2021,52 +1938,34 @@ export default function ResidentsPage() {
                   {t.statuses[viewTarget.status]}
                 </p>
               </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-500">
-                  {lang === "hi" ? "प्रवेश तिथि" : lang === "gu" ? "પ્રવેશ તારીખ" : "Move-in Date"}
-                </p>
-                <p className="mt-0.5 text-slate-800">
-                  {viewTarget.move_in_date
-                    ? (() => {
-                      const dt = new Date(viewTarget.move_in_date);
-                      if (Number.isNaN(dt.getTime())) return "—";
-                      const d = dt.getDate();
-                      const s = d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th";
-                      return `${d}${s} ${dt.toLocaleString("en-US", { month: "long" })} ${dt.getFullYear()}`;
-                    })()
-                    : "—"}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-500">
-                  {lang === "hi"
-                    ? "प्रभावी तिथि"
-                    : lang === "gu"
-                      ? "અસરકારક તારીખ"
-                      : "Effective Date"}
-                </p>
-                <p className="mt-0.5 text-slate-700">
-                  {(viewTarget as unknown as { effective_date?: string | null })
-                    .effective_date
-                    ? (() => {
-                      const dt = new Date(
-                        (viewTarget as unknown as { effective_date: string })
-                          .effective_date
-                      );
-                      if (Number.isNaN(dt.getTime())) return "—";
-                      const d = dt.getDate();
-                      const s = d % 10 === 1 && d !== 11 ? "st" : d % 10 === 2 && d !== 12 ? "nd" : d % 10 === 3 && d !== 13 ? "rd" : "th";
-                      return `${d}${s} ${dt.toLocaleString("en-US", { month: "long" })} ${dt.getFullYear()}`;
-                    })()
-                    : "—"}
-                </p>
-              </div>
               <div className="sm:col-span-2">
                 <p className="text-xs font-semibold text-slate-500">
                   {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
                 </p>
                 <p className="mt-0.5 text-slate-800">
                   {viewTarget.notes || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "निर्माता" : lang === "gu" ? "બનાવનાર" : "Created By"}
+                </p>
+                <p className="mt-0.5 text-slate-900">
+                  {(viewTarget as unknown as { created_by_name?: string | null; created_by?: number | string | null })
+                    .created_by_name ||
+                    (viewTarget as unknown as { created_by?: number | string | null }).created_by ||
+                    "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "अपडेट कर्ता" : lang === "gu" ? "અપડેટ કરનાર" : "Updated By"}
+                </p>
+                <p className="mt-0.5 text-slate-900">
+                  {(viewTarget as unknown as { updated_by_name?: string | null; updated_by?: number | string | null })
+                    .updated_by_name ||
+                    (viewTarget as unknown as { updated_by?: number | string | null }).updated_by ||
+                    "—"}
                 </p>
               </div>
               <div>

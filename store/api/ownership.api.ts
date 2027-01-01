@@ -69,6 +69,7 @@ export interface OwnershipFilters {
   updated_by?: string;
   search?: string;
   owner_name?: string;
+  resident_code?: string;
   mobile?: string;
   page?: number;
   limit?: number;

@@ -41,6 +41,7 @@ export interface Resident {
 }
 
 export interface ResidentFilters {
+  resident_code?: string;
   society_name?: string;
   society_code?: string;
   resident_type?: string;

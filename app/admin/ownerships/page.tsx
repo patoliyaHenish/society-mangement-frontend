@@ -389,6 +389,7 @@ export default function OwnershipsPage() {
   const [status, setStatus] = useState(searchParams.get("status") || "");
   const [startDate, setStartDate] = useState(searchParams.get("start_date") || "");
   const [endDate, setEndDate] = useState(searchParams.get("end_date") || "");
+  const [filterResidentCode, setFilterResidentCode] = useState(searchParams.get("resident_code") || "");
   const [filterDocNumber, setFilterDocNumber] = useState(searchParams.get("document_number") || "");
   const [filterRegDate, setFilterRegDate] = useState(searchParams.get("registration_date") || "");
   const [filterNotes, setFilterNotes] = useState(searchParams.get("notes") || "");
@@ -399,6 +400,7 @@ export default function OwnershipsPage() {
 
   const [applied, setApplied] = useState({
     ownerName: searchParams.get("owner_name") || "",
+    residentCode: searchParams.get("resident_code") || "",
     mobile: searchParams.get("mobile") || "",
     societyId: searchParams.get("society_id") || "",
     propertyId: searchParams.get("property_id") || "",
@@ -422,6 +424,7 @@ export default function OwnershipsPage() {
     params.set("page", String(page));
     params.set("limit", String(limit));
     if (applied.ownerName) params.set("owner_name", applied.ownerName);
+    if (applied.residentCode) params.set("resident_code", applied.residentCode);
     if (applied.mobile) params.set("mobile", applied.mobile);
     if (applied.societyId) params.set("society_id", applied.societyId);
     if (applied.propertyId) params.set("property_id", applied.propertyId);
@@ -445,6 +448,7 @@ export default function OwnershipsPage() {
     page,
     limit,
     owner_name: applied.ownerName || undefined,
+    resident_code: applied.residentCode || undefined,
     mobile: applied.mobile || undefined,
     society_id: applied.societyId || undefined,
     property_id: applied.propertyId || undefined,
@@ -734,6 +738,21 @@ export default function OwnershipsPage() {
       render: (_item, index) => (page - 1) * limit + index + 1,
     },
     {
+      key: "resident_name",
+      header: t.ownerCol,
+      render: (rec) => (
+        <div>
+          <div className="font-medium text-slate-900">{rec.resident_name}</div>
+          <div className="text-xs text-slate-500">{rec.resident_mobile}</div>
+          {rec.resident_code && (
+            <div className="font-mono text-[11px] font-semibold text-slate-600">
+              {rec.resident_code}
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
       key: "society_name",
       header: "Society",
       render: (rec) => (
@@ -778,16 +797,6 @@ export default function OwnershipsPage() {
               }`
             : "Entire Property"}
         </span>
-      ),
-    },
-    {
-      key: "resident_name",
-      header: t.ownerCol,
-      render: (rec) => (
-        <div>
-          <div className="font-medium text-slate-900">{rec.resident_name}</div>
-          <div className="text-xs text-slate-500">{rec.resident_mobile}</div>
-        </div>
       ),
     },
     {
@@ -861,6 +870,7 @@ export default function OwnershipsPage() {
             status,
             startDate,
             endDate,
+            residentCode: filterResidentCode.trim(),
             docNumber: filterDocNumber,
             regDate: filterRegDate,
             notes: filterNotes,
@@ -882,6 +892,7 @@ export default function OwnershipsPage() {
           setStatus("");
           setStartDate("");
           setEndDate("");
+          setFilterResidentCode("");
           setFilterDocNumber("");
           setFilterRegDate("");
           setFilterNotes("");
@@ -1099,6 +1110,18 @@ export default function OwnershipsPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi" ? "निवासी कोड" : lang === "gu" ? "રહેવાસી કોડ" : "Resident Code"}
+              </label>
+              <input
+                type="text"
+                value={filterResidentCode}
+                onChange={(e) => setFilterResidentCode(e.target.value)}
+                placeholder="SRID-..."
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
                 {t.startDate}
               </label>
               <input
@@ -1209,7 +1232,7 @@ export default function OwnershipsPage() {
               </svg>
               {t.viewBtn}
             </button>
-            {canEdit && (
+            {canEdit && rec.status !== "ended" && (
               <button
                 type="button"
                 onClick={() => openEdit(rec)}
@@ -1420,37 +1443,26 @@ export default function OwnershipsPage() {
             )}
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                {t.ownerCol} *
+                {lang === "hi" ? "यूज़र आईडी" : lang === "gu" ? "યુઝર આઈડી" : "User ID"} *
               </label>
-              <SearchableSelect
-                value={form.resident_id}
-                placeholder="Type to search resident..."
-                onSearchChange={(val) => setOwnerSearch(val)}
-                options={[
-                  ...(form.resident_id &&
-                  form.name &&
-                  !residents.some((r) => String(r.id) === String(form.resident_id))
-                    ? [
-                        {
-                          label: `${form.name}${form.mobile ? ` (${form.mobile})` : ""}`,
-                          value: String(form.resident_id),
-                        },
-                      ]
-                    : []),
-                  ...residents.map((r) => ({
-                    label: `${r.name} (${r.mobile})`,
-                    value: String(r.id),
-                  })),
-                ]}
-                onChange={(val) => {
-                  const picked = residents.find((r) => String(r.id) === val);
+              <input
+                type="text"
+                value={ownerSearch}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setOwnerSearch(val);
+                  const matched = residents.find(
+                    (r) =>
+                      r.resident_code &&
+                      r.resident_code.toLowerCase() === val.trim().toLowerCase()
+                  );
                   setForm({
                     ...form,
-                    resident_id: val,
-                    name: picked?.name || form.name,
-                    mobile: picked?.mobile || form.mobile,
+                    resident_id: matched ? String(matched.id) : "",
                   });
                 }}
+                placeholder="SRID-XXXX-XXXX"
+                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 font-mono text-sm uppercase outline-none focus:border-emerald-500"
               />
             </div>
             <div>
@@ -1779,18 +1791,12 @@ export default function OwnershipsPage() {
               </label>
               <SearchableSelect
                 value={transferForm.new_resident_id}
-                placeholder="Type to search resident..."
+                placeholder="Type resident code (SRID-...)"
                 onSearchChange={(val) => setOwnerSearch(val)}
-                options={residents
-                  .filter(
-                    (r) =>
-                      !transferRecord?.society_id ||
-                      Number(r.society_id) === Number(transferRecord.society_id)
-                  )
-                  .map((r) => ({
-                    label: `${r.name} (${r.mobile})`,
-                    value: String(r.id),
-                  }))}
+                options={residents.map((r) => ({
+                  label: r.resident_code || String(r.id),
+                  value: String(r.id),
+                }))}
                 onChange={(val) =>
                   setTransferForm({ ...transferForm, new_resident_id: val })
                 }
@@ -1919,6 +1925,14 @@ export default function OwnershipsPage() {
               <div>
                 <p className="text-xs font-semibold text-slate-500">{t.ownerName}</p>
                 <p className="mt-0.5 font-semibold text-slate-900">{detailData.data.resident_name || "—"}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "निवासी कोड" : lang === "gu" ? "રહેવાસી કોડ" : "Resident Code"}
+                </p>
+                <p className="mt-0.5 font-mono text-xs font-semibold text-slate-800">
+                  {detailData.data.resident_code || "—"}
+                </p>
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">{t.mobile}</p>
