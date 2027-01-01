@@ -902,6 +902,7 @@ export default function OwnershipsPage() {
           setFilterUpdatedBy("");
           setApplied({
             ownerName: "",
+            residentCode: "",
             mobile: "",
             societyId: "",
             propertyId: "",

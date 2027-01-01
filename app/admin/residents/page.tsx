@@ -893,6 +893,7 @@ export default function ResidentsPage() {
     setFilterTenancyStatus("");
     setAppliedFilters({
       search: "",
+      resident_code: "",
       first_name: "",
       last_name: "",
       name: "",
