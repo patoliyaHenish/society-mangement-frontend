@@ -906,6 +906,8 @@ export default function OwnershipsPage() {
             notes: "",
             createdAt: "",
             updatedAt: "",
+            createdBy: "",
+            updatedBy: "",
           });
           setPage(1);
         }}

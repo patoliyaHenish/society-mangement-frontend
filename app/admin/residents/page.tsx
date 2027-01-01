@@ -906,6 +906,8 @@ export default function ResidentsPage() {
       created_at: "",
       updated_at: "",
       status_updated_at: "",
+      created_by: "",
+      updated_by: "",
       move_in_date: "",
     });
     router.replace("/admin/residents");

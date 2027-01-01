@@ -65,6 +65,8 @@ export interface SocietyFilters {
   admin_created_at?: string;
   admin_updated_at?: string;
   status_updated_by?: string;
+  created_by?: string;
+  updated_by?: string;
   deleted_at?: string;
   deleted_by?: string;
   show_deleted?: string;
