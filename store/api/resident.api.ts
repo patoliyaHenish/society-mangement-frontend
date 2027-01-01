@@ -11,7 +11,7 @@ export interface Resident {
   row_key?: string;
   id: number;
   resident_code?: string | null;
-  society_id: number;
+  society_id?: number | null;
   society_name?: string | null;
   society_code?: string | null;
   first_name?: string;
@@ -41,7 +41,6 @@ export interface Resident {
 }
 
 export interface ResidentFilters {
-  society_id?: string | number;
   society_name?: string;
   society_code?: string;
   resident_type?: string;
@@ -76,7 +75,6 @@ export interface ResidentFilters {
 }
 
 export interface ResidentPayload {
-  society_id?: number;
   existing_resident_id?: number | null;
   first_name?: string;
   last_name?: string | null;

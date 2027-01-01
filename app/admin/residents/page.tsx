@@ -443,7 +443,6 @@ export default function ResidentsPage() {
       name: appliedFilters.name || undefined,
       email: appliedFilters.email || undefined,
       mobile: appliedFilters.mobile || undefined,
-      society_id: appliedFilters.society_id || undefined,
       society_name: (appliedFilters as { society_name?: string }).society_name || undefined,
       society_code: (appliedFilters as { society_code?: string }).society_code || undefined,
       resident_type: appliedFilters.resident_type || undefined,
@@ -1344,33 +1343,6 @@ export default function ResidentsPage() {
                 />
               </div>
 
-              {isSuperAdmin && (
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700">
-                    {lang === "hi" ? "सोसायटी" : lang === "gu" ? "સોસાયટી" : "Society"}
-                  </label>
-                  <SearchableSelect
-                    value={filterSocietyId}
-                    placeholder={
-                      lang === "hi" ? "सभी सोसायटी" : lang === "gu" ? "બધી સોસાયટી" : "All Societies"
-                    }
-                    onSearchChange={(val) => setSocietySearch(val)}
-                    options={[
-                      {
-                        label:
-                          lang === "hi" ? "सभी सोसायटी" : lang === "gu" ? "બધી સોસાયટી" : "All Societies",
-                        value: "",
-                      },
-                      ...(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
-                        label: `${s.name} (${s.society_code})`,
-                        value: String(s.id),
-                      })),
-                    ]}
-                    onChange={(val) => setFilterSocietyId(val)}
-                  />
-                </div>
-              )}
-
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
                   {lang === "hi" ? "निर्माता" : lang === "gu" ? "બનાવનાર" : "Created By"}
@@ -1892,50 +1864,6 @@ export default function ResidentsPage() {
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
-            {isSuperAdmin && (
-              <div>
-                <label className="block text-xs font-semibold text-slate-700">
-                  {lang === "hi" ? "सोसायटी *" : lang === "gu" ? "સોસાયટી *" : "Society *"}
-                </label>
-                <SearchableSelect
-                  value={formState.society_id}
-                  placeholder="Select Society"
-                  selectedLabel={(() => {
-                    const s = (societySearchRes?.data || societyOptions).find(
-                      (opt) => String(opt.id) === String(formState.society_id)
-                    );
-                    if (s) return `${s.name} (${s.society_code})`;
-                    if (
-                      editingItem &&
-                      String(editingItem.society_id) === String(formState.society_id)
-                    ) {
-                      const rec = editingItem as unknown as {
-                        society_name?: string | null;
-                        society_code?: string | null;
-                      };
-                      if (rec.society_name) {
-                        return rec.society_code
-                          ? `${rec.society_name} (${rec.society_code})`
-                          : rec.society_name;
-                      }
-                    }
-                    return undefined;
-                  })()}
-                  onSearchChange={(val) => setSocietySearch(val)}
-                  options={(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
-                    label: `${s.name} (${s.society_code})`,
-                    value: String(s.id),
-                  }))}
-                  onChange={(val) =>
-                    setFormState((p) => ({
-                      ...p,
-                      society_id: val,
-                      property_id: "",
-                    }))
-                  }
-                />
-              </div>
-            )}
             <div className="sm:col-span-2">
               <label className="block text-xs font-semibold text-slate-700">
                 {lang === "hi" ? "नोट्स" : lang === "gu" ? "નોંધ" : "Notes"}
