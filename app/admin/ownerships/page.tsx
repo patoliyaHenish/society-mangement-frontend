@@ -364,14 +364,13 @@ export default function OwnershipsPage() {
   const t = TRANSLATIONS[lang];
   const { data: profileData } = useGetProfileQuery();
   const userPermissions = profileData?.user?.permissions || [];
-  const isSuperAdmin = profileData?.user?.roleName === "super_admin";
-  const canCreate = isSuperAdmin || userPermissions.includes("ownership.create");
-  const canEdit = isSuperAdmin || userPermissions.includes("ownership.update");
-  const canChangeStatus =
-    isSuperAdmin || userPermissions.includes("ownership.change_status");
-  const canTransfer = isSuperAdmin || userPermissions.includes("ownership.transfer");
-  const canEnd = isSuperAdmin || userPermissions.includes("ownership.end");
-  const canDelete = isSuperAdmin || userPermissions.includes("ownership.delete");
+  const canViewHistory = userPermissions.includes("ownership.view_history");
+  const canCreate = userPermissions.includes("ownership.create");
+  const canEdit = userPermissions.includes("ownership.update");
+  const canChangeStatus = userPermissions.includes("ownership.change_status");
+  const canTransfer = userPermissions.includes("ownership.transfer");
+  const canEnd = userPermissions.includes("ownership.end");
+  const canDelete = userPermissions.includes("ownership.delete");
 
   const router = useRouter();
   const searchParams = useSearchParams();

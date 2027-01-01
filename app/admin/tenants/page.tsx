@@ -29,11 +29,10 @@ const formatDate = (v?: string | null) => formatDisplayDate(v);
 export default function TenantsPage() {
   const { data: profileData } = useGetProfileQuery();
   const userPermissions = profileData?.user?.permissions || [];
-  const isSuperAdmin = profileData?.user?.roleName === "super_admin";
-  const canCreate = isSuperAdmin || userPermissions.includes("tenant.create");
-  const canEdit = isSuperAdmin || userPermissions.includes("tenant.update");
-  const canRenew = isSuperAdmin || userPermissions.includes("tenant.renew");
-  const canTerminate = isSuperAdmin || userPermissions.includes("tenant.terminate");
+  const canCreate = userPermissions.includes("tenant.create");
+  const canEdit = userPermissions.includes("tenant.update");
+  const canRenew = userPermissions.includes("tenant.renew");
+  const canTerminate = userPermissions.includes("tenant.terminate");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [filterOpen, setFilterOpen] = useState(false);

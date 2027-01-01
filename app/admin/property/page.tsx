@@ -376,17 +376,13 @@ export default function AdminPropertyPage() {
   const { data: profileData } = useGetProfileQuery();
   const userPermissions = profileData?.user?.permissions || [];
   const isSuperAdmin = profileData?.user?.roleName === "super_admin";
-  const canView = isSuperAdmin || userPermissions.includes("society_property.view");
-  const canCreate = isSuperAdmin || userPermissions.includes("society_property.create");
-  const canUpdate = isSuperAdmin || userPermissions.includes("society_property.update");
-  const canChangeStatus =
-    isSuperAdmin || userPermissions.includes("society_property.change_status");
-  const canDelete =
-    isSuperAdmin || userPermissions.includes("society_property.delete");
-  const canRestore =
-    isSuperAdmin || userPermissions.includes("society_property.restore");
-  const canPermanentDelete =
-    isSuperAdmin || userPermissions.includes("society_property.permanent_delete");
+  const canView = userPermissions.includes("society_property.view");
+  const canCreate = userPermissions.includes("society_property.create");
+  const canUpdate = userPermissions.includes("society_property.update");
+  const canChangeStatus = userPermissions.includes("society_property.change_status");
+  const canDelete = userPermissions.includes("society_property.delete");
+  const canRestore = userPermissions.includes("society_property.restore");
+  const canPermanentDelete = userPermissions.includes("society_property.permanent_delete");
 
   const initialPage = Math.max(1, Number(searchParams.get("page")) || 1);
   const initialLimit = Math.max(1, Number(searchParams.get("limit")) || 10);

@@ -204,11 +204,10 @@ export default function OccupancyPage() {
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
   const { data: profileData } = useGetProfileQuery();
   const userPermissions = profileData?.user?.permissions || [];
-  const isSuperAdmin = profileData?.user?.roleName === "super_admin";
-  const canView = isSuperAdmin || userPermissions.includes("occupancy.view");
-  const canCreate = isSuperAdmin || userPermissions.includes("occupancy.create");
-  const canEdit = isSuperAdmin || userPermissions.includes("occupancy.update");
-  const canMoveOut = isSuperAdmin || userPermissions.includes("occupancy.move_out");
+  const canView = userPermissions.includes("occupancy.view");
+  const canCreate = userPermissions.includes("occupancy.create");
+  const canEdit = userPermissions.includes("occupancy.update");
+  const canMoveOut = userPermissions.includes("occupancy.move_out");
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);

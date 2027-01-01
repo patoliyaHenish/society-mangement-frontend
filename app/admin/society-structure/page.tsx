@@ -373,14 +373,14 @@ export default function AdminSocietyStructurePage() {
 
   const { data: profileData } = useGetProfileQuery();
   const userPermissions = profileData?.user?.permissions || [];
-  const isSuperAdmin = profileData?.user?.roleName === "super_admin";
-  const canView = isSuperAdmin || userPermissions.includes("society_structure.view");
-  const canCreate = isSuperAdmin || userPermissions.includes("society_structure.create");
-  const canUpdate = isSuperAdmin || userPermissions.includes("society_structure.update");
-  const canReorder = isSuperAdmin || userPermissions.includes("society_structure.reorder");
-  const canDelete = isSuperAdmin || userPermissions.includes("society_structure.delete");
-  const canRestore = isSuperAdmin || userPermissions.includes("society_structure.restore");
-  const canPermanentDelete = isSuperAdmin || userPermissions.includes("society_structure.permanent_delete");
+  const canView = userPermissions.includes("society_structure.view");
+  const canCreate = userPermissions.includes("society_structure.create");
+  const canUpdate = userPermissions.includes("society_structure.update");
+  const canChangeStatus = userPermissions.includes("society_structure.change_status");
+  const canReorder = userPermissions.includes("society_structure.reorder");
+  const canDelete = userPermissions.includes("society_structure.delete");
+  const canRestore = userPermissions.includes("society_structure.restore");
+  const canPermanentDelete = userPermissions.includes("society_structure.permanent_delete");
 
   const [showDeleted, setShowDeleted] = useState(
     () =>

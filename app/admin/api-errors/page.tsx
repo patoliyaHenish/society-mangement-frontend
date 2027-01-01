@@ -203,8 +203,7 @@ export default function ApiErrorsPage() {
   const searchParams = useSearchParams();
   const { data: profileData } = useGetProfileQuery();
   const userPermissions = profileData?.user?.permissions || [];
-  const isSuperAdmin = profileData?.user?.roleName === "super_admin";
-  const canDelete = isSuperAdmin || userPermissions.includes("apierror.delete");
+  const canDelete = userPermissions.includes("apierror.delete");
 
   const errorTypeOptions = [
     { label: t.allTypes, value: "" },

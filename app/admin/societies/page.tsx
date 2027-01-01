@@ -801,12 +801,9 @@ export default function AdminSocietiesPage() {
   const canView = perms.includes("societies.view");
   const canCreate = perms.includes("societies.create");
   const canUpdate = perms.includes("societies.update");
-  const isSuperAdmin =
-    String(profileData?.user?.roleName || "").toLowerCase() === "super_admin";
-  const canDelete = isSuperAdmin || perms.includes("societies.delete");
-  const canRestore = isSuperAdmin || perms.includes("societies.restore");
-  const canPermanentDelete =
-    isSuperAdmin || perms.includes("societies.permanent_delete");
+  const canDelete = perms.includes("societies.delete");
+  const canRestore = perms.includes("societies.restore");
+  const canPermanentDelete = perms.includes("societies.permanent_delete");
   const canCreateAdmin = perms.includes("societies.create_admin");
   const canUpdateAdmin = perms.includes("societies.update_admin");
 
