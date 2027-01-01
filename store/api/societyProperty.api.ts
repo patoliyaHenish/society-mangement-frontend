@@ -32,6 +32,8 @@ export interface PropertyFloor {
   updated_at?: string;
   status_updated_at?: string;
   status_updated_by?: string;
+  created_by?: string;
+  updated_by?: string;
   occupancy_updated_at?: string;
   occupancy_updated_by?: string;
   notes?: string;
@@ -88,6 +90,8 @@ export interface SocietyPropertyFilters {
   updated_at?: string;
   status_updated_at?: string;
   status_updated_by?: string;
+  created_by?: string;
+  updated_by?: string;
   occupancy_updated_at?: string;
   occupancy_updated_by?: string;
   notes?: string;
@@ -193,6 +197,8 @@ export const societyPropertyApi = api.injectEndpoints({
         if (filters?.updated_at) params.set("updated_at", filters.updated_at);
         if (filters?.status_updated_at) params.set("status_updated_at", filters.status_updated_at);
         if (filters?.status_updated_by) params.set("status_updated_by", filters.status_updated_by);
+        if (filters?.created_by) params.set("created_by", filters.created_by);
+        if (filters?.updated_by) params.set("updated_by", filters.updated_by);
         if (filters?.occupancy_updated_at) params.set("occupancy_updated_at", filters.occupancy_updated_at);
         if (filters?.occupancy_updated_by) params.set("occupancy_updated_by", filters.occupancy_updated_by);
         if (filters?.notes) params.set("notes", filters.notes);

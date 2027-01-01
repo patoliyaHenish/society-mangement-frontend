@@ -320,6 +320,12 @@ export default function ResidentsPage() {
   const [filterUpdatedAt, setFilterUpdatedAt] = useState(
     () => searchParams.get("updated_at") || ""
   );
+  const [filterCreatedBy, setFilterCreatedBy] = useState(
+    () => searchParams.get("created_by") || ""
+  );
+  const [filterUpdatedBy, setFilterUpdatedBy] = useState(
+    () => searchParams.get("updated_by") || ""
+  );
   const [showDeleted, setShowDeleted] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -414,6 +420,8 @@ export default function ResidentsPage() {
     created_at: searchParams.get("created_at") || "",
     updated_at: searchParams.get("updated_at") || "",
     status_updated_at: searchParams.get("status_updated_at") || "",
+    created_by: searchParams.get("created_by") || "",
+    updated_by: searchParams.get("updated_by") || "",
     move_in_date: searchParams.get("move_in_date") || "",
   });
 
@@ -449,6 +457,8 @@ export default function ResidentsPage() {
       created_at: appliedFilters.created_at || undefined,
       updated_at: appliedFilters.updated_at || undefined,
       status_updated_at: appliedFilters.status_updated_at || undefined,
+      created_by: (appliedFilters as { created_by?: string }).created_by || undefined,
+      updated_by: (appliedFilters as { updated_by?: string }).updated_by || undefined,
       deleted_at: showDeleted ? appliedDeletedAt || undefined : undefined,
       deleted_by: showDeleted ? appliedDeletedBy || undefined : undefined,
       wp_number: appliedWpNumber || undefined,
@@ -603,8 +613,8 @@ export default function ResidentsPage() {
     setFormState({
       society_id: preselectedResident
         ? String(preselectedResident.society_id)
-        : isSuperAdmin && societyOptions[0]
-          ? String(societyOptions[0].id)
+        : isSuperAdmin
+          ? ""
           : "",
       first_name: preselectedResident?.first_name || preselectedResident?.name?.split(/\s+/)[0] || "",
       last_name: preselectedResident?.last_name || preselectedResident?.name?.split(/\s+/).slice(1).join(" ") || "",
@@ -812,6 +822,8 @@ export default function ResidentsPage() {
       created_at: filterCreatedAt,
       updated_at: filterUpdatedAt,
       status_updated_at: filterStatusUpdatedAt,
+      created_by: filterCreatedBy.trim(),
+      updated_by: filterUpdatedBy.trim(),
       move_in_date: filterMoveInDate,
     };
     setAppliedFilters(nextFilters);
@@ -862,6 +874,8 @@ export default function ResidentsPage() {
     setFilterMobile("");
     setFilterCreatedAt("");
     setFilterUpdatedAt("");
+    setFilterCreatedBy("");
+    setFilterUpdatedBy("");
     setFilterStatusUpdatedAt("");
     setFilterMoveInDate("");
     setFilterSocietyId("");
@@ -1355,6 +1369,30 @@ export default function ResidentsPage() {
                 </div>
               )}
 
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "निर्माता" : lang === "gu" ? "બનાવનાર" : "Created By"}
+                </label>
+                <input
+                  type="text"
+                  value={filterCreatedBy}
+                  onChange={(e) => setFilterCreatedBy(e.target.value)}
+                  placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {lang === "hi" ? "अपडेट कर्ता" : lang === "gu" ? "અપડેટ કરનાર" : "Updated By"}
+                </label>
+                <input
+                  type="text"
+                  value={filterUpdatedBy}
+                  onChange={(e) => setFilterUpdatedBy(e.target.value)}
+                  placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                  className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700">
                   {lang === "hi" ? "पहला नाम" : lang === "gu" ? "પ્રથમ નામ" : "First Name"}
@@ -1859,7 +1897,28 @@ export default function ResidentsPage() {
                 </label>
                 <SearchableSelect
                   value={formState.society_id}
-                  placeholder="Type to search society..."
+                  placeholder="Select Society"
+                  selectedLabel={(() => {
+                    const s = (societySearchRes?.data || societyOptions).find(
+                      (opt) => String(opt.id) === String(formState.society_id)
+                    );
+                    if (s) return `${s.name} (${s.society_code})`;
+                    if (
+                      editingItem &&
+                      String(editingItem.society_id) === String(formState.society_id)
+                    ) {
+                      const rec = editingItem as unknown as {
+                        society_name?: string | null;
+                        society_code?: string | null;
+                      };
+                      if (rec.society_name) {
+                        return rec.society_code
+                          ? `${rec.society_name} (${rec.society_code})`
+                          : rec.society_name;
+                      }
+                    }
+                    return undefined;
+                  })()}
                   onSearchChange={(val) => setSocietySearch(val)}
                   options={(societySearch.trim() ? societySearchRes?.data || [] : []).map((s) => ({
                     label: `${s.name} (${s.society_code})`,
@@ -1966,6 +2025,28 @@ export default function ResidentsPage() {
                 </p>
                 <p className="mt-0.5 font-semibold text-slate-900">
                   {(viewTarget as unknown as { society_name?: string | null }).society_name || "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "निर्माता" : lang === "gu" ? "બનાવનાર" : "Created By"}
+                </p>
+                <p className="mt-0.5 text-slate-900">
+                  {(viewTarget as unknown as { created_by_name?: string | null; created_by?: number | string | null })
+                    .created_by_name ||
+                    (viewTarget as unknown as { created_by?: number | string | null }).created_by ||
+                    "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "अपडेट कर्ता" : lang === "gu" ? "અપડેટ કરનાર" : "Updated By"}
+                </p>
+                <p className="mt-0.5 text-slate-900">
+                  {(viewTarget as unknown as { updated_by_name?: string | null; updated_by?: number | string | null })
+                    .updated_by_name ||
+                    (viewTarget as unknown as { updated_by?: number | string | null }).updated_by ||
+                    "—"}
                 </p>
               </div>
               <div>

@@ -611,6 +611,8 @@ const emptyFilters: SocietyFilters = {
   admin_created_at: "",
   admin_updated_at: "",
   status_updated_by: "",
+  created_by: "",
+  updated_by: "",
 };
 
 const SOCIETY_THEME_COLORS = [
@@ -1511,6 +1513,42 @@ export default function AdminSocietiesPage() {
                         setFilterDraft({
                           ...filterDraft,
                           status_updated_by: e.target.value,
+                        })
+                      }
+                      placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      {lang === "hi" ? "निर्माता" : lang === "gu" ? "બનાવનાર" : "Created By"}
+                    </label>
+                    <input
+                      type="text"
+                      value={filterDraft.created_by || ""}
+                      onChange={(e) =>
+                        setFilterDraft({
+                          ...filterDraft,
+                          created_by: e.target.value,
+                        })
+                      }
+                      placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700">
+                      {lang === "hi" ? "अपडेट कर्ता" : lang === "gu" ? "અપડેટ કરનાર" : "Updated By"}
+                    </label>
+                    <input
+                      type="text"
+                      value={filterDraft.updated_by || ""}
+                      onChange={(e) =>
+                        setFilterDraft({
+                          ...filterDraft,
+                          updated_by: e.target.value,
                         })
                       }
                       placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
@@ -2597,6 +2635,28 @@ export default function AdminSocietiesPage() {
                   {(viewTarget as unknown as { status_updated_by_name?: string | null; status_updated_by?: number | string | null })
                     .status_updated_by_name ||
                     (viewTarget as unknown as { status_updated_by?: number | string | null }).status_updated_by ||
+                    "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "निर्माता" : lang === "gu" ? "બનાવનાર" : "Created By"}
+                </p>
+                <p className="mt-0.5 text-slate-900">
+                  {(viewTarget as unknown as { created_by_name?: string | null; created_by?: number | string | null })
+                    .created_by_name ||
+                    (viewTarget as unknown as { created_by?: number | string | null }).created_by ||
+                    "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "अपडेट कर्ता" : lang === "gu" ? "અપડેટ કરનાર" : "Updated By"}
+                </p>
+                <p className="mt-0.5 text-slate-900">
+                  {(viewTarget as unknown as { updated_by_name?: string | null; updated_by?: number | string | null })
+                    .updated_by_name ||
+                    (viewTarget as unknown as { updated_by?: number | string | null }).updated_by ||
                     "—"}
                 </p>
               </div>

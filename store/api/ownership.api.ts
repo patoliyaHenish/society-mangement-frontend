@@ -65,6 +65,8 @@ export interface OwnershipFilters {
   notes?: string;
   created_at?: string;
   updated_at?: string;
+  created_by?: string;
+  updated_by?: string;
   search?: string;
   owner_name?: string;
   mobile?: string;
@@ -151,6 +153,8 @@ export const ownershipApi = api.injectEndpoints({
         notes?: string;
   created_at?: string;
   updated_at?: string;
+  created_by?: string;
+  updated_by?: string;
       }
     >({
       query: ({ id, ...body }) => ({

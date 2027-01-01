@@ -63,6 +63,8 @@ export interface ResidentFilters {
   created_at?: string;
   updated_at?: string;
   status_updated_at?: string;
+  created_by?: string;
+  updated_by?: string;
   status_reason?: string;
   notes?: string;
   deleted_at?: string;

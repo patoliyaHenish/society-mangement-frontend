@@ -513,6 +513,10 @@ export default function AdminPropertyPage() {
       if (dBy) params.set("deleted_by", dBy);
       const suBy = current.get("status_updated_by");
       if (suBy) params.set("status_updated_by", suBy);
+      const cBy = current.get("created_by");
+      if (cBy) params.set("created_by", cBy);
+      const uBy = current.get("updated_by");
+      if (uBy) params.set("updated_by", uBy);
       const ouBy = current.get("occupancy_updated_by");
       if (ouBy) params.set("occupancy_updated_by", ouBy);
       const nVal = current.get("notes");
@@ -550,6 +554,20 @@ export default function AdminPropertyPage() {
   const [appliedStatusUpdatedBy, setAppliedStatusUpdatedBy] = useState(
     filterStatusUpdatedBy
   );
+  const [filterCreatedBy, setFilterCreatedBy] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("created_by")) ||
+      ""
+  );
+  const [appliedCreatedBy, setAppliedCreatedBy] = useState(filterCreatedBy);
+  const [filterUpdatedBy, setFilterUpdatedBy] = useState(
+    () =>
+      (typeof window !== "undefined" &&
+        new URLSearchParams(window.location.search).get("updated_by")) ||
+      ""
+  );
+  const [appliedUpdatedBy, setAppliedUpdatedBy] = useState(filterUpdatedBy);
   const [filterOccupancyUpdatedBy, setFilterOccupancyUpdatedBy] = useState(
     () =>
       (typeof window !== "undefined" &&
@@ -569,6 +587,8 @@ export default function AdminPropertyPage() {
     page,
     limit,
     status_updated_by: appliedStatusUpdatedBy || undefined,
+    created_by: appliedCreatedBy || undefined,
+    updated_by: appliedUpdatedBy || undefined,
     occupancy_updated_by: appliedOccupancyUpdatedBy || undefined,
     notes: appliedNotes || undefined,
     deleted_at: showDeleted ? appliedDeletedAt || undefined : undefined,
@@ -1277,6 +1297,8 @@ return (
         setAppliedDeletedAt(filterDeletedAt);
         setAppliedDeletedBy(filterDeletedBy);
         setAppliedStatusUpdatedBy(filterStatusUpdatedBy);
+        setAppliedCreatedBy(filterCreatedBy);
+        setAppliedUpdatedBy(filterUpdatedBy);
         setAppliedOccupancyUpdatedBy(filterOccupancyUpdatedBy);
         setAppliedNotes(filterNotes);
         const url = new URL(window.location.href);
@@ -1287,6 +1309,12 @@ return (
         if (filterStatusUpdatedBy)
           url.searchParams.set("status_updated_by", filterStatusUpdatedBy);
         else url.searchParams.delete("status_updated_by");
+        if (filterCreatedBy)
+          url.searchParams.set("created_by", filterCreatedBy);
+        else url.searchParams.delete("created_by");
+        if (filterUpdatedBy)
+          url.searchParams.set("updated_by", filterUpdatedBy);
+        else url.searchParams.delete("updated_by");
         if (filterOccupancyUpdatedBy)
           url.searchParams.set(
             "occupancy_updated_by",
@@ -1346,6 +1374,10 @@ return (
         setAppliedDeletedBy("");
         setFilterStatusUpdatedBy("");
         setAppliedStatusUpdatedBy("");
+        setFilterCreatedBy("");
+        setAppliedCreatedBy("");
+        setFilterUpdatedBy("");
+        setAppliedUpdatedBy("");
         setFilterOccupancyUpdatedBy("");
         setAppliedOccupancyUpdatedBy("");
         setFilterNotes("");
@@ -1355,6 +1387,8 @@ return (
         url.searchParams.delete("deleted_at");
         url.searchParams.delete("deleted_by");
         url.searchParams.delete("status_updated_by");
+        url.searchParams.delete("created_by");
+        url.searchParams.delete("updated_by");
         url.searchParams.delete("occupancy_updated_by");
         url.searchParams.delete("notes");
         window.history.replaceState({}, "", url.toString());
@@ -1633,6 +1667,42 @@ return (
               type="text"
               value={filterStatusUpdatedBy}
               onChange={(e) => setFilterStatusUpdatedBy(e.target.value)}
+              placeholder={
+                lang === "hi"
+                  ? "नाम से खोजें"
+                  : lang === "gu"
+                    ? "નામથી શોધો"
+                    : "Search by name"
+              }
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === "hi" ? "निर्माता" : lang === "gu" ? "બનાવનાર" : "Created By"}
+            </label>
+            <input
+              type="text"
+              value={filterCreatedBy}
+              onChange={(e) => setFilterCreatedBy(e.target.value)}
+              placeholder={
+                lang === "hi"
+                  ? "नाम से खोजें"
+                  : lang === "gu"
+                    ? "નામથી શોધો"
+                    : "Search by name"
+              }
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700">
+              {lang === "hi" ? "अपडेट कर्ता" : lang === "gu" ? "અપડેટ કરનાર" : "Updated By"}
+            </label>
+            <input
+              type="text"
+              value={filterUpdatedBy}
+              onChange={(e) => setFilterUpdatedBy(e.target.value)}
               placeholder={
                 lang === "hi"
                   ? "नाम से खोजें"
@@ -2454,6 +2524,28 @@ return (
                     {(viewTarget as unknown as { status_updated_by_name?: string | null; status_updated_by?: number | string | null })
                       .status_updated_by_name ||
                       (viewTarget as unknown as { status_updated_by?: number | string | null }).status_updated_by ||
+                      "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {lang === "hi" ? "निर्माता" : lang === "gu" ? "બનાવનાર" : "Created By"}
+                  </p>
+                  <p className="mt-0.5 text-slate-800">
+                    {(viewTarget as unknown as { created_by_name?: string | null; created_by?: number | string | null })
+                      .created_by_name ||
+                      (viewTarget as unknown as { created_by?: number | string | null }).created_by ||
+                      "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {lang === "hi" ? "अपडेट कर्ता" : lang === "gu" ? "અપડેટ કરનાર" : "Updated By"}
+                  </p>
+                  <p className="mt-0.5 text-slate-800">
+                    {(viewTarget as unknown as { updated_by_name?: string | null; updated_by?: number | string | null })
+                      .updated_by_name ||
+                      (viewTarget as unknown as { updated_by?: number | string | null }).updated_by ||
                       "—"}
                   </p>
                 </div>

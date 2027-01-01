@@ -395,6 +395,8 @@ export default function OwnershipsPage() {
   const [filterNotes, setFilterNotes] = useState(searchParams.get("notes") || "");
   const [filterCreatedAt, setFilterCreatedAt] = useState(searchParams.get("created_at") || "");
   const [filterUpdatedAt, setFilterUpdatedAt] = useState(searchParams.get("updated_at") || "");
+  const [filterCreatedBy, setFilterCreatedBy] = useState(searchParams.get("created_by") || "");
+  const [filterUpdatedBy, setFilterUpdatedBy] = useState(searchParams.get("updated_by") || "");
 
   const [applied, setApplied] = useState({
     ownerName: searchParams.get("owner_name") || "",
@@ -412,6 +414,8 @@ export default function OwnershipsPage() {
     notes: searchParams.get("notes") || "",
     createdAt: searchParams.get("created_at") || "",
     updatedAt: searchParams.get("updated_at") || "",
+    createdBy: searchParams.get("created_by") || "",
+    updatedBy: searchParams.get("updated_by") || "",
   });
 
   useEffect(() => {
@@ -433,6 +437,8 @@ export default function OwnershipsPage() {
     if (applied.notes) params.set("notes", applied.notes);
     if (applied.createdAt) params.set("created_at", applied.createdAt);
     if (applied.updatedAt) params.set("updated_at", applied.updatedAt);
+    if (applied.createdBy) params.set("created_by", applied.createdBy);
+    if (applied.updatedBy) params.set("updated_by", applied.updatedBy);
     router.replace(`?${params.toString()}`, { scroll: false });
   }, [applied, page, limit, router]);
 
@@ -454,6 +460,8 @@ export default function OwnershipsPage() {
     notes: applied.notes || undefined,
     created_at: applied.createdAt || undefined,
     updated_at: applied.updatedAt || undefined,
+    created_by: applied.createdBy || undefined,
+    updated_by: applied.updatedBy || undefined,
   });
 
   const [ownerSearch, setOwnerSearch] = useState("");
@@ -859,6 +867,8 @@ export default function OwnershipsPage() {
             notes: filterNotes,
             createdAt: filterCreatedAt,
             updatedAt: filterUpdatedAt,
+            createdBy: filterCreatedBy,
+            updatedBy: filterUpdatedBy,
           });
           setPage(1);
         }}
@@ -878,6 +888,8 @@ export default function OwnershipsPage() {
           setFilterNotes("");
           setFilterCreatedAt("");
           setFilterUpdatedAt("");
+          setFilterCreatedBy("");
+          setFilterUpdatedBy("");
           setApplied({
             ownerName: "",
             mobile: "",
@@ -1148,6 +1160,30 @@ export default function OwnershipsPage() {
                 type="date"
                 value={filterUpdatedAt}
                 onChange={(e) => setFilterUpdatedAt(e.target.value)}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi" ? "निर्माता" : lang === "gu" ? "બનાવનાર" : "Created By"}
+              </label>
+              <input
+                type="text"
+                value={filterCreatedBy}
+                onChange={(e) => setFilterCreatedBy(e.target.value)}
+                placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700">
+                {lang === "hi" ? "अपडेट कर्ता" : lang === "gu" ? "અપડેટ કરનાર" : "Updated By"}
+              </label>
+              <input
+                type="text"
+                value={filterUpdatedBy}
+                onChange={(e) => setFilterUpdatedBy(e.target.value)}
+                placeholder={lang === "hi" ? "नाम से खोजें" : lang === "gu" ? "નામથી શોધો" : "Search by name"}
                 className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
             </div>
@@ -1856,6 +1892,28 @@ export default function OwnershipsPage() {
               <div>
                 <p className="text-xs font-semibold text-slate-500">{t.structure}</p>
                 <p className="mt-0.5 text-slate-800">{detailData.data.structure_name || "—"}</p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "निर्माता" : lang === "gu" ? "બનાવનાર" : "Created By"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {(detailData.data as unknown as { created_by_name?: string | null; created_by?: number | string | null })
+                    .created_by_name ||
+                    (detailData.data as unknown as { created_by?: number | string | null }).created_by ||
+                    "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">
+                  {lang === "hi" ? "अपडेट कर्ता" : lang === "gu" ? "અપડેટ કરનાર" : "Updated By"}
+                </p>
+                <p className="mt-0.5 text-slate-800">
+                  {(detailData.data as unknown as { updated_by_name?: string | null; updated_by?: number | string | null })
+                    .updated_by_name ||
+                    (detailData.data as unknown as { updated_by?: number | string | null }).updated_by ||
+                    "—"}
+                </p>
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">{t.ownerName}</p>
